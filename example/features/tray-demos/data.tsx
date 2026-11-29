@@ -12,6 +12,7 @@ import ExpandFromTriggerDemo from "./expand-from-trigger";
 import HelpSupportTray from "./help-support";
 import AaveExample from "./aave-tray";
 import NotificationsTray from "./notis";
+import NetworkPickerTray from "./network-picker";
 import OnboardingExample from "./onboarding";
 import RemoveWalletWarningTray from "./remove-wallet-warning";
 import WatchAddressTray from "./watch-address";
@@ -155,6 +156,15 @@ export const TRAY_EXAMPLE_VARIANTS: UsageVariant[] = [
     content: (
       <TrayExampleFrame>
         <WatchingWalletsInfoTray />
+      </TrayExampleFrame>
+    ),
+  },
+  {
+    value: "network-picker",
+    label: "Network Picker",
+    content: (
+      <TrayExampleFrame>
+        <NetworkPickerTray />
       </TrayExampleFrame>
     ),
   },

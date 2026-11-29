@@ -29,6 +29,9 @@ import {
   markTrayReadyToOpen,
 } from "../../telemetry/tray-open-timing";
 import type { TrayLifecycleParams } from "./tray-lifecycle-types";
+import { NO_TRAY_ORIGIN_FRAME } from "../animation/origin-frame";
+import { measureTrayOriginTrigger } from "../origin-trigger-registry";
+import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import {
   resolveTrayCloseTravel,
   resolveTrayOpenTravel,
@@ -228,6 +231,20 @@ export const useTrayOpenCloseLifecycle = ({
       shared.translateY.value = SCREEN_HEIGHT;
       shared.originProgress.value =
         transition?.open === "expandFromTrigger" ? 0 : 1;
+
+      if (transition?.open === "expandFromTrigger" && shared.originFrame) {
+        // the tray grows out of where its trigger is now, a tray opened with no trigger keeps the fixed bottom frame
+        shared.originFrame.value =
+          measureTrayOriginTrigger(rootTrayId) ?? NO_TRAY_ORIGIN_FRAME;
+      }
+
+      // temporary trace for the nested trigger open
+      if (isTrayInstrumentationEnabled()) {
+        console.log(
+          `[TrayOrigin] open root=${rootTrayId} tray=${trayId} transition=${JSON.stringify(transition)} frame=${JSON.stringify(shared.originFrame?.value)}`,
+        );
+      }
+
       shared.surfaceOpacity.value = 0;
       shared.closeGeneration.value += 1;
       justOpenedRef.current = true;
@@ -287,6 +304,13 @@ export const useTrayOpenCloseLifecycle = ({
         currentTranslateY < 8;
 
       if (shouldReverseExpand) {
+        // collapse onto where the trigger is now, it may have moved while the tray was open, one that is gone keeps the frame it opened from
+        const closingOriginFrame = measureTrayOriginTrigger(rootTrayId);
+
+        if (closingOriginFrame !== null && shared.originFrame) {
+          shared.originFrame.value = closingOriginFrame;
+        }
+
         // reverse the origin progress instead of a vertical close spring
         shared.translateY.value = 0;
         shared.originProgress.value = withTiming(

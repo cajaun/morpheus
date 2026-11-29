@@ -1,11 +1,12 @@
-import React from "react";
-import { Pressable, PressableProps } from "react-native";
+import React, { useCallback, useEffect, useRef } from "react";
+import { Pressable, PressableProps, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import {
   useTrayHostActions,
   useTrayScope,
 } from "../runtime/tray-context";
 import { markTrayTriggerPressed } from "../telemetry/tray-open-timing";
+import { setTrayOriginTrigger } from "../core/origin-trigger-registry";
 
 const IMPACT_HAPTICS = {
   "impact-light": Haptics.ImpactFeedbackStyle.Light,
@@ -108,6 +109,14 @@ export const TrayTrigger: React.FC<TrayTriggerProps> = ({
 }) => {
   const trayId = useTrayScope();
   const { openTray } = useTrayHostActions();
+  // a tray that expands from its trigger measures this view when it opens and closes
+  const nodeRef = useRef<View>(null);
+  const getNode = useCallback(() => nodeRef.current, []);
+
+  useEffect(
+    () => (trayId ? setTrayOriginTrigger(trayId, getNode) : undefined),
+    [getNode, trayId],
+  );
 
   if (!trayId) {
     // a trigger needs a scope so the runtime knows which tray to open
@@ -117,10 +126,13 @@ export const TrayTrigger: React.FC<TrayTriggerProps> = ({
   return (
     <Pressable
       {...rest}
+      ref={nodeRef}
       onPress={(event) => {
         // telemetry and feedback belong to the press edge, not the open state
         markTrayTriggerPressed(trayId);
         fireTriggerHaptics(haptics);
+        // the pressed trigger is the one the tray grows out of
+        setTrayOriginTrigger(trayId, getNode);
         onPress?.(event);
         openTray(trayId);
       }}

@@ -5,6 +5,10 @@ import {
   useSharedValue,
 } from "react-native-reanimated";
 import { HORIZONTAL_MARGIN, SCREEN_HEIGHT } from "../constants";
+import {
+  NO_TRAY_ORIGIN_FRAME,
+  type TrayOriginFrame,
+} from "../animation/origin-frame";
 import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
 
 type Params = {
@@ -33,6 +37,8 @@ export const useTrayPresentationState = ({
   const surfaceOpacity = useSharedValue(1);
   const originProgress = useSharedValue(1);
   const originTargetContentHeight = useSharedValue(0);
+  // the trigger a trigger-origin tray grows out of, measured when it opens and again when it starts to close
+  const originFrame = useSharedValue<TrayOriginFrame>(NO_TRAY_ORIGIN_FRAME);
 
   useProfiledTrayEffect("core/controller/use-tray-presentation-state#1", () => {
     // worklets read footer presence so the spacer height updates off the JS thread
@@ -123,6 +129,7 @@ export const useTrayPresentationState = ({
       surfaceOpacity,
       originProgress,
       originTargetContentHeight,
+      originFrame,
       totalHeight,
       progress,
     },

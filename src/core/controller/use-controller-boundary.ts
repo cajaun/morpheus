@@ -37,6 +37,7 @@ export const useControllerSharedValues = (
       transitionLayoutStartedGeneration,
       transitionCompletedGeneration,
       originTargetContentHeight: presentationShared.originTargetContentHeight,
+      originFrame: presentationShared.originFrame,
     }),
     [
       presentationShared.active,
@@ -44,6 +45,7 @@ export const useControllerSharedValues = (
       presentationShared.context,
       presentationShared.footerHeight,
       presentationShared.hasFooter,
+      presentationShared.originFrame,
       presentationShared.originProgress,
       presentationShared.originTargetContentHeight,
       presentationShared.progress,

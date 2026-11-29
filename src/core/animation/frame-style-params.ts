@@ -8,9 +8,6 @@ import type {
   TrayAnimationState,
 } from "./tray-animated-style-types";
 
-export const EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS =
-  EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT / 2;
-
 export const EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_TOP_PADDING =
   TRAY_FOOTER_PADDING_TOP;
 

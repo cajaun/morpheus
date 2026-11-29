@@ -38,6 +38,7 @@ export type TrayVisualViewProps = Pick<
     | "progress"
     | "originProgress"
     | "originTargetContentHeight"
+    | "originFrame"
     | "morphProgress"
     | "transitionGenerationValue"
     | "fullScreenChangedValue"
@@ -161,6 +162,7 @@ export type TraySurfaceProps = Pick<
   | "footerBackingFadeStyle"
   | "stepFooterBackingFrameStyle"
   | "footerContentFrameStyle"
+  | "footerContentWidth"
   | "footerSpacerStyle"
   | "footerVisibilityStyle"
   | "headerFrameStyle"
@@ -270,6 +272,7 @@ export const areTraySurfacePropsEqual = (
       next.originSurfaceVisibilityStyle &&
     previous.footerVisibilityStyle === next.footerVisibilityStyle &&
     previous.footerContentFrameStyle === next.footerContentFrameStyle &&
+    previous.footerContentWidth === next.footerContentWidth &&
     previous.fullScreenSafeAreaContentStyle ===
       next.fullScreenSafeAreaContentStyle &&
     previous.originProgress === next.originProgress

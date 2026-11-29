@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { RefObject } from "react";
 import type { SharedValue } from "react-native-reanimated";
 import type { TrayTransitionOptions } from "../../runtime/types";
+import type { TrayOriginFrame } from "../animation/origin-frame";
 
 export type TrayLifecycleParams = {
   visible: boolean;
@@ -56,6 +57,7 @@ export type TrayLifecycleParams = {
     surfaceOpacity: SharedValue<number>;
     originProgress: SharedValue<number>;
     originTargetContentHeight: SharedValue<number>;
+    originFrame?: SharedValue<TrayOriginFrame>;
   };
   resolveClosedTranslateY: (
     nextFooterHeight?: number,

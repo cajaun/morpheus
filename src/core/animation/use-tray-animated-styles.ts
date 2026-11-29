@@ -19,6 +19,7 @@ export const useTrayAnimatedStyles = ({
   layoutEnabled,
   originProgress,
   originTargetContentHeight,
+  originFrame,
   morphProgress,
   transitionStartedGeneration,
   transitionLayoutStartedGeneration,
@@ -47,6 +48,7 @@ export const useTrayAnimatedStyles = ({
     morphProgress,
     originProgress,
     originTargetContentHeight,
+    originFrame,
     preparedSheetFrame,
     shouldUseOriginTransition,
     transition,
@@ -63,6 +65,7 @@ export const useTrayAnimatedStyles = ({
     translateY,
   });
   const visibilityStyles = useTrayVisibilityStyles({
+    originFrame,
     originProgress,
     shouldUseOriginTransition,
     surfaceOpacity,

@@ -356,6 +356,7 @@ export const useTrayController = ({
       surfaceOpacity: presentation.shared.surfaceOpacity,
       originProgress: presentation.shared.originProgress,
       originTargetContentHeight: presentation.shared.originTargetContentHeight,
+      originFrame: presentation.shared.originFrame,
     },
     resolveClosedTranslateY,
     transition,

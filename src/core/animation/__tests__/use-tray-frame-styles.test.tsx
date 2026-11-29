@@ -60,7 +60,9 @@ const renderFrameStyles = ({
   transitionStartedGeneration,
   transitionLayoutStartedGeneration,
   transitionCompletedGeneration,
+  originFrame,
 }: {
+  originFrame?: { x: number; y: number; width: number; height: number };
   contentHeight?: number;
   contentHeightSnapshot?: number;
   originTargetContentHeight?: number;
@@ -101,6 +103,7 @@ const renderFrameStyles = ({
       morphProgress: shared(morphProgress),
       originProgress: shared(originProgress),
       originTargetContentHeight: shared(originTargetContentHeight),
+      originFrame: originFrame ? shared(originFrame) : undefined,
       transitionStartedGeneration: shared(transitionStartedGeneration ?? 0),
       transitionLayoutStartedGeneration: shared(
         transitionLayoutStartedGeneration ?? 0,
@@ -712,5 +715,95 @@ describe("useTrayFrameStyles", () => {
 
     expect(typeof styles.trayLayoutStyle.height).toBe("number");
     expect(styles.trayLayoutStyle.height).toBeGreaterThan(320);
+  });
+
+  describe("measured trigger origin", () => {
+    // the fixed bottom frame for the probe's 20pt safe area
+    const FALLBACK_FRAME = {
+      x: EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+      y: SCREEN_HEIGHT - (20 + 2) - EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
+      width: SCREEN_WIDTH - EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN * 2,
+      height: EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
+    };
+    const ORIGIN_KEYS = [
+      "trayLayoutStyle",
+      "footerContainerStyle",
+      "footerBackingFrameStyle",
+    ] as const;
+
+    it.each([0, 1])(
+      "gives a trigger on the fixed bottom frame the same geometry as no trigger at progress %d",
+      (originProgress) => {
+        const unmeasured = renderFrameStyles({
+          shouldUseOriginTransition: true,
+          originProgress,
+        });
+        const measured = renderFrameStyles({
+          shouldUseOriginTransition: true,
+          originProgress,
+          originFrame: FALLBACK_FRAME,
+        });
+
+        for (const key of ORIGIN_KEYS) {
+          expect(measured[key]).toEqual(unmeasured[key]);
+        }
+      },
+    );
+
+    it("starts the shell and footer on a trigger anywhere on screen", () => {
+      const frame = { x: 40, y: 300, width: 120, height: 44 };
+      const styles = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 0,
+        originFrame: frame,
+      });
+
+      expect(styles.trayLayoutStyle).toMatchObject({
+        left: 40,
+        top: 300,
+        width: 120,
+        height: 44,
+        borderRadius: 22,
+      });
+      expect(styles.footerContainerStyle).toMatchObject({
+        left: 40,
+        top: 300,
+        width: 120,
+        height: 44,
+        borderBottomLeftRadius: 22,
+      });
+      expect(styles.footerBackingFrameStyle.height).toBe(44);
+    });
+
+    it("still lands on the sheet frame when fully open", () => {
+      const open = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 1,
+      });
+      const fromTrigger = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 1,
+        originFrame: { x: 40, y: 300, width: 120, height: 44 },
+      });
+
+      expect(fromTrigger.trayLayoutStyle).toEqual(open.trayLayoutStyle);
+      expect(fromTrigger.footerContainerStyle).toEqual(
+        open.footerContainerStyle,
+      );
+    });
+
+    it("ignores a frame with no size", () => {
+      const unmeasured = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 0,
+      });
+      const empty = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 0,
+        originFrame: { x: 10, y: 10, width: 0, height: 0 },
+      });
+
+      expect(empty.trayLayoutStyle).toEqual(unmeasured.trayLayoutStyle);
+    });
   });
 });

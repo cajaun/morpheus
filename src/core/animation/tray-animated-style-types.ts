@@ -1,5 +1,6 @@
 import type { TrayTransitionOptions } from "../../runtime/types";
 import type { TraySheetFrame } from "../types/tray";
+import type { TrayOriginFrame } from "./origin-frame";
 
 // animated style contracts shared by the frame, drag and visibility hooks
 type AnimatedValue<T> = {
@@ -23,6 +24,8 @@ export type TrayAnimatedStyleParams = {
   layoutEnabled: boolean;
   originProgress: AnimatedValue<number>;
   originTargetContentHeight: AnimatedValue<number>;
+  // the measured trigger, absent where nothing measures one
+  originFrame?: AnimatedValue<TrayOriginFrame>;
   morphProgress: AnimatedValue<number>;
   transitionStartedGeneration?: AnimatedValue<number>;
   transitionLayoutStartedGeneration?: AnimatedValue<number>;
@@ -40,6 +43,7 @@ export type TrayAnimationState = {
   morphProgress: AnimatedValue<number>;
   originProgress: AnimatedValue<number>;
   originTargetContentHeight: AnimatedValue<number>;
+  originFrame?: AnimatedValue<TrayOriginFrame>;
   preparedSheetFrame?: TraySheetFrame;
   transitionGeneration?: number;
   transitionSourceKey?: string;

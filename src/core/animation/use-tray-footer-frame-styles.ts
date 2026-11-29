@@ -2,8 +2,6 @@ import { interpolate, useAnimatedStyle } from "react-native-reanimated";
 import {
   BORDER_RADIUS,
   EXPAND_FROM_TRIGGER_COLLAPSED_FOOTER_INSET,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
   HORIZONTAL_MARGIN,
   SCREEN_HEIGHT,
   SCREEN_WIDTH,
@@ -13,8 +11,8 @@ import {
 } from "../constants";
 import { resolveFooterBackingHeight } from "../footer-backdrop";
 import { resolveBoundaryProgress } from "./frame-style-math";
+import { resolveCollapsedOriginFrame } from "./origin-frame";
 import {
-  EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS,
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_TOP_PADDING,
   type TrayFrameStyleParams,
@@ -42,6 +40,7 @@ export const useTrayFooterFrameStyles = (
     fullScreen,
     hasFooter,
     morphProgress,
+    originFrame,
     originProgress,
     shouldUseOriginTransition,
     surfaceOpacity,
@@ -125,26 +124,25 @@ export const useTrayFooterFrameStyles = (
         [EXPAND_FROM_TRIGGER_COLLAPSED_FOOTER_INSET, TRAY_VERTICAL_PADDING],
       );
       const targetWidth = SCREEN_WIDTH - targetLeft - targetRight;
+      // the footer collapses onto the same trigger frame as the shell
+      const collapsed = resolveCollapsedOriginFrame(
+        originFrame?.value,
+        originBottomAnchor + collapsedBottomInset,
+      );
       const currentLeft = interpolate(
         progress,
         [0, 1],
-        [EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN, targetLeft],
+        [collapsed.left, targetLeft],
       );
       const currentWidth = interpolate(
         progress,
         [0, 1],
-        [
-          SCREEN_WIDTH - EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN * 2,
-          targetWidth,
-        ],
+        [collapsed.width, targetWidth],
       );
       const targetFooterHeight = EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT;
       const targetTop =
         SCREEN_HEIGHT - resolvedFooterBottom - targetFooterHeight;
-      const collapsedTop =
-        SCREEN_HEIGHT -
-        (originBottomAnchor + collapsedBottomInset) -
-        EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT;
+      const collapsedTop = collapsed.top;
 
       return {
         opacity: footerOpacity,
@@ -154,7 +152,7 @@ export const useTrayFooterFrameStyles = (
         height: interpolate(
           progress,
           [0, 1],
-          [EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT, targetFooterHeight],
+          [collapsed.height, targetFooterHeight],
         ),
         paddingHorizontal: 0,
         paddingLeft: currentHorizontalInset,
@@ -174,22 +172,22 @@ export const useTrayFooterFrameStyles = (
         borderTopLeftRadius: interpolate(
           progress,
           [0, 1],
-          [EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS, 0],
+          [collapsed.radius, 0],
         ),
         borderTopRightRadius: interpolate(
           progress,
           [0, 1],
-          [EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS, 0],
+          [collapsed.radius, 0],
         ),
         borderBottomLeftRadius: interpolate(
           progress,
           [0, 1],
-          [EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS, targetRadius],
+          [collapsed.radius, targetRadius],
         ),
         borderBottomRightRadius: interpolate(
           progress,
           [0, 1],
-          [EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS, targetRadius],
+          [collapsed.radius, targetRadius],
         ),
       };
     }
@@ -250,6 +248,7 @@ export const useTrayFooterFrameStyles = (
     fullScreen,
     hasFooter,
     morphProgress,
+    originFrame,
     originProgress,
     originBottomAnchor,
     shouldUseOriginTransition,
@@ -301,14 +300,15 @@ export const useTrayFooterFrameStyles = (
       // the paddings open on the same clock as the frame, so the ring around the controls stays even, a slower top padding left the frame's growth piled up below them
       const revealProgress = progress;
       // the footer frame grows out of the trigger and opens its top padding, the backing starts at the controls' top edge
+      const collapsedHeight = resolveCollapsedOriginFrame(
+        originFrame?.value,
+        0,
+      ).height;
       const height = resolveFooterBackingHeight(
         interpolate(
           progress,
           [0, 1],
-          [
-            EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
-            EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
-          ],
+          [collapsedHeight, EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT],
         ),
         interpolate(
           revealProgress,
@@ -336,6 +336,7 @@ export const useTrayFooterFrameStyles = (
     fullScreenBoundaryTargetFullScreen,
     hasFooter,
     morphProgress,
+    originFrame,
     originProgress,
     shouldUseOriginTransition,
     targetBottomInset,

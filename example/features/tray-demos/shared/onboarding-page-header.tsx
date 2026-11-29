@@ -13,7 +13,6 @@ import {
   useTrayNavigation,
 } from "react-native-morpheus";
 import {
-  FULL_SCREEN_HEADER_PADDING_TOP,
   TRAY_HEADER_CLOSE_BUTTON_SIZE,
   TRAY_HEADER_CLOSE_ICON_SIZE,
 } from "react-native-morpheus/constants";
@@ -87,13 +86,8 @@ export const OnboardingPageHeader = ({
   const isFirstPage = pageIndex === 0;
 
   return (
-    <View
-      style={{
-        paddingTop: FULL_SCREEN_HEADER_PADDING_TOP,
-        flexDirection: "row",
-        alignItems: "center",
-      }}
-    >
+
+    <Tray.Header style={{ flexDirection: "row", alignItems: "center" }}>
       <Tray.HeaderButton
         onPress={isFirstPage ? requestClose : backPage}
       >
@@ -132,6 +126,6 @@ export const OnboardingPageHeader = ({
           />
         )}
       </View>
-    </View>
+    </Tray.Header>
   );
 };

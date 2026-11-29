@@ -6,6 +6,7 @@ import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-
 import Animated, { useSharedValue } from "react-native-reanimated";
 import { styles as trayStyles } from "../animation/tray-styles";
 import { TrayOriginProgressProvider } from "../tray-origin-progress";
+import { TrayFooterWidthProvider } from "../tray-footer-width";
 import {
   TrayStepFooterFrameStyleContext,
   TrayStepFooterMetricsContext,
@@ -86,6 +87,7 @@ export const TraySurface = React.memo(
     originSurfaceVisibilityStyle,
     footerVisibilityStyle,
     footerContentFrameStyle,
+    footerContentWidth,
     fullScreenSafeAreaContentStyle,
     originProgress,
   }: TraySurfaceProps) => {
@@ -133,14 +135,17 @@ export const TraySurface = React.memo(
             pointerEvents={stepFooterInteractive ? "box-none" : "none"}
           >
             <TrayOriginProgressProvider value={originProgress}>
-              <TrayStepTransitionProviders>
-                {stepFooterRegion}
-              </TrayStepTransitionProviders>
+              <TrayFooterWidthProvider value={footerContentWidth}>
+                <TrayStepTransitionProviders>
+                  {stepFooterRegion}
+                </TrayStepTransitionProviders>
+              </TrayFooterWidthProvider>
             </TrayOriginProgressProvider>
           </Animated.View>
         ) : null,
       [
         dragStyle,
+        footerContentWidth,
         originProgress,
         stepFooterContainerStyle,
         stepFooterInteractive,
@@ -173,14 +178,16 @@ export const TraySurface = React.memo(
         >
           <Animated.View style={footerContentFrameStyle}>
             <TrayOriginProgressProvider value={originProgress}>
-              {renderSnapshotStore ? (
-                <TraySnapshotRegion
-                  store={renderSnapshotStore}
-                  region="footer"
-                />
-              ) : (
-                <TrayRenderedNode node={surfaceFooter ?? null} />
-              )}
+              <TrayFooterWidthProvider value={footerContentWidth}>
+                {renderSnapshotStore ? (
+                  <TraySnapshotRegion
+                    store={renderSnapshotStore}
+                    region="footer"
+                  />
+                ) : (
+                  <TrayRenderedNode node={surfaceFooter ?? null} />
+                )}
+              </TrayFooterWidthProvider>
             </TrayOriginProgressProvider>
           </Animated.View>
         </TrayFooterSurface>
@@ -189,6 +196,7 @@ export const TraySurface = React.memo(
         dragStyle,
         footerContainerStyle,
         footerContentFrameStyle,
+        footerContentWidth,
         footerVisibilityStyle,
         handleVisibleFooterLayout,
         originProgress,

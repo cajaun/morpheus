@@ -2,18 +2,14 @@ import { Text, View } from "react-native";
 import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import {
-  EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
-  SCREEN_WIDTH,
-} from "react-native-morpheus/constants";
 import { PressableScale } from "@/shared/ui/pressable-scale";
 import { trayDemoColors, trayDemoText } from "@/shared/theme/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTrayDemoTheme } from "../theme";
 
-const BACKUP_BUTTON_WIDTH =
-  SCREEN_WIDTH - EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN * 2;
+// where this screen puts its trigger, the tray measures the trigger and grows out of it wherever it is
+const TRIGGER_SIDE_MARGIN = 28;
+const TRIGGER_BOTTOM_GAP = 2;
 
 const BACKUP_PURPLE = "#A653F5";
 const BACKUP_MUTED_TEXT = "#9FA1A8";
@@ -166,10 +162,9 @@ const BackupInfoFooter = () => {
 };
 
 const BackupInfoTrigger = () => (
-  <Tray.Trigger haptics="feedback">
-    <View style={{ width: BACKUP_BUTTON_WIDTH }}>
-      <BackupTriggerButton label="Continue" />
-    </View>
+  // the trigger spans its container, the tray starts on whatever frame that gives it
+  <Tray.Trigger haptics="feedback" style={{ alignSelf: "stretch" }}>
+    <BackupTriggerButton label="Continue" />
   </Tray.Trigger>
 );
 
@@ -197,10 +192,10 @@ const ExpandFromTriggerDemo = ({
         <View
           style={{
             alignItems: "center",
-            bottom: bottom + EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
-            left: EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+            bottom: bottom + TRIGGER_BOTTOM_GAP,
+            left: TRIGGER_SIDE_MARGIN,
             position: "absolute",
-            right: EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+            right: TRIGGER_SIDE_MARGIN,
           }}
         >
           <BackupInfoTrigger />

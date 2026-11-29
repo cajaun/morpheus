@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAnimatedStyle } from "react-native-reanimated";
+import { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import {
   BORDER_RADIUS,
   HORIZONTAL_MARGIN,
@@ -34,12 +34,11 @@ const ZERO_CONTENT_PADDING_STYLE = {
 };
 const EMPTY_STYLE = {};
 
+const SHEET_FOOTER_CONTENT_WIDTH =
+  SCREEN_WIDTH - HORIZONTAL_MARGIN * 2 - TRAY_SHEET_BODY_HORIZONTAL_PADDING * 2;
 const SHEET_FOOTER_CONTENT_FRAME_STYLE = {
   alignSelf: "center" as const,
-  width:
-    SCREEN_WIDTH -
-    HORIZONTAL_MARGIN * 2 -
-    TRAY_SHEET_BODY_HORIZONTAL_PADDING * 2,
+  width: SHEET_FOOTER_CONTENT_WIDTH,
 };
 
 const SHEET_STEP_FOOTER_CONTAINER_STYLE = {
@@ -106,6 +105,8 @@ export const useTraySheetAnimatedStyles = ({
     [hasPreparedSheetFrame, preparedSheetHeight, targetBottomInset],
   );
 
+  // a sheet's footer row always spans the sheet grid
+  const footerContentWidth = useSharedValue(SHEET_FOOTER_CONTENT_WIDTH);
   const footerSpacerStyle = useAnimatedStyle(
     () => ({
       height: hasFooter.value ? footerHeight.value : 0,
@@ -203,5 +204,6 @@ export const useTraySheetAnimatedStyles = ({
     contentRevealStyle,
     footerVisibilityStyle,
     footerContentFrameStyle: SHEET_FOOTER_CONTENT_FRAME_STYLE,
+    footerContentWidth,
   } as unknown as TrayAnimatedStyles;
 };

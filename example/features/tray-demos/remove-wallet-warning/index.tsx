@@ -5,14 +5,15 @@ import {
   interpolate,
   useDerivedValue,
 } from "react-native-reanimated";
-import { Tray, useTrayOriginProgress, useTrayNavigation } from "react-native-morpheus";
 import {
-  EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
-  HORIZONTAL_MARGIN,
+  Tray,
+  useTrayFooterWidth,
+  useTrayNavigation,
+  useTrayOriginProgress,
+} from "react-native-morpheus";
+import {
   SCREEN_WIDTH,
   TRAY_PRIMARY_BUTTON_HEIGHT,
-  TRAY_SHEET_BODY_HORIZONTAL_PADDING,
 } from "react-native-morpheus/constants";
 import { CleaveButton } from "@/features/tray-demos/presets/cleave-button";
 import { trayDemoColors } from "@/shared/theme/tokens";
@@ -24,12 +25,10 @@ const MUTED_TEXT = "#9FA1A8";
 const DARK_TEXT = "#25272D";
 const CARD_ADDRESS = "0xc608:···e9cb";
 const SECONDARY_ACTION = "#F3F4F6";
-// the trigger fills the collapsed origin frame exactly, so the shell starts on the button's own edges
-const TRIGGER_WIDTH =
-  SCREEN_WIDTH - EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN * 2;
-// the footer row at rest spans the sheet's content grid
-const FOOTER_ROW_WIDTH =
-  SCREEN_WIDTH - HORIZONTAL_MARGIN * 2 - TRAY_SHEET_BODY_HORIZONTAL_PADDING * 2;
+// where this screen puts its trigger, the tray measures the trigger and grows out of it wherever it is
+const TRIGGER_SIDE_MARGIN = 28;
+const TRIGGER_BOTTOM_GAP = 2;
+const TRIGGER_WIDTH = SCREEN_WIDTH - TRIGGER_SIDE_MARGIN * 2;
 const BACKUP_WARNING_GAP = 20;
 // the split finishes inside the first part of the collapse, so Cancel is fully covered before the tray reaches the trigger
 const FOOTER_SPLIT_START = 0.3;
@@ -37,14 +36,8 @@ const FOOTER_SPLIT_START = 0.3;
 const WarningFooter = () => {
   const { close } = useTrayNavigation();
   const originProgress = useTrayOriginProgress();
-  // the row follows the footer frame from the trigger's width to the sheet grid on the origin clock, so the handoff has no jump
-  const rowWidth = useDerivedValue(() =>
-    interpolate(
-      originProgress?.value ?? 1,
-      [0, 1],
-      [TRIGGER_WIDTH, FOOTER_ROW_WIDTH],
-    ),
-  );
+  // the library's footer row width, it starts on the trigger's width and opens to the sheet grid on the origin clock
+  const footerWidth = useTrayFooterWidth();
 
   const splitProgress = useDerivedValue(() =>
     interpolate(
@@ -61,8 +54,8 @@ const WarningFooter = () => {
         split
         // the footer splits as the tray opens out of its trigger
         splitProgress={splitProgress}
-        width={FOOTER_ROW_WIDTH}
-        widthValue={rowWidth}
+        width={footerWidth?.restWidth}
+        widthValue={footerWidth?.width}
         primaryAction={{
           backgroundColor: WARNING_RED,
           onPress: close,
@@ -458,7 +451,7 @@ const RemoveWalletWarningTray = () => {
         style={{
           bottom:
             bottom +
-            EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET +
+            TRIGGER_BOTTOM_GAP +
             TRAY_PRIMARY_BUTTON_HEIGHT +
             BACKUP_WARNING_GAP,
           left: 26,
@@ -486,11 +479,11 @@ const RemoveWalletWarningTray = () => {
 
         <View
           style={{
-            bottom: bottom + EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
+            bottom: bottom + TRIGGER_BOTTOM_GAP,
             alignItems: "center",
-            left: EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+            left: TRIGGER_SIDE_MARGIN,
             position: "absolute",
-            right: EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+            right: TRIGGER_SIDE_MARGIN,
           }}
         >
           <WarningTrigger />

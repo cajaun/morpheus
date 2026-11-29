@@ -77,6 +77,7 @@ const TrayImplementation = forwardRef<TrayRef, TrayProps>(
         progress: controller.shared.progress,
         originProgress: controller.shared.originProgress,
         originTargetContentHeight: controller.shared.originTargetContentHeight,
+        originFrame: controller.shared.originFrame,
         morphProgress: controller.shared.morphProgress,
         transitionGenerationValue:
           controller.shared.transitionGenerationValue,
@@ -96,6 +97,7 @@ const TrayImplementation = forwardRef<TrayRef, TrayProps>(
         controller.shared.fullScreenChangedValue,
         controller.shared.hasFooter,
         controller.shared.morphProgress,
+        controller.shared.originFrame,
         controller.shared.originProgress,
         controller.shared.originTargetContentHeight,
         controller.shared.progress,

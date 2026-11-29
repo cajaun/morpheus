@@ -12,7 +12,6 @@ import {
 import { BUTTON_HEIGHT } from "@/features/tray-demos/presets/cleave-button";
 import { trayDemoColors, trayDemoText } from "@/shared/theme/tokens";
 import { ExampleTrigger } from "../shared/example-trigger";
-import { NextButton } from "../step-footers/fullscreen";
 import { OnboardingPageHeader as SharedOnboardingPageHeader } from "../shared/onboarding-page-header";
 import { PressableScale } from "@/shared/ui/pressable-scale";
 import { SymbolView } from "expo-symbols";
@@ -706,11 +705,8 @@ const BackgroundScalePreview = () => (
   </View>
 );
 
-const ONBOARDING_ROOT_FOOTER = (
-  <Tray.Footer>
-    <NextButton label="Continue" />
-  </Tray.Footer>
-);
+// the footer whose Continue opens the nested info tray on the fullscreen step's second page, a stable element so the root footer keeps its identity across renders
+const ONBOARDING_ROOT_FOOTER = <OnboardingFooter />;
 
 const OnboardingExample = () => {
   return (

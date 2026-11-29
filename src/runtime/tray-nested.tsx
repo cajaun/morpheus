@@ -1,7 +1,7 @@
-import React, { useId, useMemo, useState } from "react";
+import React, { useCallback, useId, useMemo, useRef, useState } from "react";
 import { useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Pressable, type PressableProps } from "react-native";
+import { Pressable, View, type PressableProps } from "react-native";
 import {
   useTrayHostActions,
   useTrayScope,
@@ -13,6 +13,7 @@ import { compileTraySteps } from "./tray-step-compiler";
 import { useParentTransitionSettled } from "./tray-parent-transition";
 import { useTrayPages } from "../pages-context";
 import { useProfiledTrayEffect } from "../telemetry/tray-layout-effect-profiler";
+import { setTrayOriginTrigger } from "../core/origin-trigger-registry";
 
 // whether the tray's pages rest, driven by the page clock, the fallback clock outside Tray.Pages always rests
 const usePagesAtRest = () => {
@@ -90,10 +91,24 @@ export const TrayNested: React.FC<TrayNestedProps> = ({
     [trayId, unregisterTray],
   );
 
+  // a nested tray that expands from its trigger grows out of this view
+  const nodeRef = useRef<View>(null);
+  const getNode = useCallback(() => nodeRef.current, []);
+
+  useProfiledTrayEffect(
+    "runtime/tray-nested.originTrigger",
+    () => setTrayOriginTrigger(trayId, getNode),
+    [getNode, trayId],
+  );
+
   return (
     <Pressable
       {...rest}
+      ref={nodeRef}
       onPress={(event) => {
+        // temporary trace for the nested trigger open
+        console.log(`[TrayOrigin] nested press tray=${trayId} parent=${parentTrayId}`);
+        setTrayOriginTrigger(trayId, getNode);
         onPress?.(event);
         openNestedTray(trayId, parentTrayId);
       }}

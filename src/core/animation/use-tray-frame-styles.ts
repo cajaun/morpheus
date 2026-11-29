@@ -3,16 +3,14 @@ import { interpolate, useAnimatedStyle } from "react-native-reanimated";
 import {
   BORDER_RADIUS,
   EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
-  EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
   HORIZONTAL_MARGIN,
   SCREEN_HEIGHT,
   SCREEN_WIDTH,
   TRAY_FOOTER_PADDING_BOTTOM,
 } from "../constants";
 import { isSheetFrameForTransition } from "../controller/tray-sheet-frame";
+import { resolveCollapsedOriginFrame } from "./origin-frame";
 import {
-  EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS,
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   type TrayFrameStyleParams as Params,
 } from "./frame-style-params";
@@ -39,6 +37,7 @@ export const useTrayFrameStyles = (params: Params) => {
     fullScreen,
     hasFooter,
     morphProgress,
+    originFrame,
     originProgress,
     originTargetContentHeight,
     preparedSheetFrame,
@@ -260,31 +259,24 @@ export const useTrayFrameStyles = (params: Params) => {
       // trigger expansion interpolates left, width, top, height and radius together
       const progress = originProgress.value;
       const targetWidth = SCREEN_WIDTH - targetLeft - targetRight;
-      const currentLeft = interpolate(progress, [0, 1], [
-        EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
-        targetLeft,
-      ]);
-      const currentWidth = interpolate(progress, [0, 1], [
-        SCREEN_WIDTH - EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN * 2,
-        targetWidth,
-      ]);
-      const collapsedTop =
-        SCREEN_HEIGHT -
-        (originBottomAnchor + collapsedBottomInset) -
-        EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT;
+      // the measured trigger, or the fixed bottom frame when nothing was measured
+      const collapsed = resolveCollapsedOriginFrame(
+        originFrame?.value,
+        originBottomAnchor + collapsedBottomInset,
+      );
 
       return {
-        left: currentLeft,
-        top: interpolate(progress, [0, 1], [collapsedTop, targetTop]),
-        width: currentWidth,
+        left: interpolate(progress, [0, 1], [collapsed.left, targetLeft]),
+        top: interpolate(progress, [0, 1], [collapsed.top, targetTop]),
+        width: interpolate(progress, [0, 1], [collapsed.width, targetWidth]),
         height: interpolate(progress, [0, 1], [
-          EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
-          boundarySheetFrameHeight ?? EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
+          collapsed.height,
+          boundarySheetFrameHeight ?? collapsed.height,
         ]),
         bottom: "auto",
         right: "auto",
         borderRadius: interpolate(progress, [0, 1], [
-          EXPAND_FROM_TRIGGER_COLLAPSED_RADIUS,
+          collapsed.radius,
           targetRadius,
         ]),
       };
@@ -315,6 +307,7 @@ export const useTrayFrameStyles = (params: Params) => {
     fullScreenBoundaryTransition,
     fullScreenBoundarySourceFullScreen,
     fullScreenBoundaryTargetFullScreen,
+    originFrame,
     originProgress,
     originBottomAnchor,
     originTargetContentHeight,

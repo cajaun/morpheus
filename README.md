@@ -269,8 +269,18 @@ that step's `options` prop. `Tray.Root` and `Tray.Nested` no longer accept a
 
 Consumer hooks include `useTrayNavigation`, `useTrayNavigationState`, `useTrayKeyboard`, `useTrayPages`,
 `useOptionalTrayPages`, and `useTrayProgress`. Focused animation hooks include
-`useTrayMorphProgress` and `useTrayOriginProgress`. Advanced integrations can
-use `useTrayHost` and `useTrayTransitionLifecycle`.
+`useTrayMorphProgress`, `useTrayOriginProgress`, and `useTrayFooterWidth`.
+Advanced integrations can use `useTrayHost` and `useTrayTransitionLifecycle`.
+
+A tray with `transition={{ open: "expandFromTrigger" }}` grows out of the
+`Tray.Trigger` (or `Tray.Nested`) that opens it: the trigger is measured when
+the tray opens and again when it starts to collapse, so it can sit anywhere and
+have any size, and the collapsed corners are half its height. A tray opened with
+no trigger mounted starts from a fixed frame at the bottom of the screen.
+Inside `Tray.Footer`, `useTrayFooterWidth()` returns `{ width, restWidth }`:
+`width` is the footer row's width as an animated value, moving from the
+trigger's width to `restWidth` as the tray expands, for footer content that
+morphs with the footer.
 
 `useTrayNavigation` returns navigation commands (`next`, `back`, `close`,
 `requestClose`, `open`, `closeAndNextParentPage`). It subscribes to no state,

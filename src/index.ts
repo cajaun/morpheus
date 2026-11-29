@@ -19,6 +19,8 @@ import { TrayStep } from "./runtime/tray-step";
 // one export surface for screens
 export { TrayProvider } from "./core/tray-provider";
 export { useTrayOriginProgress } from "./core/tray-origin-progress";
+export { useTrayFooterWidth } from "./core/tray-footer-width";
+export type { TrayFooterWidth } from "./core/tray-footer-width";
 export { useTrayMorphProgress } from "./core/tray-morph-progress";
 export { useTrayProgress } from "./core/tray-progress";
 export type {
