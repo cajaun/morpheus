@@ -37,7 +37,7 @@ export const TrayTextInput: TrayTextInputComponent = forwardRef<
     const trayId = useTrayScope();
     const { anticipateKeyboard, registerFocusable } = useTrayHostActions();
     const keyboardGate = useContext(TrayKeyboardGateContext);
-    // a step that declares its keyboard sets the default, so the field matches the keyboard brought up early for it
+    // a step that declares its keyboard type sets the default, a field's own keyboardType still wins
     const stepKeyboardType = useTrayStepOptions()?.keyboardType;
     const transitionStart = useTrayTransitionStart();
     const transitionGenerationRef = useRef(0);

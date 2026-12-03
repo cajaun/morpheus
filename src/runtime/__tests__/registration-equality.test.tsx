@@ -53,7 +53,6 @@ describe("tray registration equality", () => {
   it("does not republish the runtime store for equivalent inline definitions", () => {
     const store = createTrayRuntimeStore({
       anticipateKeyboard: jest.fn(),
-      prepareKeyboardHandoff: jest.fn(),
       dismissFocusedInputs: () => undefined,
       registerFocusable: () => () => undefined,
     });

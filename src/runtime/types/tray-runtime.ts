@@ -137,7 +137,6 @@ export type TrayHostActionsValue = {
     toPageIndex: number,
   ) => number | null;
   anticipateKeyboard: () => void;
-  prepareKeyboardHandoff: () => void;
   dismissKeyboardForTray: (trayId?: string | null) => void;
   registerFocusable: (
     trayId: string,
@@ -153,7 +152,6 @@ export type TrayRuntimeStore = {
   transitions: TrayTransitionLifecycle;
   setDependencies: (params: {
     anticipateKeyboard: () => void;
-    prepareKeyboardHandoff: () => void;
     dismissFocusedInputs: (trayId?: string | null) => void | Promise<void>;
     registerFocusable: TrayHostActionsValue["registerFocusable"];
   }) => void;

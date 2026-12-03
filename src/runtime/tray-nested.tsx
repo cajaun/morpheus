@@ -106,8 +106,6 @@ export const TrayNested: React.FC<TrayNestedProps> = ({
       {...rest}
       ref={nodeRef}
       onPress={(event) => {
-        // temporary trace for the nested trigger open
-        console.log(`[TrayOrigin] nested press tray=${trayId} parent=${parentTrayId}`);
         setTrayOriginTrigger(trayId, getNode);
         onPress?.(event);
         openNestedTray(trayId, parentTrayId);

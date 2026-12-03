@@ -6,7 +6,6 @@ import type { TrayRegistration } from "../types";
 const createStore = () =>
   createTrayRuntimeStore({
     anticipateKeyboard: () => undefined,
-    prepareKeyboardHandoff: () => undefined,
     dismissFocusedInputs: () => undefined,
     registerFocusable: () => () => undefined,
   });

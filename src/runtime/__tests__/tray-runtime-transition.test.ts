@@ -8,13 +8,9 @@ import type { TrayPagesRegistration, TrayRegistration } from "../types";
 const sharedValue = (value: number) => ({ value }) as SharedValue<number>;
 
 // a store with inert external dependencies
-const createStore = (
-  prepareKeyboardHandoff: () => void = () => undefined,
-  anticipateKeyboard: () => void = () => undefined,
-) =>
+const createStore = (anticipateKeyboard: () => void = () => undefined) =>
   createTrayRuntimeStore({
     anticipateKeyboard,
-    prepareKeyboardHandoff,
     dismissFocusedInputs: () => undefined,
     registerFocusable: () => () => undefined,
   });
@@ -204,35 +200,9 @@ describe("tray runtime transition ownership", () => {
     expect(store.getState().transitionGeneration).toBe(generation);
   });
 
-  it("hands native focus across adjacent sheet keyboard steps before navigation commits", () => {
-    const prepareKeyboardHandoff = jest.fn();
-    const store = createStore(prepareKeyboardHandoff);
-
-    store.actions.registerTray("keyboard", {
-      steps: [
-        {
-          key: "first-input",
-          content: null,
-          options: { keyboardAware: true },
-        },
-        {
-          key: "second-input",
-          content: null,
-          options: { keyboardAware: true },
-        },
-      ],
-    });
-    store.actions.openTray("keyboard");
-
-    store.actions.nextStep();
-
-    expect(prepareKeyboardHandoff).toHaveBeenCalledTimes(1);
-    expect(store.getState().activeIndex).toBe(1);
-  });
-
   it("preloads before entering a keyboard-aware sheet step", () => {
     const anticipateKeyboard = jest.fn();
-    const store = createStore(() => undefined, anticipateKeyboard);
+    const store = createStore(anticipateKeyboard);
 
     store.actions.registerTray("keyboard", {
       steps: [
@@ -254,7 +224,7 @@ describe("tray runtime transition ownership", () => {
 
   it("does not preload when moving between keyboard-aware steps", () => {
     const anticipateKeyboard = jest.fn();
-    const store = createStore(() => undefined, anticipateKeyboard);
+    const store = createStore(anticipateKeyboard);
 
     store.actions.registerTray("keyboard", {
       steps: [

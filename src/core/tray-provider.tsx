@@ -1,5 +1,5 @@
-import React, { useCallback, useRef } from "react";
-import { StyleSheet, TextInput } from "react-native";
+import React from "react";
+import { StyleSheet } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,17 +16,11 @@ import { useTrayRuntime } from "../runtime/use-tray-runtime";
 export const TrayProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const keyboardHandoffRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const { dismissKeyboard, anticipateKeyboard } = useTrayKeyboard();
   const { registerFocusable, dismissFocusedInputs } =
     useTrayFocusManager(dismissKeyboard);
-  const prepareKeyboardHandoff = useCallback(() => {
-    // a native first responder stays alive while the input subtree swaps, so the next input takes focus with no iOS dismissal in between
-    keyboardHandoffRef.current?.focus();
-  }, []);
   const runtime = useTrayRuntime({
     anticipateKeyboard,
-    prepareKeyboardHandoff,
     dismissFocusedInputs,
     registerFocusable,
   });
@@ -39,15 +33,6 @@ export const TrayProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <TrayStoreProvider value={runtime}>
       <TrayBackgroundScaleProvider value={backgroundScale}>
-        <TextInput
-          ref={keyboardHandoffRef}
-          accessible={false}
-          pointerEvents="none"
-          caretHidden
-          contextMenuHidden
-          defaultValue=""
-          style={styles.keyboardHandoff}
-        />
         <Animated.View style={[styles.background, backgroundStyle]}>
           {children}
         </Animated.View>
@@ -62,13 +47,5 @@ export const TrayProvider: React.FC<{ children: React.ReactNode }> = ({
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-  },
-  keyboardHandoff: {
-    position: "absolute",
-    left: -8,
-    top: -8,
-    width: 1,
-    height: 1,
-    opacity: 0,
   },
 });

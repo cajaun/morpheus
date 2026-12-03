@@ -31,7 +31,6 @@ import {
 import type { TrayLifecycleParams } from "./tray-lifecycle-types";
 import { NO_TRAY_ORIGIN_FRAME } from "../animation/origin-frame";
 import { measureTrayOriginTrigger } from "../origin-trigger-registry";
-import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import {
   resolveTrayCloseTravel,
   resolveTrayOpenTravel,
@@ -236,13 +235,6 @@ export const useTrayOpenCloseLifecycle = ({
         // the tray grows out of where its trigger is now, a tray opened with no trigger keeps the fixed bottom frame
         shared.originFrame.value =
           measureTrayOriginTrigger(rootTrayId) ?? NO_TRAY_ORIGIN_FRAME;
-      }
-
-      // temporary trace for the nested trigger open
-      if (isTrayInstrumentationEnabled()) {
-        console.log(
-          `[TrayOrigin] open root=${rootTrayId} tray=${trayId} transition=${JSON.stringify(transition)} frame=${JSON.stringify(shared.originFrame?.value)}`,
-        );
       }
 
       shared.surfaceOpacity.value = 0;

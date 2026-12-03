@@ -1,38 +1,34 @@
-import React, { useMemo } from "react";
-import { Animated as RNAnimated, View } from "react-native";
-import { useKeyboardAnimation } from "react-native-keyboard-controller";
+import React from "react";
+import { View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { ABSOLUTE_FILL, TRAY_KEYBOARD_GAP } from "../constants";
 import { TrayKeyboardStickyContext } from "./contexts";
 
+// reads the same UI-thread keyboard values the sheet follows, so the bottom edge and the sheet move on the same frame
 export const TrayKeyboardStickyAnimatedRegion = React.memo(
   ({ enabled, children }: { enabled: boolean; children: React.ReactNode }) => {
     const keyboardStickyEnabled = React.useContext(TrayKeyboardStickyContext);
-    const { height, progress } = useKeyboardAnimation();
+    const { height, progress } = useReanimatedKeyboardAnimation();
     const isEnabled = enabled && keyboardStickyEnabled;
 
-    // KeyboardStickyView rebuilds this interpolation per render, so keep one native graph while the source is stable
-    const keyboardOffset = useMemo(
-      () =>
-        progress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0, TRAY_KEYBOARD_GAP],
-        }),
-      [progress],
+    const stickyStyle = useAnimatedStyle(
+      () => ({
+        transform: [
+          {
+            translateY: isEnabled
+              ? height.value + progress.value * TRAY_KEYBOARD_GAP
+              : 0,
+          },
+        ],
+      }),
+      [isEnabled],
     );
-    const stickyStyle = useMemo(() => {
-      const disabledOffset = RNAnimated.add(RNAnimated.multiply(height, 0), 0);
-      const enabledOffset = RNAnimated.add(height, keyboardOffset);
-
-      return {
-        transform: [{ translateY: isEnabled ? enabledOffset : disabledOffset }],
-      };
-    }, [height, isEnabled, keyboardOffset]);
-    const styles = useMemo(() => [stickyStyle, ABSOLUTE_FILL], [stickyStyle]);
 
     return (
-      <RNAnimated.View pointerEvents="box-none" style={styles}>
+      <Animated.View pointerEvents="box-none" style={[ABSOLUTE_FILL, stickyStyle]}>
         {children}
-      </RNAnimated.View>
+      </Animated.View>
     );
   },
 );

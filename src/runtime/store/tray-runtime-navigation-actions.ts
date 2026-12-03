@@ -24,31 +24,6 @@ type NavigationActions = Pick<
   | "requestPageTransition"
 >;
 
-// the focused input owns keyboard visibility, so a keyboard handoff transfers it before the step subtree swaps
-const shouldPrepareKeyboardHandoff = (
-  state: TrayHostStateValue,
-  nextIndex: number,
-) => {
-  const activeEntry = state.stack[state.stack.length - 1];
-  const tray = activeEntry ? state.registry[activeEntry.trayId] : undefined;
-  const currentStep = tray?.steps[activeEntry?.index ?? -1];
-  const nextStep = tray?.steps[nextIndex];
-
-  if (!currentStep || !nextStep || currentStep.key === nextStep.key) {
-    return false;
-  }
-
-  const currentOptions = resolveTrayStepOptions(currentStep.options);
-  const nextOptions = resolveTrayStepOptions(nextStep.options);
-
-  return (
-    currentOptions.keyboardAware &&
-    nextOptions.keyboardAware &&
-    !currentOptions.fullScreen &&
-    !nextOptions.fullScreen
-  );
-};
-
 // warm the native keyboard from navigation intent before the step commit
 const shouldAnticipateKeyboard = (
   state: TrayHostStateValue,
@@ -286,9 +261,6 @@ export const createTrayRuntimeNavigationActions = (
 
     dropHeldNavigation();
 
-    if (shouldPrepareKeyboardHandoff(state, nextIndex)) {
-      getDependencies().prepareKeyboardHandoff();
-    }
     if (shouldAnticipateKeyboard(state, nextIndex)) {
       markTrayStepKeyboardIntent(activeEntry?.trayId);
       getDependencies().anticipateKeyboard();
@@ -328,9 +300,6 @@ export const createTrayRuntimeNavigationActions = (
 
     dropHeldNavigation();
 
-    if (shouldPrepareKeyboardHandoff(state, nextIndex)) {
-      getDependencies().prepareKeyboardHandoff();
-    }
     if (shouldAnticipateKeyboard(state, nextIndex)) {
       markTrayStepKeyboardIntent(activeEntry?.trayId);
       getDependencies().anticipateKeyboard();

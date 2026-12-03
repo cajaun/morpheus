@@ -6,7 +6,6 @@ describe("close then reopen", () => {
   it("marks the cut-short close interrupted", () => {
     const store = createTrayRuntimeStore({
       anticipateKeyboard: () => undefined,
-      prepareKeyboardHandoff: () => undefined,
       dismissFocusedInputs: () => undefined,
       registerFocusable: () => () => undefined,
     });
