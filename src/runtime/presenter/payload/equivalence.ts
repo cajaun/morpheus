@@ -25,7 +25,8 @@ export const areStepOptionsEquivalent = (
     left.style === right.style &&
     left.className === right.className &&
     left.footerStyle === right.footerStyle &&
-    left.preload === right.preload);
+    left.preload === right.preload &&
+    left.keyboardType === right.keyboardType);
 
 // preloaded steps compare by the identity of what they render
 export const arePreloadedStepsEquivalent = (

@@ -51,6 +51,7 @@ const AddPaymentMethodKeyboardTray = () => {
         key="wallet-address"
         options={{
           keyboardAware: true,
+          keyboardType: "ascii-capable",
         }}
       >
         <PaymentMethodHeader title="Add Wallet Address" showBack />

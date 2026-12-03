@@ -65,6 +65,22 @@ jest.mock("../with-tray-layout-progress", () => {
   };
 });
 
+jest.mock("../with-tray-keyboard-follow", () => {
+  const mockWithTrayKeyboardFollow = jest.fn(
+    (animation: unknown, source: number, target: number) => ({
+      kind: "keyboard",
+      animation,
+      source,
+      target,
+    }),
+  );
+
+  return {
+    withTrayKeyboardFollow: mockWithTrayKeyboardFollow,
+    __trayLayoutTest: { mockWithTrayKeyboardFollow },
+  };
+});
+
 const reanimatedTestState = (
   Reanimated as typeof Reanimated & {
     __trayLayoutTest: {
@@ -213,5 +229,76 @@ describe("createTrayLayoutFollowerTransition", () => {
     expect(
       transitionStartTestState.mockWithTrayTransitionStart,
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe("keyboard step layout", () => {
+  // a gate armed for the step change at generation 7, it puts the keyboard away
+  const gate = (armedGeneration: number) => ({
+    armedGeneration: shared(armedGeneration),
+    startedGeneration: shared(0),
+    armedTarget: shared(0),
+    keyboardProgress: shared(1),
+  });
+  const clock = {
+    transitionStartedAt: shared(0),
+    transitionStartedGeneration: shared(0),
+    transitionLayoutStartedGeneration: shared(0),
+    transitionCompletedGeneration: shared(0),
+  };
+
+  it("moves the sheet's changing edges on the keyboard's progress", () => {
+    const animation = createTrayLayoutTransition({
+      transitionGeneration: 7,
+      ...clock,
+      morphProgress: shared(0),
+      keyboardGate: gate(7),
+    })(layoutValues);
+
+    // the morph progress reads the keyboard-driven edge, and the clock start still gates it
+    expect(animation.animations.originY).toEqual({
+      kind: "transition",
+      animation: {
+        kind: "progress",
+        animation: expect.objectContaining({
+          kind: "keyboard",
+          source: 300,
+          target: 400,
+        }),
+      },
+    });
+    expect(animation.animations.height).toEqual({
+      kind: "transition",
+      animation: expect.objectContaining({
+        kind: "keyboard",
+        source: 500,
+        target: 400,
+      }),
+    });
+    expect(animation.animations.width).toEqual({});
+  });
+
+  it("keeps the sheet's own curve for a step the gate is not armed for", () => {
+    const animation = createTrayLayoutTransition({
+      transitionGeneration: 7,
+      ...clock,
+      morphProgress: shared(0),
+      keyboardGate: gate(6),
+    })(layoutValues);
+
+    expect(JSON.stringify(animation.animations)).not.toContain("keyboard");
+  });
+
+  it("moves a follower on the same keyboard progress", () => {
+    const animation = createTrayLayoutFollowerTransition({
+      transitionGeneration: 7,
+      ...clock,
+      keyboardGate: gate(7),
+    })(layoutValues);
+
+    expect(animation.animations.height).toEqual({
+      kind: "transition",
+      animation: expect.objectContaining({ kind: "keyboard" }),
+    });
   });
 });

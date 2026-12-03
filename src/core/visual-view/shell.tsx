@@ -295,8 +295,10 @@ export const TrayVisualShell = React.memo(
           transitionStartedGeneration,
           transitionLayoutStartedGeneration,
           transitionCompletedGeneration,
+          keyboardGate: keyboardGate ?? undefined,
         }),
       [
+        keyboardGate,
         transitionContract?.generation,
         transitionStartedAt,
         transitionStartedGeneration,

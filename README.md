@@ -282,6 +282,10 @@ Inside `Tray.Footer`, `useTrayFooterWidth()` returns `{ width, restWidth }`:
 trigger's width to `restWidth` as the tray expands, for footer content that
 morphs with the footer.
 
+A step can set the keyboard its fields use with
+`options={{ keyboardType: "email-address" }}`. `Tray.TextInput` fields in the
+step default to it, and a field's own `keyboardType` still wins.
+
 `useTrayNavigation` returns navigation commands (`next`, `back`, `close`,
 `requestClose`, `open`, `closeAndNextParentPage`). It subscribes to no state,
 so pressing next or back never re-renders the step being left; commands read

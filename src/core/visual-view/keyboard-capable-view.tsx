@@ -34,6 +34,9 @@ export const TrayKeyboardCapableVisualView = React.memo(
     const keyboardGateWaitStartedAt = useSharedValue(0);
     const keyboardGateOpenedAt = useSharedValue(0);
     const keyboardGateOpenedBy = useSharedValue(0);
+    const keyboardFocusRequestedGeneration = useSharedValue(0);
+    const keyboardFollowFrom = useSharedValue(0);
+    const keyboardFollowFromGeneration = useSharedValue(0);
     const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
     // generation of a step that puts the keyboard away and has not dismissed it yet
     const pendingKeyboardDismissRef = useRef(0);
@@ -55,6 +58,9 @@ export const TrayKeyboardCapableVisualView = React.memo(
         armedTarget: keyboardArmedTarget,
         keyboardProgress,
         onLayoutReady: dismissKeyboardForLayout,
+        focusRequestedGeneration: keyboardFocusRequestedGeneration,
+        followFrom: keyboardFollowFrom,
+        followFromGeneration: keyboardFollowFromGeneration,
         waitStartedAt: keyboardGateWaitStartedAt,
         openedAt: keyboardGateOpenedAt,
         openedBy: keyboardGateOpenedBy,
@@ -66,6 +72,9 @@ export const TrayKeyboardCapableVisualView = React.memo(
         dismissKeyboardForLayout,
         keyboardArmedGeneration,
         keyboardArmedTarget,
+        keyboardFocusRequestedGeneration,
+        keyboardFollowFrom,
+        keyboardFollowFromGeneration,
         keyboardProgress,
         keyboardStartedGeneration,
       ],

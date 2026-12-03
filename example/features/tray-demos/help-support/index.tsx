@@ -107,7 +107,7 @@ const HelpSupportTray = () => {
       
       <Tray.Step
         key={`help-compose-${selectedFlow}`}
-        options={{ keyboardAware: true }}
+        options={{ keyboardAware: true, keyboardType: "default" }}
       >
         <SupportFlowHeader
           title={

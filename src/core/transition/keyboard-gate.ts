@@ -10,7 +10,12 @@ export type TrayKeyboardGate = {
   keyboardProgress: SharedValue<number>;
   // runs when an armed step's layout is ready to move, a step that puts the keyboard away dismisses it here so it starts with the sheet
   onLayoutReady?: (generation: number) => void;
-  // diagnostics reset on arming, wait start, open time and opener (1 start signal, 2 progress already moving, 3 wait limit)
+  // the generation whose incoming step asked a field for focus, a step that brings the keyboard up but focuses nothing never waits for it
+  focusRequestedGeneration?: SharedValue<number>;
+  // where the keyboard was when the first sheet dimension started following it, so the sheet and everything following it cover the same stretch of keyboard travel
+  followFrom?: SharedValue<number>;
+  followFromGeneration?: SharedValue<number>;
+  // diagnostics reset on arming, wait start, open time and opener (1 start signal, 2 progress already moving, 3 wait limit, 4 no field asked for focus)
   waitStartedAt?: SharedValue<number>;
   openedAt?: SharedValue<number>;
   openedBy?: SharedValue<number>;
@@ -55,6 +60,16 @@ export const isTrayKeyboardGateClosed = (
     gate.armedGeneration.value !== generation ||
     gate.startedGeneration.value === generation
   ) {
+    return false;
+  }
+
+  // a keyboard-aware step whose field is not auto focused brings no keyboard, so its layout starts at once
+  if (
+    gate.armedTarget.value === 1 &&
+    gate.focusRequestedGeneration !== undefined &&
+    gate.focusRequestedGeneration.value !== generation
+  ) {
+    recordTrayKeyboardGateOpened(gate, 4, performance.now());
     return false;
   }
 

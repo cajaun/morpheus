@@ -74,7 +74,11 @@ export type TrayStepTimingSummary = {
   // time from focus() to the input's onFocus event
   focusRequestToFocusMs?: number;
   // what let a keyboard step's sheet start, gate timestamps use the UI clock so they stay out of the JS spans
-  keyboardGateOpenedBy?: "keyboard-start" | "keyboard-progress" | "wait-limit";
+  keyboardGateOpenedBy?:
+    | "keyboard-start"
+    | "keyboard-progress"
+    | "wait-limit"
+    | "no-focus";
   keyboardFocusToWillShowMs?: number;
   keyboardWillShowToLayoutStartMs?: number;
 };
@@ -230,7 +234,9 @@ export const tryFinishTrace = (rootTrayId: string) => {
           ? "keyboard-progress"
           : trace.keyboardGateOpenedBy === 3
             ? "wait-limit"
-            : undefined,
+            : trace.keyboardGateOpenedBy === 4
+              ? "no-focus"
+              : undefined,
     renderedCommitToFocusRequestMs:
       trace.keyboardFocusRequestedAt !== undefined
         ? trace.keyboardFocusRequestedAt - trace.renderedCommitAt

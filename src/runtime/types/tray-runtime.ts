@@ -1,6 +1,10 @@
 import type React from "react";
 import type { RefObject } from "react";
-import type { StyleProp, ViewStyle } from "react-native";
+import type {
+  KeyboardTypeOptions,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import type { TrayTransitionContract } from "./tray-transition";
 import type { TrayTransitionLifecycle } from "./tray-transition";
@@ -35,6 +39,8 @@ export type TrayStepOptions = {
   footerStyle?: StyleProp<ViewStyle>;
   /** keep this step rendered hidden while it neighbours the current step so moving to it reuses it, on by default, false mounts it on the tap */
   preload?: boolean;
+  /** the keyboard Tray.TextInput fields in this step default to, a field's own keyboardType still wins */
+  keyboardType?: KeyboardTypeOptions;
 };
 
 export type TrayStepProps = {
@@ -98,6 +104,7 @@ export type ResolvedTrayStepOptions = {
   className?: string;
   footerStyle?: StyleProp<ViewStyle>;
   preload: boolean;
+  keyboardType?: KeyboardTypeOptions;
 };
 
 export type TrayHostStateValue = {

@@ -13,6 +13,21 @@ import {
   withTrayTransitionStart,
 } from "../transition-start";
 import { withTrayLayoutProgress } from "./with-tray-layout-progress";
+import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
+
+// a step change armed on the keyboard gate moves the sheet on the keyboard's progress
+const followsKeyboard = (
+  keyboardGate: TrayKeyboardGate | undefined,
+  transitionGeneration: number,
+): keyboardGate is TrayKeyboardGate => {
+  "worklet";
+
+  return (
+    keyboardGate !== undefined &&
+    transitionGeneration > 0 &&
+    keyboardGate.armedGeneration.value === transitionGeneration
+  );
+};
 
 type TrayLayoutTransitionParams = {
   transitionGeneration: number;
@@ -93,6 +108,7 @@ export const createTrayLayoutTransition = ({
       geometryCandidates.find(
         ({ source, target }) => Math.abs(target - source) >= 0.001,
       ) ?? geometryCandidates[0];
+    const keyboardDriven = followsKeyboard(keyboardGate, transitionGeneration);
     const geometryAnimation = geometryAnimations[geometryClock.key];
 
     if (geometryAnimation !== undefined) {
@@ -110,14 +126,23 @@ export const createTrayLayoutTransition = ({
           continue;
         }
 
+        // a step that brings up or puts away the keyboard grows with the keyboard instead of beside it
+        const curveAnimation = keyboardDriven
+          ? (withTrayKeyboardFollow(
+              candidateAnimation as unknown as number,
+              candidate.source,
+              candidate.target,
+              keyboardGate,
+            ) as unknown as AnimationObject)
+          : candidateAnimation;
         const progressAnimation = isGeometryClock
           ? withTrayLayoutProgress(
-              candidateAnimation as unknown as number,
+              curveAnimation as unknown as number,
               morphProgress,
               geometryClock.source,
               geometryClock.target,
             )
-          : candidateAnimation;
+          : curveAnimation;
 
         geometryAnimations[candidate.key] =
           transitionGeneration > 0
@@ -167,6 +192,7 @@ type TrayLayoutFollowerParams = Pick<
   | "transitionStartedGeneration"
   | "transitionLayoutStartedGeneration"
   | "transitionCompletedGeneration"
+  | "keyboardGate"
 >;
 
 // a view inside the sheet that holds the sheet's bottom edge, its frame moves on the sheet's curve from the moment the sheet's layout starts, joined to the same clock start, and it never publishes or completes the transition
@@ -176,6 +202,7 @@ export const createTrayLayoutFollowerTransition = ({
   transitionStartedGeneration,
   transitionLayoutStartedGeneration,
   transitionCompletedGeneration,
+  keyboardGate,
 }: TrayLayoutFollowerParams) => {
   const buildTransition = LinearTransition.duration(MORPH_LAYOUT_DURATION)
     .easing(Easing.bezier(...SHEET_EASING_POINTS).factory())
@@ -193,6 +220,8 @@ export const createTrayLayoutFollowerTransition = ({
     const geometryAnimations = animation.animations as unknown as Partial<
       Record<string, AnimationObject>
     >;
+    // the follower moves on the same keyboard progress as the sheet it follows
+    const keyboardDriven = followsKeyboard(keyboardGate, transitionGeneration);
     const geometry = [
       { key: "originY", source: values.currentOriginY, target: values.targetOriginY },
       { key: "height", source: values.currentHeight, target: values.targetHeight },
@@ -207,10 +236,19 @@ export const createTrayLayoutFollowerTransition = ({
         continue;
       }
 
+      const curveAnimation = keyboardDriven
+        ? (withTrayKeyboardFollow(
+            keyAnimation as unknown as number,
+            source,
+            target,
+            keyboardGate,
+          ) as unknown as AnimationObject)
+        : keyAnimation;
+
       // waits for the sheet's layout to start, then runs from the shared clock start so a late first frame still lands on the sheet's curve
       geometryAnimations[key] =
         withTrayTransitionStart(
-          keyAnimation,
+          curveAnimation,
           transitionStartedGeneration,
           transitionStartedAt,
           transitionLayoutStartedGeneration,
