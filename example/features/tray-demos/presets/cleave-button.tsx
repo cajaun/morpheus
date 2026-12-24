@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import {
   Dimensions,
+  PixelRatio,
   Text,
   View,
   type StyleProp,
@@ -27,7 +28,7 @@ export const BUTTON_WIDTH = windowWidth * 0.82;
 const GAP = 10;
 // the primary keeps just under half the row once split
 const COLLAPSED_RATIO = 0.49;
-const HIDDEN_SCALE = 0.96;
+const PIXEL_RATIO = PixelRatio.get();
 
 export type CleaveButtonAction = {
   label?: string;
@@ -241,7 +242,7 @@ const CleaveButtonView = ({
             right={secondaryRight}
             progress={progress}
             restWidth={restWidth}
-            growsIn
+            uncovered
           />
         </PressableScale>
       </View>
@@ -278,7 +279,7 @@ const CleavePill = ({
   progress,
   restWidth,
   anchor = "left",
-  growsIn = false,
+  uncovered = false,
 }: {
   action: ResolvedAction;
   left: SharedValue<number>;
@@ -287,28 +288,16 @@ const CleavePill = ({
   restWidth: number;
   // the pill's frame inside its tap area, which sits at the row's left or right edge
   anchor?: "left" | "right";
-  // grows from slightly small as it is uncovered
-  growsIn?: boolean;
+  // sits still at full size beneath the primary, scaling it would make its straight edges jump by whole pixels and blur its label
+  uncovered?: boolean;
 }) => {
   const height = BUTTON_HEIGHT;
   const middleWidth = restWidth - height;
 
-  const pillStyle = useAnimatedStyle(() => {
-    if (!growsIn) {
-      return { transform: [{ translateX: 0 }, { scale: 1 }] };
-    }
-
-    // scales about the pill's own center, the frame is the full row
-    const scale = interpolate(progress.get(), [0, 1], [HIDDEN_SCALE, 1]);
-    const center = (left.get() + right.get()) / 2;
-
-    return {
-      transform: [
-        { translateX: (center - restWidth / 2) * (1 - scale) },
-        { scale },
-      ],
-    };
-  });
+  // hidden while whole so it never shows around a pressed primary
+  const pillStyle = useAnimatedStyle(() => ({
+    opacity: uncovered && progress.get() <= 0 ? 0 : 1,
+  }));
   const leftCapStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: left.get() }],
   }));
@@ -323,11 +312,20 @@ const CleavePill = ({
   const rightCapStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: right.get() - restWidth }],
   }));
-  const labelStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: (left.get() + right.get()) / 2 - restWidth / 2 },
-    ],
-  }));
+  const labelStyle = useAnimatedStyle(() => {
+    const offset = (left.get() + right.get()) / 2 - restWidth / 2;
+
+    return {
+      transform: [
+        {
+          // a still label lands on whole pixels to stay sharp
+          translateX: uncovered
+            ? Math.round(offset * PIXEL_RATIO) / PIXEL_RATIO
+            : offset,
+        },
+      ],
+    };
+  });
 
   const cap = {
     backgroundColor: action.backgroundColor,

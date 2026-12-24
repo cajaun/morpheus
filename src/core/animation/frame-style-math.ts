@@ -31,7 +31,8 @@ export const resolveBoundaryProgress = (
   }
 
   if ((transitionStartedGeneration ?? 0) < transitionGeneration) {
-    return 0;
+    // a settled value belongs to the boundary before, anything else is the frame this one holds until it starts, see holdBoundaryStart
+    return progress >= 1 ? 0 : progress;
   }
 
   return progress;

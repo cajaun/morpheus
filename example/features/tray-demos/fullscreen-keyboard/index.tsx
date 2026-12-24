@@ -52,10 +52,9 @@ const Paragraph = ({ children }: { children: string }) => (
 const IntroStep = ({ action }: { action?: ReactNode }) => (
   <Tray.Body>
     <Tray.Section>
-      <SheetTitle>Your money, in one place</SheetTitle>
+      <SheetTitle>I have no idea what to put here</SheetTitle>
       <Paragraph>
-        A wallet holds your crypto and collectibles, and lets you sign in to
-        apps without a password.
+        lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec a diam lectus
       </Paragraph>
     </Tray.Section>
     {action}
@@ -65,14 +64,14 @@ const IntroStep = ({ action }: { action?: ReactNode }) => (
 const SecurityStep = ({ action }: { action?: ReactNode }) => (
   <Tray.Body>
     <Tray.Section>
-      <SheetTitle>Only you hold the keys</SheetTitle>
+      <SheetTitle>I still have no idea</SheetTitle>
       <Paragraph>
-        Your wallet is protected by a recovery phrase that never leaves this
-        device. Nobody else can see it, reset it or restore it for you.
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem commodi veritatis in corporis? Debitis quo doloremque omnis dolore amet adipisci nobis quibusdam? 
       </Paragraph>
-      <Paragraph>
-        We'll help you back it up once your wallet is ready. First, let's set
-        it up. It takes about a minute.
+      <Paragraph> 
+
+       Doloribus nemo cumque quasi voluptate? Quidem, corporis labore!
+       Inventore accusamus ipsa soluta rem nihil, beatae necessitatibus, velit ea laborum, pariatur ducimus tenetur? 
       </Paragraph>
     </Tray.Section>
     {action}
@@ -88,8 +87,8 @@ const NamePage = ({
 }) => (
   <Tray.Body style={{ flex: 1 }}>
     <Tray.Section>
-      <PageTitle>Name Your Wallet</PageTitle>
-      <Paragraph>Choose a nickname for your wallet.</Paragraph>
+      <PageTitle>Enter something here</PageTitle>
+      <Paragraph>Just enter something</Paragraph>
       <Tray.TextInput
         // the page mounts again when you come back to it, so the keyboard returns with it
         autoFocus
@@ -109,19 +108,18 @@ const NamePage = ({
 const BackupPage = () => (
   <Tray.Body style={{ flex: 1 }}>
     <Tray.Section>
-      <PageTitle>Back It Up</PageTitle>
+      <PageTitle>Something just to view</PageTitle>
       <Paragraph>
-        Your recovery phrase is twelve words, in order. It is the only way to
-        get your wallet back if you lose this phone.
+    Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quidem quia cupiditate facilis minus porro. Consectetur, aut? Expedita veniam aliquam possimus eos quidem voluptatum vel enim doloremque. Asperiores, corrupti. Labore, cum.
+   
       </Paragraph>
       <Paragraph>
-        Write the words down on paper and keep them somewhere safe. Avoid
-        screenshots, notes apps and email, since anyone who finds the phrase
-        can take everything in your wallet.
+ Nobis, harum. Eos corporis temporibus officia at voluptatibus saepe omnis iure, nam modi! Dicta eum magni nihil, similique quasi beatae rem, ex cumque molestias debitis magnam assumenda earum maiores dolore!
+    Non reiciendis doloremque officiis maiores optio quisquam fuga molestiae eius delectus! Perferendis excepturi id deleniti vitae, magni tenetur ad qui provident voluptate alias ullam dignissimos esse quas, corrupti cupiditate officiis?
+?
       </Paragraph>
       <Paragraph>
-        You can also save an encrypted backup to iCloud and unlock it with a
-        password you choose.
+    Natus distinctio libero dicta. Alias eaque culpa exercitationem et animi temporibus cumque enim, explicabo quidem maxime aliquid voluptas obcaecati nobis rerum velit 
       </Paragraph>
     </Tray.Section>
   </Tray.Body>

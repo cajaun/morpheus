@@ -400,6 +400,7 @@ export const useTrayController = ({
     contentHeight: presentation.shared.contentHeight,
     footerHeight: presentation.shared.footerHeight,
     morphProgress,
+    transitionCompletedGeneration,
     resolveIncomingContentHeight: resolveMeasuredContentHeight,
     restoreContentHeight: heightCache.actions.restoreContentHeight,
     readCachedSheetContentHeight:

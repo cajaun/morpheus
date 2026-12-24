@@ -1,5 +1,6 @@
 export {
   resolveSettledTitleStartWidth,
+  resolveTitleAnchor,
   TrayHeaderTransitionRow,
 } from "./step-content/header-transition-row";
 export {

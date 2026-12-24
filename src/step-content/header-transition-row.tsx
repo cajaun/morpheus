@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   LayoutChangeEvent,
   StyleProp,
@@ -46,6 +46,33 @@ export const resolveSettledTitleStartWidth = (
   return progress >= 1 ? width : startWidth;
 };
 
+export const resolveCenteredTitleOffset = (
+  rowWidth: number,
+  titleWidth: number,
+) => {
+  "worklet";
+
+  return Math.max(0, (rowWidth - titleWidth) / 2);
+};
+
+// "center" lets layout center the title, a number is the left edge the slide is measured from
+export type TrayTitleAnchor = "center" | number;
+
+// a header that mounts centered needs no measured shift, one landing as the keyboard starts would be animated by iOS
+// its first title change pins the layer where layout had it, so the slide starts from the same place
+export const resolveTitleAnchor = ({
+  anchor,
+  titleChanged,
+  centered,
+  layoutOffset,
+}: {
+  anchor: TrayTitleAnchor;
+  titleChanged: boolean;
+  centered: boolean;
+  layoutOffset: number;
+}): TrayTitleAnchor =>
+  anchor === "center" && (titleChanged || !centered) ? layoutOffset : anchor;
+
 export type TrayHeaderTransitionRowProps = {
   title: React.ReactNode;
   left?: React.ReactNode;
@@ -66,6 +93,26 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   const previousLeftVisibleRef = useRef<boolean | null>(null);
   const centered = left != null;
   const sourceCentered = previousLeftVisibleRef.current ?? centered;
+  const measuredWidthsRef = useRef({ row: 0, title: 0 });
+  const [mountedStepKey] = useState(transition.stepKey);
+  const [anchor, setAnchor] = useState<TrayTitleAnchor>(
+    centered ? "center" : 0,
+  );
+  const nextAnchor = resolveTitleAnchor({
+    anchor,
+    titleChanged: transition.stepKey !== mountedStepKey,
+    centered,
+    layoutOffset: resolveCenteredTitleOffset(
+      measuredWidthsRef.current.row,
+      measuredWidthsRef.current.title,
+    ),
+  });
+
+  if (nextAnchor !== anchor) {
+    // derived state, pinned in the commit that brings the new title
+    setAnchor(nextAnchor);
+  }
+
   const leftIdentity = resolveHeaderActionIdentity(left);
   const rightIdentity = resolveHeaderActionIdentity(right);
   const actionTransitionKey = `${left == null ? "none" : (leftIdentity ?? "left")}:${right == null ? "none" : (rightIdentity ?? "right")}`;
@@ -95,31 +142,39 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   );
 
   const titlePositionStyle = useAnimatedStyle(() => {
+    if (nextAnchor === "center") {
+      return { transform: [{ translateX: 0 }] };
+    }
+
     const progress = morphProgress?.value ?? 1;
     const startWidth = titleStartWidth.value || titleWidth.value;
     const endWidth = titleWidth.value;
     const startOffset = sourceCentered
-      ? Math.max(0, (rowWidth.value - startWidth) / 2)
+      ? resolveCenteredTitleOffset(rowWidth.value, startWidth)
       : 0;
     const endOffset = centered
-      ? Math.max(0, (rowWidth.value - endWidth) / 2)
+      ? resolveCenteredTitleOffset(rowWidth.value, endWidth)
       : 0;
 
     return {
       transform: [
         {
-          translateX: interpolate(progress, [0, 1], [startOffset, endOffset]),
+          translateX:
+            interpolate(progress, [0, 1], [startOffset, endOffset]) -
+            nextAnchor,
         },
       ],
     };
   });
 
   const handleRowLayout = (event: LayoutChangeEvent) => {
+    measuredWidthsRef.current.row = event.nativeEvent.layout.width;
     rowWidth.value = event.nativeEvent.layout.width;
   };
 
   const handleTitleLayout = (event: LayoutChangeEvent) => {
     const nextWidth = event.nativeEvent.layout.width;
+    measuredWidthsRef.current.title = nextWidth;
 
     if (Math.abs(nextWidth - titleWidth.value) < 0.5) {
       return;
@@ -148,7 +203,13 @@ export const TrayHeaderTransitionRowImpl: React.FC<
       >
         <Animated.View
           onLayout={handleTitleLayout}
-          style={[headerMotionStyles.titleLayer, titlePositionStyle]}
+          style={[
+            headerMotionStyles.titleLayer,
+            nextAnchor === "center"
+              ? headerMotionStyles.titleLayerCentered
+              : { left: nextAnchor },
+            titlePositionStyle,
+          ]}
         >
           <TrayHeaderTransitionLayer
             stepKey={`${transition.stepKey}-header-title`}
@@ -285,6 +346,9 @@ export const headerMotionStyles = StyleSheet.create({
     alignSelf: "flex-start",
     height: "100%",
     justifyContent: "center",
+  },
+  titleLayerCentered: {
+    alignSelf: "center",
   },
   leadingControlSlot: {
     position: "absolute",

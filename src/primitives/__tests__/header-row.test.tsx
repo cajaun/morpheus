@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { describe, expect, it } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
 import { TrayHeaderRow } from "../header";
@@ -63,5 +63,47 @@ describe("TrayHeaderRow transition structure", () => {
     expect(root.findAllByType(Text).map((node) => node.props.children)).toEqual(
       expect.arrayContaining(["Title", "back", "close"]),
     );
+  });
+
+  it("centers through layout until the title changes, then keeps the layer where it was", () => {
+    const header = (stepKey: string, title: string, left: boolean) => (
+      <TrayHeaderTransitionProvider
+        value={{ stepKey, skipEntering: false, fullScreenBoundaryExit: false }}
+      >
+        <TrayHeaderRow left={left ? <Text>back</Text> : undefined}>
+          <Text>{title}</Text>
+        </TrayHeaderRow>
+      </TrayHeaderTransitionProvider>
+    );
+    let renderer: TestRenderer.ReactTestRenderer;
+
+    act(() => {
+      renderer = TestRenderer.create(header("security", "Security", true));
+    });
+
+    const layoutHosts = () =>
+      renderer!.root.findAll(
+        (node) =>
+          typeof node.type === "string" &&
+          typeof node.props.onLayout === "function",
+      );
+    const titleStyle = () =>
+      StyleSheet.flatten(layoutHosts()[1]!.props.style) as {
+        alignSelf?: string;
+        left?: number;
+      };
+
+    expect(titleStyle().alignSelf).toBe("center");
+
+    act(() => {
+      const [row, title] = layoutHosts();
+      row!.props.onLayout({ nativeEvent: { layout: { width: 340 } } });
+      title!.props.onLayout({ nativeEvent: { layout: { width: 90 } } });
+    });
+    act(() => {
+      renderer!.update(header("intro", "New Wallet", false));
+    });
+
+    expect(titleStyle()).toMatchObject({ alignSelf: "flex-start", left: 125 });
   });
 });

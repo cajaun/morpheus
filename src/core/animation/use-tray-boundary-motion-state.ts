@@ -83,6 +83,8 @@ export const useTrayBoundaryMotionState = ({
   const destinationSafeAreaTop = useSharedValue(targetSafeAreaTop);
   const currentSafeAreaTop = useSharedValue(targetSafeAreaTop);
   const boundaryActive = useSharedValue(false);
+  // the boundary the source and destination values above belong to
+  const boundaryGeneration = useSharedValue(0);
   const morphStartedGeneration = useSharedValue(0);
   const surfaceFillOpacity = useSharedValue(
     presentationFullScreen ? 1 : 0,
@@ -150,23 +152,39 @@ export const useTrayBoundaryMotionState = ({
           nextBackgroundScale: number,
           nextSafeAreaTop: number,
           enteringFullScreen: boolean,
+          generation: number,
         ) => {
           "worklet";
 
-          sourceBackgroundScale.value = currentBackgroundScale.value;
+          // an unfinished boundary turns around, its progress was already mirrored when the new step was prepared, so this one starts at the end the old one was heading for and holds the frame on screen
+          const reverses = boundaryActive.value;
+
+          sourceBackgroundScale.value = reverses
+            ? destinationBackgroundScale.value
+            : currentBackgroundScale.value;
           destinationBackgroundScale.value = nextBackgroundScale;
-          sourceSafeAreaTop.value = currentSafeAreaTop.value;
+          sourceSafeAreaTop.value = reverses
+            ? destinationSafeAreaTop.value
+            : currentSafeAreaTop.value;
           destinationSafeAreaTop.value = nextSafeAreaTop;
+          boundaryGeneration.value = generation;
           boundaryActive.value = true;
           morphStartedGeneration.value = 0;
-          morphProgress.value = 0;
+          // writing the value it has still stops an animation on it
+          morphProgress.value =
+            reverses && morphProgress.value < 1 ? morphProgress.value : 0;
 
           if (!enteringFullScreen) {
             // rounded sheet corners reveal the app behind the surface before the shell leaves the viewport
             surfaceFillOpacity.value = 0;
           }
         },
-      )(targetBackgroundScale, targetSafeAreaTop, presentationFullScreen);
+      )(
+        targetBackgroundScale,
+        targetSafeAreaTop,
+        presentationFullScreen,
+        transitionContract.generation,
+      );
 
       return;
     }
@@ -210,6 +228,7 @@ export const useTrayBoundaryMotionState = ({
     }
   }, [
     boundaryActive,
+    boundaryGeneration,
     currentBackgroundScale,
     currentSafeAreaTop,
     destinationBackgroundScale,
@@ -238,6 +257,7 @@ export const useTrayBoundaryMotionState = ({
   ]);
 
   const transitionGeneration = transitionContract?.generation ?? 0;
+  const fullScreenChanged = transitionContract?.fullScreenChanged === true;
   // a returning sheet can know its height a commit before its content mounts, so the clock waits for this generation's content commit
   const entersFullScreen =
     transitionContract?.fullScreenChanged === true &&
@@ -306,6 +326,16 @@ export const useTrayBoundaryMotionState = ({
         });
       }
 
+      if (
+        state.active &&
+        progress < 1 &&
+        fullScreenChanged &&
+        boundaryGeneration.value !== transitionGeneration
+      ) {
+        // the mirrored progress is out before the new boundary's ends are, so what is on screen stays
+        return;
+      }
+
       if (state.active) {
         const nextBackgroundScale =
           state.sourceBackgroundScale +
@@ -343,10 +373,12 @@ export const useTrayBoundaryMotionState = ({
     [
       backgroundScale,
       boundaryActive,
+      boundaryGeneration,
       currentBackgroundScale,
       currentSafeAreaTop,
       destinationBackgroundScale,
       destinationSafeAreaTop,
+      fullScreenChanged,
       morphProgress,
       presentationFullScreen,
       sourceBackgroundScale,

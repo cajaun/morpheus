@@ -1,10 +1,11 @@
 import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import { RefObject, useRef, type ReactNode } from "react";
 import { StyleProp, ViewStyle } from "react-native";
-import type { SharedValue } from "react-native-reanimated";
+import { runOnUI, type SharedValue } from "react-native-reanimated";
 import { markTrayStepSnapshotPublished } from "../../telemetry/tray-step-timing";
 import { useProfiledTrayEffect, useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 import type { TrayTransitionContract } from "../../runtime/types";
+import { holdBoundaryStart } from "../animation/reversed-boundary";
 import { useContentSyncDebugLog } from "./use-content-sync-debug-log";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
 import { describeTrayTransition } from "../diagnostics/tray-transition-diagnostics";
@@ -59,6 +60,7 @@ type Params = {
   contentHeight: SharedValue<number>;
   footerHeight: SharedValue<number>;
   morphProgress: SharedValue<number>;
+  transitionCompletedGeneration?: SharedValue<number>;
   resolveIncomingContentHeight: (measuredContentHeight: number) => number;
   restoreContentHeight: (
     trayId: string | undefined,
@@ -98,6 +100,7 @@ export const useTrayContentSync = ({
   contentHeight,
   footerHeight,
   morphProgress,
+  transitionCompletedGeneration,
   resolveIncomingContentHeight,
   restoreContentHeight,
   readCachedSheetContentHeight,
@@ -157,8 +160,22 @@ export const useTrayContentSync = ({
       latestMeasuredFooterHeightRef?.current ?? measuredFooterHeight.value;
 
     if (renderedTrayId !== trayId || renderedFullScreen !== !!fullScreen) {
+      const previousBoundaryGeneration =
+        renderedFullScreen !== !!fullScreen &&
+        renderedTransitionContract?.fullScreenChanged
+          ? renderedTransitionContract.generation
+          : 0;
+
       // source visuals hold until native geometry starts, then the layout worklet advances this value to one
-      morphProgress.value = 0;
+      if (previousBoundaryGeneration > 0 && transitionCompletedGeneration) {
+        runOnUI(holdBoundaryStart)(
+          morphProgress,
+          transitionCompletedGeneration,
+          previousBoundaryGeneration,
+        );
+      } else {
+        morphProgress.value = 0;
+      }
     }
 
     if (isTrayDebugLoggingEnabled()) {
