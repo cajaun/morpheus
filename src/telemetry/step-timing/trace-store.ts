@@ -1,3 +1,5 @@
+import { logTrayEffectsBetween } from "../tray-layout-effect-profiler";
+
 export type TrayProfilerPhase = "mount" | "update" | "nested-update";
 
 // profiler samples keep their own timestamps, lifecycle marks use the JS clock
@@ -268,6 +270,12 @@ export const tryFinishTrace = (rootTrayId: string) => {
   rootTrayIdByPresentedTrayId.delete(trace.trayId);
 
   console.log("[TrayStepPerf]", JSON.stringify(summary));
+  // the effects that ran between the request and the first frame of motion, the same breakdown opens print
+  logTrayEffectsBetween(
+    `step "${trace.trayId}" generation=${trace.transitionGeneration} request->layoutStart`,
+    trace.requestedAt,
+    trace.layoutStartedAt,
+  );
 };
 
 export const TRACE_STAGES = [

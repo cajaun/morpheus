@@ -100,7 +100,6 @@ const HelpSupportTray = () => {
         <Tray.Footer exit="withContent">
           <SupportFooterButton
             label="Continue"
-            disabled={selectedAreas.length === 0}
           />
         </Tray.Footer>
       </Tray.Step>
@@ -126,7 +125,7 @@ const HelpSupportTray = () => {
           onChangeDetails={setDetails}
         />
         <Tray.Footer>
-          <SupportFooterButton label="Continue" disabled={!canSubmitMessage} />
+          <SupportFooterButton label="Continue"  />
         </Tray.Footer>
       </Tray.Step>
       <Tray.Step key={`help-attach-${selectedFlow}`}>

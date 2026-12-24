@@ -4,7 +4,6 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
   useAnimatedStyle,
-  withDelay,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -19,8 +18,9 @@ export type PressableScaleProps = {
 };
 
 const ANIMATION_DURATION = 250;
+// press-in starts on the touch-down frame, a quick tap releases in under 100 ms so a delayed press-in never shows
+const PRESS_IN_DURATION = 120;
 const TAP_MAX_DISTANCE = 8;
-const SCALE_ACTIVATION_DELAY_MS = 80;
 
 const PressableScale: React.FC<PressableScaleProps> = ({
   children,
@@ -52,13 +52,10 @@ const PressableScale: React.FC<PressableScaleProps> = ({
     transform: [
       {
         scale: active.value
-          ? withDelay(
-              SCALE_ACTIVATION_DELAY_MS,
-              withTiming(0.95, {
-                duration: ANIMATION_DURATION,
-                easing: Easing.bezier(0.4, 0, 0.2, 1),
-              }),
-            )
+          ? withTiming(0.95, {
+              duration: PRESS_IN_DURATION,
+              easing: Easing.bezier(0.4, 0, 0.2, 1),
+            })
           : withTiming(1, {
               duration: ANIMATION_DURATION,
               easing: Easing.bezier(0.4, 0, 0.2, 1),

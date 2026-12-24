@@ -36,6 +36,8 @@ type TrayLayoutTransitionParams = {
   transitionLayoutStartedGeneration: SharedValue<number>;
   transitionCompletedGeneration: SharedValue<number>;
   morphProgress: SharedValue<number>;
+  // the generation the tray last committed, an older layout stops writing morphProgress once a newer step owns it
+  transitionGenerationValue?: SharedValue<number>;
   // armed for sheet steps that bring up or put away the keyboard
   keyboardGate?: TrayKeyboardGate;
   onConfigure?: (configuredAt: number, transitionGeneration: number) => void;
@@ -54,6 +56,7 @@ export const createTrayLayoutTransition = ({
   transitionLayoutStartedGeneration,
   transitionCompletedGeneration,
   morphProgress,
+  transitionGenerationValue,
   keyboardGate,
   onConfigure,
   onStart,
@@ -141,6 +144,8 @@ export const createTrayLayoutTransition = ({
               morphProgress,
               geometryClock.source,
               geometryClock.target,
+              transitionGeneration,
+              transitionGenerationValue,
             )
           : curveAnimation;
 

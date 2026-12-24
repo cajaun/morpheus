@@ -86,6 +86,12 @@ export const useTrayBoundaryMotionState = ({
   );
   const previousModeRef = useRef(presentationFullScreen);
   const didInitializeBoundaryRef = useRef(false);
+  // the settled values last written outside a boundary, a sheet step change that keeps them skips the UI-thread writes
+  const settledBoundaryRef = useRef<{
+    backgroundScale: number;
+    safeAreaTop: number;
+    fullScreen: boolean;
+  } | null>(null);
 
   useProfiledTrayLayoutEffect("useTrayBoundaryMotionState.transitionBoundary", () => {
     const isInitialCommit = !didInitializeBoundaryRef.current;
@@ -134,6 +140,7 @@ export const useTrayBoundaryMotionState = ({
     }
 
     if (isBoundaryTransition) {
+      settledBoundaryRef.current = null;
       // capture the live source frame and publish the boundary setup together on the UI runtime, a JS read can block on an in-flight boundary reaction
       runOnUI(
         (
@@ -164,9 +171,31 @@ export const useTrayBoundaryMotionState = ({
     if (!hasBoundaryContract) {
       // useSharedValue already holds these values on the first commit, so skip the UI-thread writes
       if (isInitialCommit && !modeChanged) {
+        settledBoundaryRef.current = {
+          backgroundScale: targetBackgroundScale,
+          safeAreaTop: targetSafeAreaTop,
+          fullScreen: presentationFullScreen,
+        };
         return;
       }
 
+      const settled = settledBoundaryRef.current;
+
+      // each JS write to a shared value costs a UI-thread hop, a step change that keeps the settled values writes nothing
+      if (
+        settled !== null &&
+        settled.backgroundScale === targetBackgroundScale &&
+        settled.safeAreaTop === targetSafeAreaTop &&
+        settled.fullScreen === presentationFullScreen
+      ) {
+        return;
+      }
+
+      settledBoundaryRef.current = {
+        backgroundScale: targetBackgroundScale,
+        safeAreaTop: targetSafeAreaTop,
+        fullScreen: presentationFullScreen,
+      };
       sourceBackgroundScale.value = targetBackgroundScale;
       destinationBackgroundScale.value = targetBackgroundScale;
       currentBackgroundScale.value = targetBackgroundScale;

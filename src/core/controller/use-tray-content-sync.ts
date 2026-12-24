@@ -1,3 +1,4 @@
+import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import { RefObject, useRef, type ReactNode } from "react";
 import { StyleProp, ViewStyle } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
@@ -277,15 +278,27 @@ export const useTrayContentSync = ({
       }
     }
     setLayoutAnimationEnabled(true);
-    onPrepared?.({
-      trayId,
-      fullScreen: !!fullScreen,
-      measuredContentHeight: measuredContentHeightValue,
-      measuredFooterHeight: measuredFooterHeightValue,
-      resolvedContentHeight: contentHeight.value,
-      morphProgress: morphProgress.value,
-      renderedTransition: describeTrayTransition(renderedTransitionContract),
-    });
+    // reading shared values from JS waits on the UI runtime, so the diagnostic detail is only gathered while instrumentation is on
+    onPrepared?.(
+      isTrayInstrumentationEnabled()
+        ? {
+            trayId,
+            fullScreen: !!fullScreen,
+            measuredContentHeight: measuredContentHeightValue,
+            measuredFooterHeight: measuredFooterHeightValue,
+            resolvedContentHeight: contentHeight.value,
+            morphProgress: morphProgress.value,
+            renderedTransition: describeTrayTransition(
+              renderedTransitionContract,
+            ),
+          }
+        : {
+            trayId,
+            fullScreen: !!fullScreen,
+            measuredContentHeight: measuredContentHeightValue,
+            measuredFooterHeight: measuredFooterHeightValue,
+          },
+    );
     // shell swaps key off tray identity, not every prop change
   }, [trayId, visible, fullScreen, morphProgress, onPrepared]);
 

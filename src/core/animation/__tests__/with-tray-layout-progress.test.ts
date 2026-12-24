@@ -85,4 +85,34 @@ describe("tray layout morph progress", () => {
 
     expect(progress.value).toBe(0.5);
   });
+
+  it("stops writing once a newer step commits, so it cannot cancel that step's clock", () => {
+    const progress = shared(1);
+    const currentGeneration = shared(2);
+    const geometry = createGeometryAnimation();
+    const tracked = withTrayLayoutProgress(
+      geometry.animation as unknown as number,
+      progress,
+      40,
+      100,
+      2,
+      currentGeneration,
+    ) as unknown as AnimationObject<number>;
+
+    tracked.onStart(tracked, 40, 100, null);
+    tracked.onFrame(tracked, 110);
+    expect(progress.value).toBe(0.5);
+
+    // the next step commits and takes progress over
+    currentGeneration.value = 3;
+    progress.value = 0.2;
+
+    tracked.onFrame(tracked, 120);
+    expect(progress.value).toBe(0.2);
+
+    geometry.finishAt(100);
+    expect(tracked.onFrame(tracked, 130)).toBe(true);
+    tracked.callback?.(true);
+    expect(progress.value).toBe(0.2);
+  });
 });

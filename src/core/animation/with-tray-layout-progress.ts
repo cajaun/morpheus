@@ -17,6 +17,8 @@ type WithTrayLayoutProgress = <T extends AnimatableValue>(
   progress: SharedValue<number>,
   source: number,
   target: number,
+  generation?: number,
+  currentGeneration?: SharedValue<number>,
 ) => T;
 
 // map rendered geometry back onto one normalized transition value
@@ -38,8 +40,22 @@ export const withTrayLayoutProgress = function <T extends AnimationObject>(
   progress: SharedValue<number>,
   source: number,
   target: number,
+  // the transition this layout belongs to, and the one the tray last committed
+  generation = 0,
+  currentGeneration?: SharedValue<number>,
 ): Animation<TrayLayoutProgressAnimation> {
   "worklet";
+
+  // a newer step owns progress from its commit, this layout keeps moving the frame but stops writing, a write here cancels the newer step's clock animation on the same value
+  const ownsProgress = () => {
+    "worklet";
+
+    return (
+      generation <= 0 ||
+      currentGeneration === undefined ||
+      currentGeneration.value <= generation
+    );
+  };
 
   return defineAnimation<TrayLayoutProgressAnimation, T>(
     nextAnimationInput,
@@ -62,9 +78,11 @@ export const withTrayLayoutProgress = function <T extends AnimationObject>(
             ? animation.current
             : target;
 
-        progress.value = finished
-          ? 1
-          : resolveProgress(current, source, target);
+        if (ownsProgress()) {
+          progress.value = finished
+            ? 1
+            : resolveProgress(current, source, target);
+        }
 
         return finished;
       };
@@ -79,14 +97,16 @@ export const withTrayLayoutProgress = function <T extends AnimationObject>(
           nextAnimation.reduceMotion = animation.reduceMotion;
         }
 
-        progress.value = 0;
+        if (ownsProgress()) {
+          progress.value = 0;
+        }
         nextAnimation.onStart(nextAnimation, value, now, previousAnimation);
         animation.current = nextAnimation.current ?? value;
         animation.previousAnimation = previousAnimation;
       };
 
       const callback = (finished?: boolean) => {
-        if (finished) {
+        if (finished && ownsProgress()) {
           progress.value = 1;
         }
 

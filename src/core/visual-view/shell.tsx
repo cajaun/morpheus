@@ -264,6 +264,7 @@ export const TrayVisualShell = React.memo(
           transitionLayoutStartedGeneration,
           transitionCompletedGeneration,
           morphProgress,
+          transitionGenerationValue,
           keyboardGate: keyboardGate ?? undefined,
           onConfigure: instrumentationEnabled
             ? handleLayoutTransitionConfigured
@@ -280,6 +281,7 @@ export const TrayVisualShell = React.memo(
         transitionLayoutStartedGeneration,
         transitionCompletedGeneration,
         morphProgress,
+        transitionGenerationValue,
         keyboardGate,
         handleLayoutTransitionConfigured,
         handleLayoutTransitionComplete,

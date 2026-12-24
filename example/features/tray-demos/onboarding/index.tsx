@@ -380,6 +380,7 @@ const EXPAND_FROM_TRIGGER_TRANSITION = {
 
 const sharedStepOptions = {
   className: "bg-white",
+    footerStyle: { backgroundColor: "#FFFFFF" },
 } as const;
 
 export const OnboardingPageHeader = () => {
