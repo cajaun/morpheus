@@ -48,6 +48,23 @@ export const openTrayKeyboardGate = (gate: TrayKeyboardGate) => {
   gate.startedGeneration.value = gate.armedGeneration.value;
 };
 
+// whether the keyboard really moves with this generation, a field asked for it or it is up and leaving
+export const isTrayKeyboardMovingWith = (
+  gate: TrayKeyboardGate | undefined,
+  generation: number,
+) => {
+  "worklet";
+
+  if (gate === undefined || gate.armedGeneration.value !== generation) {
+    return false;
+  }
+
+  return gate.armedTarget.value === 1
+    ? gate.focusRequestedGeneration === undefined ||
+        gate.focusRequestedGeneration.value === generation
+    : gate.keyboardProgress.value > 0.01;
+};
+
 export const isTrayKeyboardGateClosed = (
   gate: TrayKeyboardGate | undefined,
   generation: number,

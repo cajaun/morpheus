@@ -10,6 +10,7 @@ import {
 import { describeTrayTransition } from "../diagnostics/tray-transition-diagnostics";
 import { isTrayDebugLoggingEnabled, log, logWorklet } from "../logger";
 import type { TrayTransitionContract } from "../../runtime/types";
+import type { TrayKeyboardGate } from "../transition-start";
 import { useBoundaryClockStart } from "./use-boundary-clock-start";
 
 type Params = {
@@ -28,6 +29,7 @@ type Params = {
   boundaryGeometryReady?: boolean;
   // generation of the mounted step content, see tray-content-commit
   contentCommittedGeneration?: SharedValue<number>;
+  keyboardGate?: TrayKeyboardGate;
   onTransitionStart?: (
     startedAt: number,
     transitionGeneration: number,
@@ -62,6 +64,7 @@ export const useTrayBoundaryMotionState = ({
   transitionContract,
   boundaryGeometryReady = true,
   contentCommittedGeneration,
+  keyboardGate,
   onTransitionStart,
   onTransitionComplete,
 }: Params) => {
@@ -255,6 +258,7 @@ export const useTrayBoundaryMotionState = ({
     waitForContentCommit,
     transitionGeneration,
     entersFullScreen,
+    keyboardGate,
     onTransitionStart,
     onTransitionComplete,
   });

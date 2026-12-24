@@ -1,8 +1,11 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it, jest } from "@jest/globals";
 import {
   clampPageIndex,
   isTrayPageInRenderWindow,
 } from "../pages/model";
+
+// the pages footer follows the keyboard, the native module is absent here
+jest.mock("react-native-keyboard-controller", () => ({}));
 
 // pager window rules without rendering animated page layers
 describe("TrayPages render window", () => {

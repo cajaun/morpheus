@@ -9,9 +9,15 @@ import {
   FULL_SCREEN_ENTER_HOLD_FRAMES,
   FULL_SCREEN_LAYOUT_DURATION,
   FULL_SCREEN_SHELL_EASING_POINTS,
+  TRAY_KEYBOARD_CURVE_DURATION,
 } from "../constants";
+import { trayKeyboardEasing } from "./keyboard-easing";
 import { logWorklet } from "../logger";
-import { withTrayTransitionStart } from "../transition-start";
+import {
+  isTrayKeyboardMovingWith,
+  withTrayTransitionStart,
+  type TrayKeyboardGate,
+} from "../transition-start";
 
 // the shell starts the boundary clock so frame, footer and content share one timestamp
 export const useBoundaryClockStart = ({
@@ -26,6 +32,7 @@ export const useBoundaryClockStart = ({
   waitForContentCommit,
   transitionGeneration,
   entersFullScreen,
+  keyboardGate,
   onTransitionStart,
   onTransitionComplete,
 }: {
@@ -40,6 +47,8 @@ export const useBoundaryClockStart = ({
   waitForContentCommit: boolean;
   transitionGeneration: number;
   entersFullScreen: boolean;
+  // armed when the boundary brings the keyboard up or puts it away, the clock then starts on the keyboard's own start signal
+  keyboardGate?: TrayKeyboardGate;
   onTransitionStart?: (startedAt: number, generation: number) => void;
   onTransitionComplete?: (finishedAt: number, generation: number) => void;
 }) => {
@@ -64,6 +73,21 @@ export const useBoundaryClockStart = ({
       }
 
       morphStartedGeneration.value = transitionGeneration;
+
+      // read before the dismissal below, with the keyboard the shell runs the keyboard's curve so both land on one frame, its own curve lands earlier and leaves the footer settling alone
+      const movesWithKeyboard = isTrayKeyboardMovingWith(
+        keyboardGate,
+        transitionGeneration,
+      );
+
+      // the boundary is ready to move, so a keyboard it puts away is dismissed now and its start opens the gate
+      if (
+        keyboardGate?.onLayoutReady &&
+        keyboardGate.armedGeneration.value === transitionGeneration
+      ) {
+        scheduleOnRN(keyboardGate.onLayoutReady, transitionGeneration);
+      }
+
       logWorklet("BOUNDARY CLOCK START", {
         generation: transitionGeneration,
         startedAt: transitionStartedAt.value,
@@ -82,8 +106,12 @@ export const useBoundaryClockStart = ({
         withTiming(
           1,
           {
-            duration: FULL_SCREEN_LAYOUT_DURATION,
-            easing: Easing.bezier(...FULL_SCREEN_SHELL_EASING_POINTS),
+            duration: movesWithKeyboard
+              ? TRAY_KEYBOARD_CURVE_DURATION
+              : FULL_SCREEN_LAYOUT_DURATION,
+            easing: movesWithKeyboard
+              ? trayKeyboardEasing
+              : Easing.bezier(...FULL_SCREEN_SHELL_EASING_POINTS),
           },
           (finished) => {
             "worklet";
@@ -106,7 +134,7 @@ export const useBoundaryClockStart = ({
         onTransitionStartSignal,
         false,
         false,
-        undefined,
+        keyboardGate,
         entersFullScreen ? FULL_SCREEN_ENTER_HOLD_FRAMES : 0,
       );
     },
@@ -114,6 +142,7 @@ export const useBoundaryClockStart = ({
       boundaryActive,
       contentCommittedGeneration,
       entersFullScreen,
+      keyboardGate,
       morphProgress,
       morphStartedGeneration,
       onTransitionComplete,

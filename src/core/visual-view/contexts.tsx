@@ -35,6 +35,11 @@ export const TrayBackdropInteractionContext = React.createContext<
 
 export const TrayKeyboardStickyContext = React.createContext(false);
 
+// whether a fullscreen step's footer follows the keyboard, null outside a keyboard-capable tray
+export const TrayFullScreenKeyboardContext = React.createContext<
+  boolean | null
+>(null);
+
 // present under a keyboard-capable tray, the sheet layout waits on it for keyboard steps
 export const TrayKeyboardGateContext =
   React.createContext<TrayKeyboardGate | null>(null);

@@ -260,6 +260,7 @@ The `Tray` namespace exposes the authoring primitives:
 - `Tray.Header`, `Tray.Body`, `Tray.Section`, `Tray.Footer`, and `Tray.Separator`
 - `Tray.Pages`, `Tray.Page`, and `Tray.Pages.Header`
 - `Tray.TextInput`
+- `Tray.KeyboardSticky`
 
 Each `Tray.Step` contains one content root, may place one header before it, and
 may declare one `Tray.Footer` (see Step footers).
@@ -285,6 +286,12 @@ morphs with the footer.
 A step can set the keyboard its fields use with
 `options={{ keyboardType: "email-address" }}`. `Tray.TextInput` fields in the
 step default to it, and a field's own `keyboardType` still wins.
+
+On a fullscreen step, set `keyboardAware: true` to keep the bottom button above
+the keyboard. The tray's footer (`footer` or `Tray.Footer`) and
+`Tray.Pages.Footer` move with the keyboard on their own; wrap any other bottom
+control in `Tray.KeyboardSticky`. The fullscreen page itself never moves or
+resizes, so give long scrolling content its own bottom inset.
 
 `useTrayNavigation` returns navigation commands (`next`, `back`, `close`,
 `requestClose`, `open`, `closeAndNextParentPage`). It subscribes to no state,

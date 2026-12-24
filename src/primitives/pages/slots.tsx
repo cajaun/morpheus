@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
+import { TrayKeyboardSticky } from "../keyboard-sticky";
 
 // page chrome slots apart from page content children
 export const TrayPagesHeaderSlot: React.FC<{
@@ -12,7 +13,7 @@ export const TrayPagesHeaderSlot: React.FC<{
 
 TrayPagesHeaderSlot.displayName = "TrayPagesHeader";
 
-// footer content with its authored styling
+// footer content with its authored styling, above the keyboard on a fullscreen keyboard step
 export const TrayPagesFooterSlot: React.FC<{
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -22,15 +23,17 @@ export const TrayPagesFooterSlot: React.FC<{
   const hasBackgroundColor = flattenedStyle?.backgroundColor != null;
 
   return (
-    <Animated.View
-      className={className}
-      style={[
-        !hasBackgroundColor && styles.footerTransparentBackground,
-        style,
-      ]}
-    >
-      {children}
-    </Animated.View>
+    <TrayKeyboardSticky>
+      <Animated.View
+        className={className}
+        style={[
+          !hasBackgroundColor && styles.footerTransparentBackground,
+          style,
+        ]}
+      >
+        {children}
+      </Animated.View>
+    </TrayKeyboardSticky>
   );
 };
 

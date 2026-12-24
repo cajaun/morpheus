@@ -5,6 +5,7 @@ import {
   TrayHeaderButton,
   TrayHeaderRow,
 } from "./primitives/header";
+import { TrayKeyboardSticky } from "./primitives/keyboard-sticky";
 import { TrayPage } from "./primitives/page";
 import { TrayPages } from "./primitives/pages";
 import { TraySection } from "./primitives/section";
@@ -46,6 +47,7 @@ export {
   type TrayMeasurementOwner,
 } from "./runtime/tray-context";
 export type { TrayNestedProps } from "./runtime/tray-nested";
+export type { TrayKeyboardStickyProps } from "./primitives/keyboard-sticky";
 export type { TrayTextInputRef } from "./primitives/text-input";
 export type { TrayRootProps } from "./runtime/tray-root";
 export { useOptionalTrayPages, useTrayPages } from "./pages-context";
@@ -64,6 +66,7 @@ type TrayNamespace = {
   Separator: typeof TraySeparator;
   Section: typeof TraySection;
   TextInput: typeof TrayTextInput;
+  KeyboardSticky: typeof TrayKeyboardSticky;
   Page: typeof TrayPage;
   Pages: typeof TrayPages;
   Step: typeof TrayStep;
@@ -83,6 +86,7 @@ export const Tray: TrayNamespace = {
   Separator: TraySeparator,
   Section: TraySection,
   TextInput: TrayTextInput,
+  KeyboardSticky: TrayKeyboardSticky,
   Page: TrayPage,
   Pages: TrayPages,
   Step: TrayStep,

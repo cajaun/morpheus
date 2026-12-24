@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
 import { useSheetTrayKeyboard } from "../use-tray-keyboard";
 
+let mockKeyboardVisible = true;
 const mockDismiss = jest.fn(() => Promise.resolve());
 
 jest.mock("react-native-keyboard-controller", () => ({
@@ -12,7 +13,7 @@ jest.mock("react-native-keyboard-controller", () => ({
   },
   KeyboardEvents: { addListener: () => ({ remove: jest.fn() }) },
   useKeyboardState: (selector: (state: { isVisible: boolean }) => boolean) =>
-    selector({ isVisible: true }),
+    selector({ isVisible: mockKeyboardVisible }),
 }));
 
 type Params = Parameters<typeof useSheetTrayKeyboard>[0];
@@ -71,5 +72,96 @@ describe("useSheetTrayKeyboard step changes", () => {
     changeStep({ visible: false, sheetStepTransition: false });
 
     expect(mockDismiss).toHaveBeenCalledWith({ keepFocus: false, animated: true });
+  });
+});
+
+describe("useSheetTrayKeyboard on a fullscreen keyboard step", () => {
+  const base: Params = {
+    visible: true,
+    keyboardAware: false,
+    targetKeyboardAware: false,
+    fullScreenKeyboardAware: true,
+    interactive: true,
+    sheetStepTransition: false,
+    transitionGeneration: 1,
+  };
+  let latest: ReturnType<typeof useSheetTrayKeyboard>;
+  let renderer: TestRenderer.ReactTestRenderer;
+  const Reader = (props: Params) => {
+    latest = useSheetTrayKeyboard(props);
+    return null;
+  };
+  const start = (params: Partial<Params> = {}) =>
+    act(() => {
+      renderer = TestRenderer.create(<Reader {...base} {...params} />);
+    });
+  const update = (params: Partial<Params>) =>
+    act(() => {
+      renderer.update(<Reader {...base} {...params} />);
+    });
+
+  beforeEach(() => {
+    mockKeyboardVisible = true;
+    mockDismiss.mockClear();
+  });
+
+  it("moves the footer and never the shell", () => {
+    start();
+
+    expect(latest.fullScreenFooterFollows).toBe(true);
+    expect(latest.stickyEnabled).toBe(false);
+  });
+
+  it("dismisses once when it moves to a fullscreen step without a field and holds the footer on the keyboard until it is gone", () => {
+    start();
+    const plain = { fullScreenKeyboardAware: false, transitionGeneration: 2 };
+    update(plain);
+
+    expect(mockDismiss).toHaveBeenCalledTimes(1);
+    expect(latest.fullScreenFooterFollows).toBe(true);
+
+    mockKeyboardVisible = false;
+    update(plain);
+
+    expect(mockDismiss).toHaveBeenCalledTimes(1);
+    expect(latest.fullScreenFooterFollows).toBe(false);
+  });
+
+  it("leaves the dismissal to the fullscreen boundary and still rides the keyboard down", () => {
+    start();
+    update({
+      fullScreenKeyboardAware: false,
+      boundaryDismissesKeyboard: true,
+      transitionGeneration: 2,
+    });
+
+    expect(mockDismiss).not.toHaveBeenCalled();
+    expect(latest.fullScreenFooterFollows).toBe(true);
+  });
+
+  it("hands the keyboard to a sheet step that uses it", () => {
+    start();
+    update({
+      fullScreenKeyboardAware: false,
+      keyboardAware: true,
+      transitionGeneration: 2,
+    });
+
+    expect(mockDismiss).not.toHaveBeenCalled();
+    expect(latest.fullScreenFooterFollows).toBe(false);
+    expect(latest.stickyEnabled).toBe(true);
+  });
+
+  it("ignores a nested tray's keyboard while covered", () => {
+    mockKeyboardVisible = false;
+    start();
+    update({ interactive: false });
+    mockKeyboardVisible = true;
+    update({ interactive: false });
+    // a later render must not pick the lease up either
+    update({ interactive: false, transitionGeneration: 2 });
+
+    // the keyboard belongs to the nested tray
+    expect(latest.fullScreenFooterFollows).toBe(false);
   });
 });

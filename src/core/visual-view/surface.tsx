@@ -17,6 +17,7 @@ import { TrayFooterInteractionContext } from "./contexts";
 import { localStyles } from "./styles";
 import { areTraySurfacePropsEqual, type TraySurfaceProps } from "./props";
 import { TrayRenderedNode, TraySnapshotRegion } from "./snapshot-region";
+import { TrayFooterKeyboardRegion } from "./keyboard-sticky-region";
 import { TrayStepTransitionProviders, TraySheetSurface } from "./sheet-surface";
 
 export const TrayFooterSurface = React.memo(
@@ -210,7 +211,7 @@ export const TraySurface = React.memo(
     const footerBacking = useMemo(
       () =>
         stepFooterRegion || (surfaceFooter && footerBackdropColor != null) ? (
-          <>
+          <TrayFooterKeyboardRegion>
             {stepFooterRegion ? (
               <TrayStepFooterBacking frameStyle={stepFooterBackingFrameStyle} />
             ) : null}
@@ -221,7 +222,7 @@ export const TraySurface = React.memo(
                 fadeStyle={footerBackingFadeStyle}
               />
             ) : null}
-          </>
+          </TrayFooterKeyboardRegion>
         ) : null,
       [
         footerBackdropColor,
@@ -239,7 +240,11 @@ export const TraySurface = React.memo(
         <TrayStepFooterFrameStyleContext.Provider
           value={footerContentFrameStyle}
         >
-          {stepFooterLayer}
+          {stepFooterLayer ? (
+            <TrayFooterKeyboardRegion raised>
+              {stepFooterLayer}
+            </TrayFooterKeyboardRegion>
+          ) : null}
           <TraySheetSurface
             style={style}
             renderedContainerStyle={surfaceContainerStyle}
@@ -270,7 +275,7 @@ export const TraySurface = React.memo(
             hasHeader={surfaceHeader != null}
             footerBacking={footerBacking}
           />
-          {footerLayer}
+          <TrayFooterKeyboardRegion>{footerLayer}</TrayFooterKeyboardRegion>
         </TrayStepFooterFrameStyleContext.Provider>
       </TrayStepFooterMetricsContext.Provider>
     );

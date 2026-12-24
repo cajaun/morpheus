@@ -14,11 +14,15 @@ import {
 } from "../transition-start";
 import { useSheetTrayKeyboard } from "../input/use-tray-keyboard";
 import {
+  resolveKeyboardBoundaryIntent,
   resolveKeyboardDismissTiming,
   resolveKeyboardSheetTransitionIntent,
 } from "../input/keyboard-transition";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
-import { TrayKeyboardGateContext } from "./contexts";
+import {
+  TrayFullScreenKeyboardContext,
+  TrayKeyboardGateContext,
+} from "./contexts";
 import { type TrayVisualViewProps } from "./props";
 import { TrayVisualViewBody } from "./view-body";
 import { useProfiledTrayEffect, useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
@@ -26,6 +30,9 @@ import { useProfiledTrayEffect, useProfiledTrayLayoutEffect } from "../../teleme
 export const TrayKeyboardCapableVisualView = React.memo(
   (props: TrayVisualViewProps) => {
     const keyboardTransitionIntent = resolveKeyboardSheetTransitionIntent(
+      props.transitionContract,
+    );
+    const keyboardBoundaryIntent = resolveKeyboardBoundaryIntent(
       props.transitionContract,
     );
     const keyboardArmedGeneration = useSharedValue(0);
@@ -82,10 +89,17 @@ export const TrayKeyboardCapableVisualView = React.memo(
     const keyboardGateGeneration =
       props.visible &&
       (keyboardTransitionIntent.entersKeyboard ||
-        keyboardTransitionIntent.leavesKeyboard)
+        keyboardTransitionIntent.leavesKeyboard ||
+        keyboardBoundaryIntent.entersKeyboard ||
+        keyboardBoundaryIntent.leavesKeyboard)
         ? (props.transitionContract?.generation ?? 0)
         : 0;
-    const keyboardGateTarget = keyboardTransitionIntent.entersKeyboard ? 1 : 0;
+    const keyboardGateTarget =
+      keyboardTransitionIntent.entersKeyboard ||
+      keyboardBoundaryIntent.entersKeyboard
+        ? 1
+        : 0;
+    const boundaryLeavesKeyboard = keyboardBoundaryIntent.leavesKeyboard;
 
     // arm on the step commit, the sheet layout starts frames later so the gate is armed before any check
     useProfiledTrayLayoutEffect("core/visual-view/keyboard-capable-view#2", () => {
@@ -96,10 +110,10 @@ export const TrayKeyboardCapableVisualView = React.memo(
         return;
       }
 
-      // the shell's layout participant exists exactly when sheet layout animation is on, see shell.tsx
+      // the shell's layout participant exists exactly when sheet layout animation is on, see shell.tsx, a boundary always has its own clock
       const dismissTiming = resolveKeyboardDismissTiming({
         leavesKeyboard: keyboardGateTarget === 0,
-        layoutParticipant: props.state.layoutEnabled,
+        layoutParticipant: boundaryLeavesKeyboard || props.state.layoutEnabled,
       });
 
       // a step that keeps or brings the keyboard drops an older pending dismissal
@@ -116,6 +130,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       keyboardArmedTarget.value = keyboardGateTarget;
       keyboardArmedGeneration.value = keyboardGateGeneration;
     }, [
+      boundaryLeavesKeyboard,
       keyboardGateOpenedAt,
       keyboardGateOpenedBy,
       keyboardGateWaitStartedAt,
@@ -169,6 +184,10 @@ export const TrayKeyboardCapableVisualView = React.memo(
       targetKeyboardAware:
         keyboardTransitionIntent.isSheetStepTransition &&
         keyboardTransitionIntent.targetOwnsKeyboard,
+      fullScreenKeyboardAware:
+        props.fullScreen === true && props.keyboardAware === true,
+      interactive: props.interactive,
+      boundaryDismissesKeyboard: boundaryLeavesKeyboard,
       sheetStepTransition: keyboardTransitionIntent.isSheetStepTransition,
       transitionGeneration: props.transitionContract?.generation,
     });
@@ -211,10 +230,14 @@ export const TrayKeyboardCapableVisualView = React.memo(
 
     return (
       <TrayKeyboardGateContext.Provider value={keyboardGate}>
-        <TrayVisualViewBody
-          {...props}
-          keyboardStickyEnabled={keyboard.stickyEnabled}
-        />
+        <TrayFullScreenKeyboardContext.Provider
+          value={keyboard.fullScreenFooterFollows}
+        >
+          <TrayVisualViewBody
+            {...props}
+            keyboardStickyEnabled={keyboard.stickyEnabled}
+          />
+        </TrayFullScreenKeyboardContext.Provider>
       </TrayKeyboardGateContext.Provider>
     );
   },

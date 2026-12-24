@@ -17,6 +17,7 @@ export type {
 } from "./transition/transition-start-context";
 export {
   TRAY_KEYBOARD_GATE_MAX_WAIT_MS,
+  isTrayKeyboardMovingWith,
   openTrayKeyboardGate,
 } from "./transition/keyboard-gate";
 export type { TrayKeyboardGate } from "./transition/keyboard-gate";

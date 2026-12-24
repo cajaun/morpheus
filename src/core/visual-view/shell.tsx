@@ -198,6 +198,7 @@ export const TrayVisualShell = React.memo(
       transitionCompletedGeneration,
       transitionContract: transitionContract ?? null,
       boundaryGeometryReady,
+      keyboardGate: keyboardGate ?? undefined,
       onTransitionStart: handleLayoutTransitionStart,
       onTransitionComplete: handleLayoutTransitionComplete,
     };

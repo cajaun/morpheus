@@ -7,6 +7,10 @@ export const MORPH_EXITING_SCALE = 1.075;
 
 // fullscreen and sheet switch with a quick launch and a long soft landing, fitted to a reference recording
 export const FULL_SCREEN_LAYOUT_DURATION = 300;
+// the iOS keyboard's own curve, a critically damped spring fitted to recorded frames over its full travel, the same up and down to within 0.4 percent, a fullscreen boundary that moves with the keyboard runs it so the shell and the footer land together
+export const TRAY_KEYBOARD_CURVE_FREQUENCY = 23.24;
+// under half a point is left of the shell's travel here
+export const TRAY_KEYBOARD_CURVE_DURATION = 400;
 export const FULL_SCREEN_ENTERING_DURATION = 250;
 // UI frames the sheet-to-fullscreen clock waits after the fullscreen step shows, off because holding gave no measurable benefit
 export const FULL_SCREEN_ENTER_HOLD_FRAMES = 0;

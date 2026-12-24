@@ -9,6 +9,10 @@ import FooterStepsTray from "./step-footers/four-steps";
 import FooterEqualHeightsTray from "./step-footers/equal-heights";
 import FooterFullScreenTray from "./step-footers/fullscreen";
 import ExpandFromTriggerDemo from "./expand-from-trigger";
+import {
+  FullScreenKeyboardFooterTray,
+  FullScreenKeyboardPageButtonTray,
+} from "./fullscreen-keyboard";
 import HelpSupportTray from "./help-support";
 import AaveExample from "./aave-tray";
 import NotificationsTray from "./notis";
@@ -129,6 +133,24 @@ export const TRAY_EXAMPLE_VARIANTS: UsageVariant[] = [
     content: (
       <TrayExampleFrame>
         <OnboardingExample />
+      </TrayExampleFrame>
+    ),
+  },
+  {
+    value: "fullscreen-keyboard-footer",
+    label: "Create Wallet",
+    content: (
+      <TrayExampleFrame>
+        <FullScreenKeyboardFooterTray />
+      </TrayExampleFrame>
+    ),
+  },
+  {
+    value: "fullscreen-keyboard-page-button",
+    label: "Create Wallet Page Button",
+    content: (
+      <TrayExampleFrame>
+        <FullScreenKeyboardPageButtonTray />
       </TrayExampleFrame>
     ),
   },

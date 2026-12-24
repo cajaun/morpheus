@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import {
   isKeyboardAwareSheetStepTransition,
+  resolveKeyboardBoundaryIntent,
   resolveKeyboardSheetTransitionIntent,
 } from "../keyboard-transition";
 
@@ -92,5 +93,39 @@ describe("keyboard sheet transition intent", () => {
     expect(isKeyboardAwareSheetStepTransition(transition({ toMode: "fullScreen" }))).toBe(
       false,
     );
+  });
+});
+
+describe("keyboard at a fullscreen boundary", () => {
+  const boundary = (options: TransitionOptions) =>
+    resolveKeyboardBoundaryIntent({
+      ...transition(options),
+      fullScreenChanged: true,
+      stepChanged: true,
+    } as Parameters<typeof resolveKeyboardBoundaryIntent>[0]);
+
+  it("starts with the keyboard on the way into and out of a fullscreen keyboard step", () => {
+    expect(
+      boundary({ toMode: "fullScreen", toKeyboardAware: true }),
+    ).toEqual({ entersKeyboard: true, leavesKeyboard: false });
+    expect(
+      boundary({ fromMode: "fullScreen", fromKeyboardAware: true }),
+    ).toEqual({ entersKeyboard: false, leavesKeyboard: true });
+  });
+
+  it("waits for nothing when the keyboard stays up or is never involved", () => {
+    const none = { entersKeyboard: false, leavesKeyboard: false };
+
+    expect(
+      boundary({
+        toMode: "fullScreen",
+        fromKeyboardAware: true,
+        toKeyboardAware: true,
+      }),
+    ).toEqual(none);
+    expect(boundary({ toMode: "fullScreen" })).toEqual(none);
+    expect(
+      resolveKeyboardBoundaryIntent(transition({ toKeyboardAware: true })),
+    ).toEqual(none);
   });
 });
