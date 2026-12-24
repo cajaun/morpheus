@@ -52,6 +52,9 @@ export type { TrayTextInputRef } from "./primitives/text-input";
 export type { TrayRootProps } from "./runtime/tray-root";
 export { useOptionalTrayPages, useTrayPages } from "./pages-context";
 
+// experimental, off by default, iOS moves a fullscreen step in and out together with its keyboard
+export { setTrayKeyboardBoundaryMotion as unstable_setTrayKeyboardBoundaryMotion } from "./core/animation/keyboard-boundary-motion";
+
 // typed by reference to each component so published types stay portable across React Native versions
 type TrayNamespace = {
   Root: typeof TrayRoot;

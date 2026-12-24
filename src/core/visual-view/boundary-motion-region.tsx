@@ -1,7 +1,12 @@
 import React from "react";
-import { useSharedValue } from "react-native-reanimated";
+import { useGenericKeyboardHandler } from "react-native-keyboard-controller";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTrayBackgroundScale } from "../../runtime/tray-background-scale";
+import { isTrayKeyboardBoundaryMotionEnabled } from "../animation/keyboard-boundary-motion";
 import { useTrayAnimatedStyles } from "../animation/use-tray-animated-styles";
 import { useTraySheetAnimatedStyles } from "../animation/use-tray-sheet-animated-styles";
 import { useTrayBoundaryMotionState } from "../animation/use-tray-boundary-motion-state";
@@ -10,6 +15,42 @@ import {
   type TrayBoundaryStyles,
   type TrayBoundaryMotionParams,
 } from "./props";
+
+// hands the keyboard's start to the waiting boundary, see useKeyboardBoundaryStart
+const TrayKeyboardBoundaryStart = ({
+  startWithKeyboard,
+  commitProbe,
+  commitProbeRef,
+}: TrayBoundaryStyles["keyboardBoundary"]) => {
+  useGenericKeyboardHandler(
+    {
+      onStart: (event) => {
+        "worklet";
+
+        startWithKeyboard(event.progress);
+      },
+    },
+    [startWithKeyboard],
+  );
+  const probeStyle = useAnimatedStyle(() => ({ height: commitProbe.value }));
+
+  return (
+    <Animated.View
+      ref={commitProbeRef}
+      collapsable={false}
+      pointerEvents="none"
+      style={[PROBE_STYLE, probeStyle]}
+    />
+  );
+};
+
+const PROBE_STYLE = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: 0,
+  opacity: 0,
+} as const;
 
 export const TrayBoundaryMotionController = ({
   params,
@@ -43,7 +84,16 @@ export const TrayBoundaryMotionController = ({
     safeAreaTopInset,
     backgroundScale,
   });
-  return children(styles, animatedStyles);
+
+  return (
+    <>
+      {children(styles, animatedStyles)}
+      {/* only a keyboard-capable tray has a gate */}
+      {params.keyboardGate && isTrayKeyboardBoundaryMotionEnabled() ? (
+        <TrayKeyboardBoundaryStart {...styles.keyboardBoundary} />
+      ) : null}
+    </>
+  );
 };
 
 TrayBoundaryMotionController.displayName = "TrayBoundaryMotionController";

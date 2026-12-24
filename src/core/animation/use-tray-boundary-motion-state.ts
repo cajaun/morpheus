@@ -12,6 +12,7 @@ import { isTrayDebugLoggingEnabled, log, logWorklet } from "../logger";
 import type { TrayTransitionContract } from "../../runtime/types";
 import type { TrayKeyboardGate } from "../transition-start";
 import { useBoundaryClockStart } from "./use-boundary-clock-start";
+import { useKeyboardBoundaryStart } from "./use-keyboard-boundary-start";
 
 type Params = {
   presentationFullScreen: boolean;
@@ -95,6 +96,28 @@ export const useTrayBoundaryMotionState = ({
     safeAreaTop: number;
     fullScreen: boolean;
   } | null>(null);
+  const transitionGeneration = transitionContract?.generation ?? 0;
+  const {
+    systemGeneration,
+    systemProgress,
+    dismissKeyboardWhenReady,
+    ...keyboardBoundary
+  } = useKeyboardBoundaryStart({
+      boundaryActive,
+      morphStartedGeneration,
+      morphProgress,
+      sourceSafeAreaTop,
+      destinationSafeAreaTop,
+      currentSafeAreaTop,
+      transitionStartedAt,
+      transitionStartedGeneration,
+      transitionLayoutStartedGeneration,
+      transitionCompletedGeneration,
+      transitionGeneration,
+      keyboardGate,
+      onTransitionStart,
+      onTransitionComplete,
+    });
 
   useProfiledTrayLayoutEffect("useTrayBoundaryMotionState.transitionBoundary", () => {
     const isInitialCommit = !didInitializeBoundaryRef.current;
@@ -159,6 +182,13 @@ export const useTrayBoundaryMotionState = ({
           destinationSafeAreaTop.value = nextSafeAreaTop;
           boundaryActive.value = true;
           morphStartedGeneration.value = 0;
+
+          if (systemGeneration.value !== 0) {
+            // a boundary iOS was still moving ends here, its completion must not land in this one
+            systemGeneration.value = 0;
+            systemProgress.value = 1;
+          }
+
           morphProgress.value = 0;
 
           if (!enteringFullScreen) {
@@ -225,6 +255,8 @@ export const useTrayBoundaryMotionState = ({
     sourceBackgroundScale,
     sourceSafeAreaTop,
     surfaceFillOpacity,
+    systemGeneration,
+    systemProgress,
     targetBackgroundScale,
     targetSafeAreaTop,
     transitionCompletedGeneration,
@@ -237,7 +269,6 @@ export const useTrayBoundaryMotionState = ({
     transitionStartedGeneration,
   ]);
 
-  const transitionGeneration = transitionContract?.generation ?? 0;
   // a returning sheet can know its height a commit before its content mounts, so the clock waits for this generation's content commit
   const entersFullScreen =
     transitionContract?.fullScreenChanged === true &&
@@ -259,6 +290,7 @@ export const useTrayBoundaryMotionState = ({
     transitionGeneration,
     entersFullScreen,
     keyboardGate,
+    dismissKeyboardWhenReady,
     onTransitionStart,
     onTransitionComplete,
   });
@@ -266,7 +298,15 @@ export const useTrayBoundaryMotionState = ({
   useAnimatedReaction(
     () => ({
       active: boundaryActive.value,
-      progress: morphProgress.value,
+      // iOS already holds the final frames of a boundary it moves, so what is left follows its own clock
+      progress:
+        systemGeneration.value > 0 &&
+        systemGeneration.value === transitionGeneration
+          ? systemProgress.value
+          : morphProgress.value,
+      movedBySystem:
+        systemGeneration.value > 0 &&
+        systemGeneration.value === transitionGeneration,
       sourceBackgroundScale: sourceBackgroundScale.value,
       destinationBackgroundScale: destinationBackgroundScale.value,
       sourceSafeAreaTop: sourceSafeAreaTop.value,
@@ -317,7 +357,9 @@ export const useTrayBoundaryMotionState = ({
           (state.destinationSafeAreaTop - state.sourceSafeAreaTop) *
             progress;
 
-        currentSafeAreaTop.value = nextSafeAreaTop;
+        currentSafeAreaTop.value = state.movedBySystem
+          ? state.destinationSafeAreaTop
+          : nextSafeAreaTop;
         currentBackgroundScale.value = nextBackgroundScale;
         backgroundScale.value =
           1 + (nextBackgroundScale - 1) * state.visibility;
@@ -352,6 +394,9 @@ export const useTrayBoundaryMotionState = ({
       sourceBackgroundScale,
       sourceSafeAreaTop,
       surfaceFillOpacity,
+      systemGeneration,
+      systemProgress,
+      transitionGeneration,
       visibilityProgress,
     ],
   );
@@ -366,5 +411,6 @@ export const useTrayBoundaryMotionState = ({
   return {
     fullScreenSafeAreaContentStyle,
     fullScreenSurfaceFillStyle,
+    keyboardBoundary,
   };
 };

@@ -33,6 +33,7 @@ export const useBoundaryClockStart = ({
   transitionGeneration,
   entersFullScreen,
   keyboardGate,
+  dismissKeyboardWhenReady,
   onTransitionStart,
   onTransitionComplete,
 }: {
@@ -49,6 +50,8 @@ export const useBoundaryClockStart = ({
   entersFullScreen: boolean;
   // armed when the boundary brings the keyboard up or puts it away, the clock then starts on the keyboard's own start signal
   keyboardGate?: TrayKeyboardGate;
+  // takes over the dismissal below, see useKeyboardBoundaryStart
+  dismissKeyboardWhenReady?: (generation: number) => void;
   onTransitionStart?: (startedAt: number, generation: number) => void;
   onTransitionComplete?: (finishedAt: number, generation: number) => void;
 }) => {
@@ -85,7 +88,11 @@ export const useBoundaryClockStart = ({
         keyboardGate?.onLayoutReady &&
         keyboardGate.armedGeneration.value === transitionGeneration
       ) {
-        scheduleOnRN(keyboardGate.onLayoutReady, transitionGeneration);
+        if (dismissKeyboardWhenReady) {
+          dismissKeyboardWhenReady(transitionGeneration);
+        } else {
+          scheduleOnRN(keyboardGate.onLayoutReady, transitionGeneration);
+        }
       }
 
       logWorklet("BOUNDARY CLOCK START", {
@@ -141,6 +148,7 @@ export const useBoundaryClockStart = ({
     [
       boundaryActive,
       contentCommittedGeneration,
+      dismissKeyboardWhenReady,
       entersFullScreen,
       keyboardGate,
       morphProgress,
