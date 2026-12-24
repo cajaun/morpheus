@@ -1,5 +1,9 @@
 import React, { useCallback, useMemo } from "react";
 import { StyleProp, ViewStyle } from "react-native";
+import {
+  KeyboardController,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { resolveOriginClosedTranslateY } from "./controller/tray-lifecycle-motion";
 import { log } from "./logger";
@@ -22,6 +26,7 @@ import {
 import { useShellLayoutHandler } from "./controller/use-shell-layout-handler";
 import { useContentHeightRefresh } from "./controller/use-content-height-refresh";
 import { useTransitionClockValues } from "./controller/use-transition-clock-values";
+import { resolveMaxSheetHeight } from "./max-sheet-height";
 import { useContentHeightCallbacks } from "./controller/use-content-height-callbacks";
 import { useTrayRenderState } from "./controller/use-tray-render-state";
 import { useTrayTransitionCallbacks } from "./controller/use-tray-transition-callbacks";
@@ -157,6 +162,7 @@ export const useTrayController = ({
   const resolveRenderedContentHeight =
     presentation.helpers.resolveRenderedContentHeight;
 
+  const { top: safeAreaTop, bottom: safeAreaBottom } = useSafeAreaInsets();
   const { handleSheetContentHeightMeasured, resolveMeasuredContentHeight } =
     useContentHeightCallbacks({
       activeTransitionRef,
@@ -177,6 +183,7 @@ export const useTrayController = ({
       visible,
       fullScreen,
       presentationFullScreen,
+      maxSheetHeight: resolveMaxSheetHeight(safeAreaTop),
     });
 
   const heightCache = useTrayHeightCache({
@@ -301,7 +308,6 @@ export const useTrayController = ({
   });
 
   // a tray on trigger geometry is anchored and sized differently from a sheet, so it closes along its own travel
-  const { bottom: safeAreaBottom } = useSafeAreaInsets();
   const usesOriginGeometry =
     transition?.open === "expandFromTrigger" &&
     !frameFullScreen &&
@@ -335,6 +341,8 @@ export const useTrayController = ({
     ],
   );
 
+  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
+
   // the open and close state machine around measured geometry
   const openCloseLifecycle = useTrayOpenCloseLifecycle({
     visible,
@@ -359,6 +367,8 @@ export const useTrayController = ({
       originFrame: presentation.shared.originFrame,
     },
     resolveClosedTranslateY,
+    keyboardProgress: keyboardAware ? keyboardProgress : undefined,
+    isKeyboardVisible: KeyboardController.isVisible,
     transition,
     onTransitionPrepared: markPreparedTransition,
     onTransitionCommitted: markCommittedTransition,

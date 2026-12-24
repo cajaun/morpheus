@@ -31,6 +31,8 @@ const FOOTER_FADE_OVERLAP = 1;
 // a linear fade from the backing color at no opacity to the backing color, never through another color
 export const resolveFooterFadeImage = (
   color: ViewStyle["backgroundColor"],
+  // the edge where the color is solid
+  edge: "top" | "bottom" = "bottom",
 ): string | undefined => {
   if (color == null) {
     return undefined;
@@ -48,7 +50,7 @@ export const resolveFooterFadeImage = (
   const blue = processed & 255;
   const rgb = `${red}, ${green}, ${blue}`;
 
-  return `linear-gradient(to bottom, rgba(${rgb}, 0), rgba(${rgb}, ${alpha}))`;
+  return `linear-gradient(to ${edge}, rgba(${rgb}, 0), rgba(${rgb}, ${alpha}))`;
 };
 
 // a footer's background color moves off its padded frame onto its backing
@@ -63,12 +65,14 @@ export const splitFooterBackdrop = (
 // sits directly above a backing, inside the footer's top padding
 export const TrayFooterFade = ({
   color,
+  direction = "bottom",
   style,
 }: {
   color: ViewStyle["backgroundColor"];
+  direction?: "top" | "bottom";
   style?: AnimatedStyle;
 }) => {
-  const image = resolveFooterFadeImage(color);
+  const image = resolveFooterFadeImage(color, direction);
 
   return image === undefined ? null : (
     <Animated.View

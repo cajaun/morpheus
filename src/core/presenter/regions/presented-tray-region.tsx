@@ -8,6 +8,7 @@ import {
   useStepFooterLayerRecorder,
 } from "../../step-footer";
 import {
+  SHEET_CONTENT_LAYER_STYLE,
   TrayPreloadingContent,
   TrayPreloadingHeader,
 } from "../preloading-content";
@@ -142,6 +143,8 @@ export const PresentedTrayRegion = ({
             anchorScaleToTop={payload.fullScreen}
             fullScreenBoundaryExit={payload.fullScreenBoundaryExit}
             skipEntering={payload.isFirstRender}
+            slides
+            style={payload.fullScreen ? undefined : SHEET_CONTENT_LAYER_STYLE}
             onLayout={recordLayer(payload.trayId)}
           >
             {payload.content}

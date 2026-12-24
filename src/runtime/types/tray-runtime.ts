@@ -15,6 +15,7 @@ export type KeyboardTransitionMode = "idle" | "entering" | "exiting";
 // runtime contracts apart from the context hook implementation
 export type TrayFullScreenCloseBehavior = "dismiss" | "returnToShell";
 export type TrayFullScreenTransition = "morph" | "slide";
+export type TrayContentTransition = "fade" | "slide";
 export type TrayOpenTransition = "slide" | "expandFromTrigger";
 export type TrayCloseTransition = "slide" | "collapseToTrigger";
 
@@ -26,6 +27,8 @@ export type TrayTransitionOptions = {
 
 export type TrayStepOptions = {
   scale?: boolean;
+  /** how this step's content arrives, fade by default, slide moves it in from the side and going back slides it out again */
+  contentTransition?: TrayContentTransition;
   keyboardAware?: boolean;
   fullScreen?: boolean;
   shouldScaleBackground?: boolean;
@@ -92,6 +95,7 @@ export type TrayPagesRegistration = {
 export type ResolvedTrayStepOptions = {
   hasFooter: boolean;
   scale: boolean;
+  contentTransition?: TrayContentTransition;
   keyboardAware: boolean;
   fullScreen: boolean;
   shouldScaleBackground: boolean;

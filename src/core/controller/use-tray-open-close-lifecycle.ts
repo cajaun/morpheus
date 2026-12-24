@@ -16,6 +16,7 @@ import {
   EXPAND_FROM_TRIGGER_EASING_POINTS,
   EXPAND_FROM_TRIGGER_OPEN_DURATION,
   SCREEN_HEIGHT,
+  TRAY_KEYBOARD_CURVE_DURATION,
   TRAY_SPRING_CONFIG,
 } from "../constants";
 import {
@@ -28,6 +29,8 @@ import {
   markTrayOpenStarted,
   markTrayReadyToOpen,
 } from "../../telemetry/tray-open-timing";
+import { trayKeyboardEasing } from "../animation/keyboard-easing";
+import { withTrayKeyboardClose } from "../animation/with-tray-keyboard-close";
 import type { TrayLifecycleParams } from "./tray-lifecycle-types";
 import { NO_TRAY_ORIGIN_FRAME } from "../animation/origin-frame";
 import { measureTrayOriginTrigger } from "../origin-trigger-registry";
@@ -49,6 +52,8 @@ export const useTrayOpenCloseLifecycle = ({
   measurements,
   shared,
   resolveClosedTranslateY,
+  keyboardProgress,
+  isKeyboardVisible,
   transition,
   onTransitionPrepared,
   onTransitionCommitted,
@@ -333,27 +338,38 @@ export const useTrayOpenCloseLifecycle = ({
       }
 
       shared.originProgress.value = 1;
-      shared.translateY.value = withSpring(
-        closeTravel,
-        TRAY_SPRING_CONFIG,
-        (finished) => {
-          if (!finished) {
-            return;
-          }
+      const handleTravelFinished = (finished?: boolean) => {
+        "worklet";
 
-          if (shared.closeGeneration.value === myGeneration) {
-            scheduleOnRN(handleCloseSpringFinished);
-          } else {
-            logWorklet(
-              "CLOSE SPRING — stale, skipping reset",
-              {
-                generation: myGeneration,
-                currentGeneration: shared.closeGeneration.value,
-              },
-            );
-          }
-        },
-      );
+        if (!finished) {
+          return;
+        }
+
+        if (shared.closeGeneration.value === myGeneration) {
+          scheduleOnRN(handleCloseSpringFinished);
+        } else {
+          logWorklet("CLOSE SPRING — stale, skipping reset", {
+            generation: myGeneration,
+            currentGeneration: shared.closeGeneration.value,
+          });
+        }
+      };
+
+      // a tray sitting on the keyboard leaves with it, on the keyboard's own curve from its first frame, instead of sinking behind one that is still up
+      shared.translateY.value =
+        keyboardProgress !== undefined && isKeyboardVisible?.() === true
+          ? withTrayKeyboardClose(
+              withTiming(
+                closeTravel,
+                {
+                  duration: TRAY_KEYBOARD_CURVE_DURATION,
+                  easing: trayKeyboardEasing,
+                },
+                handleTravelFinished,
+              ),
+              keyboardProgress,
+            )
+          : withSpring(closeTravel, TRAY_SPRING_CONFIG, handleTravelFinished);
     }
     // visibility bounds open and close work
   }, [visible]);

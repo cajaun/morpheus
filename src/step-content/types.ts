@@ -11,6 +11,8 @@ export type TrayStepContentProps = {
   fullScreenBoundaryExit?: boolean;
   stepKey?: string;
   skipEntering?: boolean;
+  // step content follows the transition's slide, headers and footers never do
+  slides?: boolean;
   skipExiting?: boolean;
   // TrayRevealedStepContent, the step stays rendered but hidden
   hidden?: boolean;

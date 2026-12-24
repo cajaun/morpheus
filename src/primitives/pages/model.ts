@@ -30,6 +30,33 @@ export const isTrayPageInRenderWindow = (
   transitionFromIndex: number | null = null,
 ) => index === pageIndex || index === transitionFromIndex;
 
+// a sliding page's offset in viewport widths, the two pages stay side by side even when the jump skips pages between them
+export const resolvePageSlideOffset = (
+  index: number,
+  pageIndex: number,
+  transitionFromIndex: number | null,
+  progress: number,
+) => {
+  "worklet";
+
+  if (transitionFromIndex === null || transitionFromIndex === pageIndex) {
+    return index === pageIndex ? 0 : 1;
+  }
+
+  const travelled = Math.min(
+    Math.max(
+      (progress - transitionFromIndex) / (pageIndex - transitionFromIndex),
+      0,
+    ),
+    1,
+  );
+  const direction = pageIndex > transitionFromIndex ? 1 : -1;
+
+  return index === pageIndex
+    ? direction * (1 - travelled)
+    : -direction * travelled;
+};
+
 export type ParsedTrayPages = {
   header: React.ReactNode;
   footer: React.ReactNode;

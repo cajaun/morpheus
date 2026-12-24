@@ -12,6 +12,7 @@ import {
   MORPH_ENTERING_DURATION,
   SHEET_EASING_POINTS,
   MORPH_LAYOUT_DURATION,
+  SCREEN_WIDTH,
 } from "../core/constants";
 import {
   type TrayTransitionStart,
@@ -27,6 +28,7 @@ import {
   resolveMorphExitingScale,
   resolveActiveFullScreenBoundaryExit,
   type TrayContentMotionDirection,
+  type TrayContentSlide,
 } from "../core/transition-motion-direction";
 import {
   TRAY_INSTRUMENTATION_ENABLED,
@@ -81,6 +83,7 @@ export const buildMorphEnteringAnimations = (
   transitionStart: TrayTransitionStart | null,
   motionDirection: TrayContentMotionDirection | null,
   onOpacityFinished?: (finished?: boolean) => void,
+  slide: TrayContentSlide = 0,
 ) => {
   "worklet";
 
@@ -91,15 +94,21 @@ export const buildMorphEnteringAnimations = (
     transitionStart,
     transitionGeneration,
   );
+  const slides = slide !== 0 && !synchronizedFullScreen;
+  // sliding content moves on the sheet's own curve so a resizing sheet and its content travel together
   const duration = synchronizedFullScreen
     ? FULL_SCREEN_ENTERING_DURATION
-    : MORPH_ENTERING_DURATION;
+    : slides
+      ? MORPH_LAYOUT_DURATION
+      : MORPH_ENTERING_DURATION;
   const easing = synchronizedFullScreen
     ? FULL_SCREEN_CONTENT_EASING
-    : MORPH_EASING;
+    : slides
+      ? SHEET_EASING
+      : MORPH_EASING;
   const direction = motionDirection ?? FORWARD_CONTENT_MOTION;
   const initialScale = resolveMorphEnteringScale({
-    scale,
+    scale: scale && !slides,
     synchronizedFullScreen,
     direction,
   });
@@ -148,6 +157,15 @@ export const buildMorphEnteringAnimations = (
 
   return {
     initialScale,
+    // a slide never fades, it starts a full width to the side
+    initialOpacity: slides ? 1 : 0,
+    initialTranslateX: slides ? slide * SCREEN_WIDTH : 0,
+    translateX: synchronizeWithLayout(
+      withTiming(0, {
+        duration,
+        easing,
+      }),
+    ),
     opacity: synchronizeWithLayout(
       withTiming(
         1,
@@ -191,6 +209,7 @@ export const createMorphEntering = (
   stepKey: string,
   transitionStart: TrayTransitionStart | null,
   motionDirection: TrayContentMotionDirection | null,
+  slide: TrayContentSlide = 0,
 ): EntryExitAnimationFunction => {
   return () => {
     "worklet";
@@ -200,16 +219,23 @@ export const createMorphEntering = (
       stepKey,
       transitionStart,
       motionDirection,
+      undefined,
+      slide,
     );
 
     return {
       initialValues: {
-        opacity: 0,
-        transform: [{ scale: animations.initialScale }, { translateY: 0 }],
+        opacity: animations.initialOpacity,
+        transform: [
+          { translateX: animations.initialTranslateX },
+          { scale: animations.initialScale },
+          { translateY: 0 },
+        ],
       },
       animations: {
         opacity: animations.opacity,
         transform: [
+          { translateX: animations.translateX },
           { scale: animations.scale },
           { translateY: animations.translateY },
         ],
@@ -227,6 +253,7 @@ export const createMorphExiting = (
   fullScreenBoundaryExit: boolean,
   transitionStart: TrayTransitionStart | null,
   motionDirection: TrayContentMotionDirection | null,
+  slide: TrayContentSlide = 0,
 ): EntryExitAnimationFunction => {
   return () => {
     "worklet";
@@ -249,9 +276,10 @@ export const createMorphExiting = (
     const easing = activeFullScreenBoundaryExit
       ? FULL_SCREEN_CONTENT_EXIT_EASING
       : SHEET_EASING;
+    const slides = slide !== 0 && !synchronizedFullScreen;
     const direction = motionDirection ?? FORWARD_CONTENT_MOTION;
     const targetScale = resolveMorphExitingScale({
-      scale,
+      scale: scale && !slides,
       fullScreenBoundaryExit: activeFullScreenBoundaryExit,
       direction,
     });
@@ -279,18 +307,26 @@ export const createMorphExiting = (
     return {
       initialValues: {
         opacity: 1,
-        transform: [{ scale: 1 }, { translateY: 0 }],
+        transform: [{ translateX: 0 }, { scale: 1 }, { translateY: 0 }],
       },
       animations: {
         // fullscreen boundary exits fade without scaling so header alignment holds
         opacity: synchronizeWithTransition(
-          withTiming(0, {
+          withTiming(slides ? 1 : 0, {
             duration,
             easing,
           }),
         ),
 
         transform: [
+          {
+            translateX: synchronizeWithTransition(
+              withTiming(slides ? -slide * SCREEN_WIDTH : 0, {
+                duration,
+                easing,
+              }),
+            ),
+          },
           {
             scale: synchronizeWithTransition(
               withTiming(targetScale, {

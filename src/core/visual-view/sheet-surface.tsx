@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { View } from "react-native";
+import React, { useCallback, useMemo, useRef } from "react";
+import { View, type LayoutChangeEvent } from "react-native";
+import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 import { TrayContentCommitContext } from "../tray-content-commit";
 import Animated from "react-native-reanimated";
 import { GestureDetector } from "react-native-gesture-handler";
@@ -9,13 +10,17 @@ import {
 } from "../../runtime/tray-parent-transition";
 import { styles as trayStyles } from "../animation/tray-styles";
 import { TrayTransitionStartProvider } from "../transition-start";
-import { TrayContentMotionDirectionProvider } from "../transition-motion-direction";
+import {
+  TrayContentMotionDirectionProvider,
+  TrayContentSlideProvider,
+} from "../transition-motion-direction";
 import {
   TrayGestureContext,
   TrayShellTransitionContext,
   TraySheetFrameContext,
   TraySheetLayoutAnimationContext,
 } from "./contexts";
+import { TrayKeyboardSheetContext } from "./keyboard-fit";
 import { localStyles } from "./styles";
 import { type TraySheetSurfaceProps } from "./props";
 import { useSheetContentMeasurement } from "./use-sheet-content-measurement";
@@ -59,11 +64,13 @@ export const TrayStepTransitionProviders = ({
 
   return (
     <TrayContentMotionDirectionProvider value={value.contentMotionDirection}>
-      <TrayTransitionStartProvider value={value.trayTransitionStart}>
-        <TrayParentTransitionProvider value={parentTransition}>
-          {children}
-        </TrayParentTransitionProvider>
-      </TrayTransitionStartProvider>
+      <TrayContentSlideProvider value={value.contentSlide}>
+        <TrayTransitionStartProvider value={value.trayTransitionStart}>
+          <TrayParentTransitionProvider value={parentTransition}>
+            {children}
+          </TrayParentTransitionProvider>
+        </TrayTransitionStartProvider>
+      </TrayContentSlideProvider>
     </TrayContentMotionDirectionProvider>
   );
 };
@@ -191,10 +198,6 @@ export const TraySheetSurface = React.memo(
         fullScreenSafeAreaContentStyle,
       ],
     );
-    const fullScreenContentStyle = useMemo(
-      () => (renderedFullScreen ? { flex: 1 } : undefined),
-      [renderedFullScreen],
-    );
     const headerStyle = useMemo(
       () => [localStyles.headerContainer, headerFrameStyle],
       [headerFrameStyle],
@@ -203,6 +206,7 @@ export const TraySheetSurface = React.memo(
       contentMeasureRef,
       handleMeasuredContentLayout,
       measureCommittedContent,
+      measuredContentStyle,
       stepFooterMetrics,
       stepFooterSpacerStyle,
     } = useSheetContentMeasurement({
@@ -211,6 +215,33 @@ export const TraySheetSurface = React.memo(
       renderedFullScreen,
       renderSnapshotStore,
     });
+
+    // the keyboard fit follows the sheet's real height, a boundary animates that height itself and settles before it counts
+    const keyboardSheet = React.useContext(TrayKeyboardSheetContext);
+    const settledSheet = !renderedFullScreen && !isFullScreenBoundaryTransition;
+    const settledSheetRef = useRef(settledSheet);
+    settledSheetRef.current = settledSheet;
+    const shellHeightRef = useRef(0);
+    const handleSheetLayout = useCallback(
+      (event: LayoutChangeEvent) => {
+        shellHeightRef.current = event.nativeEvent.layout.height;
+
+        if (settledSheetRef.current) {
+          keyboardSheet?.reportSheetHeight(shellHeightRef.current);
+        }
+
+        if (instrumentationEnabled) {
+          handleShellLayout(event);
+        }
+      },
+      [handleShellLayout, instrumentationEnabled, keyboardSheet],
+    );
+
+    useProfiledTrayLayoutEffect("core/visual-view/sheet-surface#1", () => {
+      if (settledSheet && shellHeightRef.current > 0) {
+        keyboardSheet?.reportSheetHeight(shellHeightRef.current);
+      }
+    }, [keyboardSheet, settledSheet]);
 
     // a stable body element lets React skip it when the layout-animation flag flips twice per step change
     const sheetBody = useMemo(
@@ -222,7 +253,7 @@ export const TraySheetSurface = React.memo(
               ref={contentMeasureRef}
               collapsable={false}
               onLayout={handleMeasuredContentLayout}
-              style={fullScreenContentStyle}
+              style={measuredContentStyle}
             >
               <TrayContentCommitContext.Provider
                 value={measureCommittedContent}
@@ -266,7 +297,7 @@ export const TraySheetSurface = React.memo(
         contentStyle,
         contentViewportStyle,
         footerSpacerStyle,
-        fullScreenContentStyle,
+        measuredContentStyle,
         handleMeasuredContentLayout,
         hasHeader,
         headerStyle,
@@ -282,7 +313,7 @@ export const TraySheetSurface = React.memo(
           <TraySheetLayoutView
             leadingStyle={sheetLeadingStyle}
             trailingStyle={sheetTrailingStyle}
-            onLayout={instrumentationEnabled ? handleShellLayout : undefined}
+            onLayout={handleSheetLayout}
           >
             {sheetBody}
             {/* footer backings sit above the content and under the footer layers, clipped by the sheet's own edge */}
@@ -294,8 +325,7 @@ export const TraySheetSurface = React.memo(
       ),
       [
         footerBacking,
-        handleShellLayout,
-        instrumentationEnabled,
+        handleSheetLayout,
         sheetBody,
         sheetLeadingStyle,
         sheetTrailingStyle,

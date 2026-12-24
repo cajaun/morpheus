@@ -14,6 +14,7 @@ export const areStepOptionsEquivalent = (
   left === right ||
   (left.hasFooter === right.hasFooter &&
     left.scale === right.scale &&
+    left.contentTransition === right.contentTransition &&
     left.keyboardAware === right.keyboardAware &&
     left.fullScreen === right.fullScreen &&
     left.shouldScaleBackground === right.shouldScaleBackground &&

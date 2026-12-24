@@ -31,6 +31,8 @@ export const TrayBody: React.FC<{
 
 const styles = StyleSheet.create({
   sheetBody: {
+    // gives way to scroll views inside once the tray reaches its height limit
+    flexShrink: 1,
     paddingHorizontal: TRAY_SHEET_BODY_HORIZONTAL_PADDING,
   },
   fullScreenBody: {

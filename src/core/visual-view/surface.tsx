@@ -18,6 +18,10 @@ import { localStyles } from "./styles";
 import { areTraySurfacePropsEqual, type TraySurfaceProps } from "./props";
 import { TrayRenderedNode, TraySnapshotRegion } from "./snapshot-region";
 import { TrayFooterKeyboardRegion } from "./keyboard-sticky-region";
+import {
+  TrayKeyboardFitFooterBacking,
+  TrayKeyboardFitSheet,
+} from "./keyboard-fit";
 import { TrayStepTransitionProviders, TraySheetSurface } from "./sheet-surface";
 
 export const TrayFooterSurface = React.memo(
@@ -211,18 +215,20 @@ export const TraySurface = React.memo(
     const footerBacking = useMemo(
       () =>
         stepFooterRegion || (surfaceFooter && footerBackdropColor != null) ? (
-          <TrayFooterKeyboardRegion>
-            {stepFooterRegion ? (
-              <TrayStepFooterBacking frameStyle={stepFooterBackingFrameStyle} />
-            ) : null}
-            {surfaceFooter ? (
-              <TrayFixedFooterBacking
-                color={footerBackdropColor}
-                frameStyle={footerBackingFrameStyle}
-                fadeStyle={footerBackingFadeStyle}
-              />
-            ) : null}
-          </TrayFooterKeyboardRegion>
+          <TrayKeyboardFitFooterBacking>
+            <TrayFooterKeyboardRegion>
+              {stepFooterRegion ? (
+                <TrayStepFooterBacking frameStyle={stepFooterBackingFrameStyle} />
+              ) : null}
+              {surfaceFooter ? (
+                <TrayFixedFooterBacking
+                  color={footerBackdropColor}
+                  frameStyle={footerBackingFrameStyle}
+                  fadeStyle={footerBackingFadeStyle}
+                />
+              ) : null}
+            </TrayFooterKeyboardRegion>
+          </TrayKeyboardFitFooterBacking>
         ) : null,
       [
         footerBackdropColor,
@@ -245,36 +251,38 @@ export const TraySurface = React.memo(
               {stepFooterLayer}
             </TrayFooterKeyboardRegion>
           ) : null}
-          <TraySheetSurface
-            style={style}
-            renderedContainerStyle={surfaceContainerStyle}
-            renderedHeader={renderSnapshotStore ? null : surfaceHeader}
-            renderedContent={renderSnapshotStore ? null : surfaceContent}
-            renderSnapshotStore={renderSnapshotStore}
-            renderedFullScreen={renderedFullScreen}
-            instrumentationEnabled={instrumentationEnabled}
-            shouldUseLayoutAnimation={shouldUseLayoutAnimation}
-            isFullScreenBoundaryTransition={isFullScreenBoundaryTransition}
-            handleContentLayout={handleContentLayout}
-            handleShellLayout={handleShellLayout}
-            footerSpacerStyle={footerSpacerStyle}
-            contentBoundarySourceStyle={contentBoundarySourceStyle}
-            contentBoundarySourceViewportStyle={
-              contentBoundarySourceViewportStyle
-            }
-            contentFrameStyle={contentFrameStyle}
-            contentPaddingStyle={contentPaddingStyle}
-            contentRevealStyle={contentRevealStyle}
-            contentViewportStyle={contentViewportStyle}
-            headerFrameStyle={headerFrameStyle}
-            trayLayoutStyle={trayLayoutStyle}
-            dragStyle={dragStyle}
-            surfaceVisibilityStyle={surfaceVisibilityStyle}
-            originSurfaceVisibilityStyle={originSurfaceVisibilityStyle}
-            fullScreenSafeAreaContentStyle={fullScreenSafeAreaContentStyle}
-            hasHeader={surfaceHeader != null}
-            footerBacking={footerBacking}
-          />
+          <TrayKeyboardFitSheet>
+            <TraySheetSurface
+              style={style}
+              renderedContainerStyle={surfaceContainerStyle}
+              renderedHeader={renderSnapshotStore ? null : surfaceHeader}
+              renderedContent={renderSnapshotStore ? null : surfaceContent}
+              renderSnapshotStore={renderSnapshotStore}
+              renderedFullScreen={renderedFullScreen}
+              instrumentationEnabled={instrumentationEnabled}
+              shouldUseLayoutAnimation={shouldUseLayoutAnimation}
+              isFullScreenBoundaryTransition={isFullScreenBoundaryTransition}
+              handleContentLayout={handleContentLayout}
+              handleShellLayout={handleShellLayout}
+              footerSpacerStyle={footerSpacerStyle}
+              contentBoundarySourceStyle={contentBoundarySourceStyle}
+              contentBoundarySourceViewportStyle={
+                contentBoundarySourceViewportStyle
+              }
+              contentFrameStyle={contentFrameStyle}
+              contentPaddingStyle={contentPaddingStyle}
+              contentRevealStyle={contentRevealStyle}
+              contentViewportStyle={contentViewportStyle}
+              headerFrameStyle={headerFrameStyle}
+              trayLayoutStyle={trayLayoutStyle}
+              dragStyle={dragStyle}
+              surfaceVisibilityStyle={surfaceVisibilityStyle}
+              originSurfaceVisibilityStyle={originSurfaceVisibilityStyle}
+              fullScreenSafeAreaContentStyle={fullScreenSafeAreaContentStyle}
+              hasHeader={surfaceHeader != null}
+              footerBacking={footerBacking}
+            />
+          </TrayKeyboardFitSheet>
           <TrayFooterKeyboardRegion>{footerLayer}</TrayFooterKeyboardRegion>
         </TrayStepFooterFrameStyleContext.Provider>
       </TrayStepFooterMetricsContext.Provider>

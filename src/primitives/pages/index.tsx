@@ -6,6 +6,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { TrayPagesProvider } from "../../pages-context";
+import type { TrayContentTransition } from "../../runtime/types";
 import {
   useTrayHostActions,
   useTrayHostSelector,
@@ -26,6 +27,8 @@ export { isTrayPageInRenderWindow } from "./model";
 
 type TrayPagesProps = {
   children: React.ReactNode;
+  // fade by default, slide moves pages a full width side by side
+  contentTransition?: TrayContentTransition;
   initialPage?: number;
   style?: StyleProp<ViewStyle>;
   className?: string;
@@ -35,6 +38,7 @@ type TrayPagesProps = {
 const TrayPagesRoot: React.FC<TrayPagesProps> = ({
   children,
   initialPage = 0,
+  contentTransition = "fade",
   style,
   className,
 }) => {
@@ -122,6 +126,8 @@ const TrayPagesRoot: React.FC<TrayPagesProps> = ({
                 pageIndex={pager.pageIndex}
                 viewportWidth={pager.viewportWidth}
                 progress={pager.progress}
+                slides={contentTransition === "slide"}
+                transitionFromIndex={pager.transitionFromIndex}
               >
                 {page}
               </TrayPagesScene>

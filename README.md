@@ -241,7 +241,9 @@ the sheet, and the sheet reserves room for it.
 ```
 
 - **Consecutive footers stay on screen.** When two neighbouring steps both have a
-  footer, one footer stays in place and only its contents update.
+  footer, the footer stays in place and one step's contents crossfade into the
+  next's, so a button can change color or label. A root footer is shared by its
+  steps, so it is never swapped and updates itself.
 - **`id` marks a different footer.** Give a footer an `id` when it should be
   treated as a new footer: it enters with its step's content and the previous
   one leaves.
@@ -251,6 +253,26 @@ the sheet, and the sheet reserves room for it.
   has `exit="withContent"`.
 - **Root footer.** A `footer` on `Tray.Root` is the default for every step that
   doesn't declare its own.
+
+## Tray height
+
+A sheet grows with its content and stops 45pt below the safe area, so it never
+needs a height of its own. Use `<Tray.Section scrollable>` for content that can
+get that long: it shows in full while it fits and scrolls once the tray reaches
+the limit. Scrolled rows fade out at the top edge and under the footer, into the
+step's `footerStyle` background color; set `fadeColor` for another color at the
+top. On a `keyboardAware` step a tray too tall for the space above the keyboard
+rises to 21pt below the safe area and its scrolling section gets shorter, with
+the footer kept above the keyboard. It keeps that height while results come and
+go, and fits its content again once the keyboard closes. `maxHeight` and `maxHeightRatio` still set a fixed section height. A
+custom list needs `flexShrink: 1`, as does any plain `View` you put around it.
+
+## Slide or crossfade
+
+Steps crossfade by default. Give a step `options={{ contentTransition: "slide" }}`
+to slide it in from the side; going back from it slides the other way. The header
+and footer stay in place. `<Tray.Pages contentTransition="slide">` does the same
+for fullscreen pages. Moving between a sheet and fullscreen always morphs.
 
 ## Public API
 

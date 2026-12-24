@@ -19,9 +19,13 @@ import {
   TrayFooterFade,
 } from "./footer-backdrop";
 import { TraySheetBottomAnchor } from "./footer-backing";
+import { TrayFooterCrossfadeLayer } from "./step-footer/crossfade-layer";
 import { TrayRevealedStepContent } from "../tray-step-content";
 import { createMorphExiting } from "../step-content/morph-animations";
-import { useTrayContentMotionDirection } from "./transition-motion-direction";
+import {
+  useTrayContentMotionDirection,
+  useTrayContentSlide,
+} from "./transition-motion-direction";
 import { useTrayTransitionStart } from "./transition-start";
 import {
   BORDER_RADIUS,
@@ -240,6 +244,7 @@ export const TrayExitingFooterSlot = ({
   const { store, state } = useStepFooterState();
   const transitionStart = useTrayTransitionStart();
   const motionDirection = useTrayContentMotionDirection();
+  const slide = useTrayContentSlide();
   const exiting = state.exiting;
 
   if (exiting === null) {
@@ -263,6 +268,7 @@ export const TrayExitingFooterSlot = ({
         fullScreenBoundaryExit,
         transitionStart,
         motionDirection,
+        slide,
       )}
     >
       <TrayStepFooterBody state={exiting} inContent reports={false} />
@@ -285,6 +291,7 @@ export const TrayStepFooterLayers = ({
   const pendingGeneration = Math.max(
     state.placement === "content" ? state.generation : 0,
     state.exiting?.generation ?? 0,
+    ...state.covered.map((footer) => footer.generation),
   );
 
   // a step without a footer releases the reserve before the sheet measures the new content
@@ -340,7 +347,24 @@ export const TrayStepFooterLayers = ({
       fullScreenBoundaryExit={fullScreenBoundaryExit}
       pointerEvents="box-none"
     >
-      <TrayStepFooterBody state={state} inContent={false} />
+      {/* one keyed list, so a footer keeps its own views when the next one covers it */}
+      {[...state.covered, state].map((footer) => {
+        const covered = footer !== state;
+
+        return (
+          <TrayFooterCrossfadeLayer
+            key={footer.layer}
+            covered={covered}
+            fadesIn={!covered && state.covered.length > 0}
+          >
+            <TrayStepFooterBody
+              state={footer}
+              inContent={false}
+              reports={!covered}
+            />
+          </TrayFooterCrossfadeLayer>
+        );
+      })}
     </TrayRevealedStepContent>
   );
 };

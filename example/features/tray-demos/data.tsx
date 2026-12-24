@@ -4,6 +4,7 @@ import AddStablecoinsTray from "./add-stablecoins";
 import AddPaymentMethodTray from "./add-payment-method";
 import AddPaymentMethodKeyboardTray from "./add-payment-method-keyboard";
 import ChangeAvatarTray from "./change-avatar";
+import CountryCodeTray from "./country-code";
 import type { UsageVariant } from "./component-presentation/types";
 import FooterStepsTray from "./step-footers/four-steps";
 import FooterEqualHeightsTray from "./step-footers/equal-heights";
@@ -97,6 +98,15 @@ export const TRAY_EXAMPLE_VARIANTS: UsageVariant[] = [
     content: (
       <TrayExampleFrame>
         <ChangeAvatarTray />
+      </TrayExampleFrame>
+    ),
+  },
+  {
+    value: "country-code",
+    label: "Country Code",
+    content: (
+      <TrayExampleFrame>
+        <CountryCodeTray />
       </TrayExampleFrame>
     ),
   },

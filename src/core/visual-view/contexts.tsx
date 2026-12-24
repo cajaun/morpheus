@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import Animated from "react-native-reanimated";
+import Animated, { type SharedValue } from "react-native-reanimated";
 import {
   createTrayLayoutFollowerTransition,
   createTrayLayoutTransition,
@@ -8,7 +8,10 @@ import {
   type TrayKeyboardGate,
   type TrayTransitionStart,
 } from "../transition-start";
-import { resolveTrayContentMotionDirection } from "../transition-motion-direction";
+import {
+  resolveTrayContentMotionDirection,
+  type TrayContentSlide,
+} from "../transition-motion-direction";
 import { useTrayGesture } from "../input/use-tray-gesture";
 
 export type TrayFooterInteraction = {
@@ -35,6 +38,9 @@ export const TrayBackdropInteractionContext = React.createContext<
 
 export const TrayKeyboardStickyContext = React.createContext(false);
 
+// whether the current step is putting the keyboard away
+export const TrayKeyboardLeavingContext = React.createContext(false);
+
 // whether a fullscreen step's footer follows the keyboard, null outside a keyboard-capable tray
 export const TrayFullScreenKeyboardContext = React.createContext<
   boolean | null
@@ -47,6 +53,7 @@ export const TrayKeyboardGateContext =
 // per-step transition values reach the few leaves that read them through context, so memoized surfaces in between skip with timing unchanged
 export type TrayShellTransitionValue = {
   contentMotionDirection: ReturnType<typeof resolveTrayContentMotionDirection>;
+  contentSlide: TrayContentSlide;
   trayTransitionStart: TrayTransitionStart;
   layoutAnimationConfig: ReturnType<typeof createTrayLayoutTransition>;
   // for views inside the sheet that hold its bottom edge while the sheet's own layout animates
@@ -86,3 +93,11 @@ export const TraySheetFrameProvider = ({
 
 // the sheet view reads the layout config and flag from context so a change re-renders that view alone
 export const TraySheetLayoutAnimationContext = React.createContext(false);
+
+// the sheet's drag, opening and closing offset
+export const TrayDragOffsetContext =
+  React.createContext<SharedValue<number> | null>(null);
+
+// height of the fixed footer, read when the sheet limits its content height
+export const TrayFixedFooterHeightContext =
+  React.createContext<SharedValue<number> | null>(null);

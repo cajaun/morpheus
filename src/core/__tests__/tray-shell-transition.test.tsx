@@ -37,7 +37,9 @@ jest.mock("react-native-keyboard-controller", () => ({
   KeyboardController: {
     preload: jest.fn(),
     dismiss: jest.fn(),
+    isVisible: () => false,
   },
+  KeyboardEvents: { addListener: () => ({ remove: () => {} }) },
   useKeyboardState: () => false,
   useGenericKeyboardHandler: jest.fn(),
   useKeyboardAnimation: () => {
@@ -223,13 +225,16 @@ describe("Tray shell transition values", () => {
     });
 
     const findContentMeasureView = () =>
-      renderer!.root.find(
-        (node) =>
-          typeof node.type === "string" &&
-          node.props.collapsable === false &&
-          typeof node.props.onLayout === "function" &&
-          isInsideSheetSurface(node),
-      );
+      // the innermost one, the sheet view around it reports its layout too
+      renderer!.root
+        .findAll(
+          (node) =>
+            typeof node.type === "string" &&
+            node.props.collapsable === false &&
+            typeof node.props.onLayout === "function" &&
+            isInsideSheetSurface(node),
+        )
+        .at(-1)!;
     const propsBefore = findContentMeasureView().props;
     const recordsBefore = mockProbeRecords.length;
 
@@ -266,13 +271,16 @@ describe("Tray shell transition values", () => {
     });
 
     const findContentMeasureView = () =>
-      renderer!.root.find(
-        (node) =>
-          typeof node.type === "string" &&
-          node.props.collapsable === false &&
-          typeof node.props.onLayout === "function" &&
-          isInsideSheetSurface(node),
-      );
+      // the innermost one, the sheet view around it reports its layout too
+      renderer!.root
+        .findAll(
+          (node) =>
+            typeof node.type === "string" &&
+            node.props.collapsable === false &&
+            typeof node.props.onLayout === "function" &&
+            isInsideSheetSurface(node),
+        )
+        .at(-1)!;
     const propsBefore = findContentMeasureView().props;
     const lockedFrame = { height: 312 };
 

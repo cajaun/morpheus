@@ -11,6 +11,7 @@ import {
   TrayFullScreenKeyboardContext,
   TrayKeyboardStickyContext,
 } from "./contexts";
+import { TrayKeyboardFitRegion } from "./keyboard-fit";
 
 // moves its children up by the keyboard's height while enabled, the native-driven value is written inside the keyboard's own animation, so iOS runs both on one curve, a Reanimated value reaches the view through a commit that can land a frame late
 export const TrayKeyboardOffsetView = ({
@@ -61,7 +62,9 @@ export const TrayKeyboardStickyAnimatedRegion = React.memo(
         enabled={enabled && keyboardStickyEnabled}
         style={ABSOLUTE_FILL}
       >
-        {children}
+        <TrayKeyboardFitRegion enabled={enabled && keyboardStickyEnabled}>
+          {children}
+        </TrayKeyboardFitRegion>
       </TrayKeyboardOffsetView>
     );
   },

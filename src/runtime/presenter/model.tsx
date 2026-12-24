@@ -165,6 +165,7 @@ export const createPresentedTray = ({
     stepFooterKey: usesStepFooters(registration)
       ? (stepFooter?.key ?? null)
       : undefined,
+    stepFooterShared: step.footer == null,
     fullScreenBoundaryExit: animationContract.fullScreenBoundaryExit,
     isFirstRender: animationContract.isFirstRender,
     fullScreen: stepOptions.fullScreen,

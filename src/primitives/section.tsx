@@ -1,14 +1,14 @@
 import React from "react";
 import {
-  Platform,
   View,
-  ScrollView,
   StyleSheet,
   Dimensions,
   StyleProp,
   ViewStyle,
+  type ColorValue,
 } from "react-native";
 import {
+  TRAY_FOOTER_PADDING_TOP,
   TRAY_ITEM_GAP,
   TRAY_SECTION_ACTION_GAP,
   TRAY_SECTION_ACTION_PADDING_BOTTOM,
@@ -16,6 +16,7 @@ import {
   TRAY_SECTION_PADDING_TOP,
 } from "../core/constants";
 import { useTrayStepOptions } from "../runtime/tray-context";
+import { TrayScrollView } from "./tray-scroll-view";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
@@ -25,6 +26,8 @@ type TraySectionProps = {
   withAction?: boolean;
   maxHeight?: number | `${number}%`;
   maxHeightRatio?: number;
+  // the color scrolled content dissolves into at the top edge, the step's footer color by default
+  fadeColor?: ColorValue;
 
   style?: StyleProp<ViewStyle>;
   className?: string;
@@ -58,8 +61,23 @@ const resolveHeight = (
     }
   }
 
-  // the default stops short of fullscreen so headers and footers keep room
-  return SCREEN_HEIGHT * 0.70;
+  return undefined;
+};
+
+// the authored padding under a list's last row, before the room it needs to clear the footer
+const resolvePaddingBottom = (
+  style: StyleProp<ViewStyle>,
+  withAction: boolean,
+) => {
+  const { paddingBottom, paddingVertical, padding } =
+    StyleSheet.flatten(style) ?? {};
+  const authored = paddingBottom ?? paddingVertical ?? padding;
+
+  return typeof authored === "number"
+    ? authored
+    : withAction
+      ? TRAY_SECTION_ACTION_PADDING_BOTTOM
+      : 0;
 };
 
 // one primitive for static and scrollable sections keeps step markup uniform
@@ -70,6 +88,7 @@ export const TraySection: React.FC<TraySectionProps> = ({
 
   maxHeight,
   maxHeightRatio,
+  fadeColor,
 
   style,
   className,
@@ -77,7 +96,10 @@ export const TraySection: React.FC<TraySectionProps> = ({
   contentClassName,
 }) => {
   const height = resolveHeight(maxHeight, maxHeightRatio);
-  const { hasFooter } = useTrayStepOptions();
+  const { hasFooter, fullScreen, footerStyle } = useTrayStepOptions();
+  const footerColor = StyleSheet.flatten(footerStyle)?.backgroundColor;
+  // a sheet's footer dissolves content into its color, so a list scrolls on beneath it
+  const runsUnderFooter = hasFooter && !fullScreen && footerColor != null;
   const sectionChildren = withAction ? React.Children.toArray(children) : [];
   const actionChild = sectionChildren[sectionChildren.length - 1];
   const contentChildren = withAction ? (
@@ -102,28 +124,41 @@ export const TraySection: React.FC<TraySectionProps> = ({
 
   if (scrollable) {
     return (
-      <View style={[{ height }, style]} className={className}>
-        <ScrollView
-          style={styles.scrollView}
+      // without an authored height a sheet grows with its content until the tray's own limit, then the section scrolls
+      <View
+        style={[
+          height !== undefined
+            ? { height }
+            : fullScreen
+              ? { height: SCREEN_HEIGHT * 0.7 }
+              : styles.fittedSection,
+          runsUnderFooter && styles.underFooterSection,
+          style,
+        ]}
+        className={className}
+      >
+        <TrayScrollView
+          style={
+            height === undefined && !fullScreen
+              ? styles.fittedScrollView
+              : styles.scrollView
+          }
           contentContainerStyle={[
             styles.scrollContent,
             hasFooter && styles.footerAwareSection,
             withAction && styles.actionAwareSection,
             contentContainerStyle,
+            runsUnderFooter && {
+              paddingBottom:
+                resolvePaddingBottom(contentContainerStyle, withAction) +
+                TRAY_FOOTER_PADDING_TOP,
+            },
           ]}
           className={contentClassName}
-          showsVerticalScrollIndicator={false}
-          bounces={true}
-          overScrollMode="always"
-          scrollEventThrottle={16}
-          keyboardDismissMode={
-            Platform.OS === "ios" ? "interactive" : "on-drag"
-          }
-          // taps inside tray forms reach their controls before the keyboard dismisses
-          keyboardShouldPersistTaps="handled"
+          fadeColor={fadeColor ?? footerColor}
         >
           {contentChildren}
-        </ScrollView>
+        </TrayScrollView>
       </View>
     );
   }
@@ -145,7 +180,18 @@ export const TraySection: React.FC<TraySectionProps> = ({
 };
 
 const styles = StyleSheet.create({
+  fittedSection: {
+    flexShrink: 1,
+  },
+  underFooterSection: {
+    marginBottom: -TRAY_FOOTER_PADDING_TOP,
+  },
+  fittedScrollView: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   section: {
+    flexShrink: 1,
     gap: TRAY_ITEM_GAP,
     paddingTop: TRAY_SECTION_PADDING_TOP,
     paddingBottom: TRAY_SECTION_PADDING_BOTTOM,

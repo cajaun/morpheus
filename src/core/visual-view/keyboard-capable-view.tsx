@@ -22,6 +22,7 @@ import { isTrayDebugLoggingEnabled, log } from "../logger";
 import {
   TrayFullScreenKeyboardContext,
   TrayKeyboardGateContext,
+  TrayKeyboardLeavingContext,
 } from "./contexts";
 import { type TrayVisualViewProps } from "./props";
 import { TrayVisualViewBody } from "./view-body";
@@ -233,10 +234,12 @@ export const TrayKeyboardCapableVisualView = React.memo(
         <TrayFullScreenKeyboardContext.Provider
           value={keyboard.fullScreenFooterFollows}
         >
-          <TrayVisualViewBody
-            {...props}
-            keyboardStickyEnabled={keyboard.stickyEnabled}
-          />
+          <TrayKeyboardLeavingContext.Provider value={keyboard.leavingKeyboard}>
+            <TrayVisualViewBody
+              {...props}
+              keyboardStickyEnabled={keyboard.stickyEnabled}
+            />
+          </TrayKeyboardLeavingContext.Provider>
         </TrayFullScreenKeyboardContext.Provider>
       </TrayKeyboardGateContext.Provider>
     );

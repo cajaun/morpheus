@@ -32,6 +32,7 @@ export const useContentHeightCallbacks = ({
   visible,
   fullScreen,
   presentationFullScreen,
+  maxSheetHeight,
 }: {
   activeTransitionRef: GeometryRefs["activeTransitionRef"];
   renderedFullScreenRef: GeometryRefs["renderedFullScreenRef"];
@@ -55,6 +56,8 @@ export const useContentHeightCallbacks = ({
   visible: boolean | undefined;
   fullScreen: boolean | undefined;
   presentationFullScreen: boolean;
+  // the tallest the whole sheet gets, footer included
+  maxSheetHeight: number;
 }) => {
   const handleSheetContentHeightMeasured = useCallback(
     (resolvedHeight: number, measuredTrayId?: string) => {
@@ -112,7 +115,12 @@ export const useContentHeightCallbacks = ({
         });
         const intrinsicSheetHeight = Math.max(
           0,
-          resolvedHeight - returningHeaderPadding,
+          presentationFullScreen
+            ? resolvedHeight - returningHeaderPadding
+            : Math.min(
+                resolvedHeight - returningHeaderPadding,
+                maxSheetHeight - footerHeight.value,
+              ),
         );
 
         // sheet mode trusts the measured content and the footer policy
@@ -155,6 +163,7 @@ export const useContentHeightCallbacks = ({
       fullScreen,
       morphProgress,
       hasRenderedHeader,
+      maxSheetHeight,
       resolveRenderedContentHeight,
       presentationFullScreen,
       returningToSheetRef,

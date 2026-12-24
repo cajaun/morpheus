@@ -16,7 +16,9 @@ jest.mock("react-native-keyboard-controller", () => ({
   KeyboardController: {
     preload: jest.fn(),
     dismiss: jest.fn(),
+    isVisible: () => false,
   },
+  KeyboardEvents: { addListener: () => ({ remove: () => {} }) },
   useKeyboardState: () => false,
   useGenericKeyboardHandler: jest.fn(),
   useKeyboardAnimation: () => {

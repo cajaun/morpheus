@@ -7,6 +7,8 @@ import Animated, {
   useAnimatedStyle,
 } from "react-native-reanimated";
 
+import { resolvePageSlideOffset } from "./model";
+
 // one mounted page layer during idle or transition windows
 export const TrayPagesScene: React.FC<{
   children: React.ReactNode;
@@ -14,9 +16,37 @@ export const TrayPagesScene: React.FC<{
   pageIndex: number;
   viewportWidth: SharedValue<number>;
   progress: SharedValue<number>;
-}> = ({ children, index, pageIndex, viewportWidth, progress }) => {
+  slides: boolean;
+  transitionFromIndex: number | null;
+}> = ({
+  children,
+  index,
+  pageIndex,
+  viewportWidth,
+  progress,
+  slides,
+  transitionFromIndex,
+}) => {
   const animatedStyle = useAnimatedStyle(
     () => {
+      if (slides) {
+        return {
+          opacity: 1,
+          transform: [
+            {
+              translateX:
+                viewportWidth.value *
+                resolvePageSlideOffset(
+                  index,
+                  pageIndex,
+                  transitionFromIndex,
+                  progress.value,
+                ),
+            },
+          ],
+        };
+      }
+
       const offscreenOffset = viewportWidth.value / 3;
       // each page fades on the clock that moves it
       const pageProgress = interpolate(
@@ -40,7 +70,7 @@ export const TrayPagesScene: React.FC<{
         ],
       };
     },
-    [index, progress, viewportWidth],
+    [index, pageIndex, progress, slides, transitionFromIndex, viewportWidth],
   );
 
   return (

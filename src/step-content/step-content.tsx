@@ -6,7 +6,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTrayTransitionStart } from "../core/transition-start";
 import { isTrayDebugLoggingEnabled, log } from "../core/logger";
-import { useTrayContentMotionDirection } from "../core/transition-motion-direction";
+import {
+  useTrayContentMotionDirection,
+  useTrayContentSlide,
+} from "../core/transition-motion-direction";
 import { type TrayStepContentProps } from "./types";
 import {
   buildMorphEnteringAnimations,
@@ -27,14 +30,18 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
   stepKey,
   skipEntering = false,
   skipExiting = false,
+  slides = false,
   hidden = false,
   onLayout,
 }) => {
   const transitionStart = useTrayTransitionStart();
   const motionDirection = useTrayContentMotionDirection();
+  const contentSlide = useTrayContentSlide();
+  const slide = slides ? contentSlide : 0;
   const opacity = useSharedValue(skipEntering && !hidden ? 1 : 0);
   const contentScale = useSharedValue(1);
   const translateY = useSharedValue(0);
+  const translateX = useSharedValue(0);
   const shownCountRef = useRef(0);
   const latestRef = useRef({
     scale,
@@ -42,6 +49,7 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
     skipEntering,
     transitionStart,
     motionDirection,
+    slide,
   });
   latestRef.current = {
     scale,
@@ -49,11 +57,13 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
     skipEntering,
     transitionStart,
     motionDirection,
+    slide,
   };
 
   const revealStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
     transform: [
+      { translateX: translateX.value },
       { scale: contentScale.value },
       { translateY: translateY.value },
     ],
@@ -77,6 +87,7 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
     const contentScaleEnabled = latest.scale;
     const start = latest.transitionStart;
     const direction = latest.motionDirection;
+    const slideDirection = latest.slide;
 
     runOnUI(() => {
       "worklet";
@@ -90,14 +101,17 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
           "worklet";
           logEnterFinishedWorklet(key, finished);
         },
+        slideDirection,
       );
 
-      opacity.value = 0;
+      opacity.value = animations.initialOpacity;
       contentScale.value = animations.initialScale;
       translateY.value = 0;
+      translateX.value = animations.initialTranslateX;
       opacity.value = animations.opacity;
       contentScale.value = animations.scale;
       translateY.value = animations.translateY;
+      translateX.value = animations.translateX;
     })();
     // runs when the step shows, never on other prop changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,6 +143,7 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
               fullScreenBoundaryExit,
               transitionStart,
               motionDirection,
+              slide,
             )
       }
     >
@@ -148,10 +163,13 @@ export const TrayStepContent: React.FC<TrayStepContentProps> = ({
   stepKey,
   skipEntering = false,
   skipExiting = false,
+  slides = false,
   onLayout,
 }) => {
   const transitionStart = useTrayTransitionStart();
   const motionDirection = useTrayContentMotionDirection();
+  const contentSlide = useTrayContentSlide();
+  const slide = slides ? contentSlide : 0;
 
   useProfiledTrayEffect("step-content/step-content#1", () => {
     if (!isTrayDebugLoggingEnabled()) {
@@ -194,6 +212,7 @@ export const TrayStepContent: React.FC<TrayStepContentProps> = ({
               stepKey ?? "unknown-step",
               transitionStart,
               motionDirection,
+              slide,
             )
       }
       exiting={
@@ -204,6 +223,7 @@ export const TrayStepContent: React.FC<TrayStepContentProps> = ({
               fullScreenBoundaryExit,
               transitionStart,
               motionDirection,
+              slide,
             )
       }
     >

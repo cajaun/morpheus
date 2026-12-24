@@ -36,6 +36,8 @@ export type TrayPresentationEndpoint = {
   readonly mode: TrayPresentationMode;
   /** whether this endpoint keeps the sheet attached to the software keyboard */
   readonly keyboardAware?: boolean;
+  /** set when this step slides in from the side instead of fading */
+  readonly contentTransition?: "slide";
 };
 
 export type TraySharedRegionBehavior =

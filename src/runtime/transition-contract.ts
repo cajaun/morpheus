@@ -22,7 +22,7 @@ export const resolveTrayPresentationEndpoint = ({
   registration: TrayRegistration | undefined;
   resolvedStepOptions?: Pick<
     ResolvedTrayStepOptions,
-    "fullScreen" | "keyboardAware"
+    "fullScreen" | "keyboardAware" | "contentTransition"
   >;
 }): TrayPresentationEndpoint | null => {
   if (!entry || !registration) {
@@ -48,6 +48,9 @@ export const resolveTrayPresentationEndpoint = ({
     pageIndex,
     mode: stepOptions.fullScreen ? "fullScreen" : "sheet",
     keyboardAware: stepOptions.keyboardAware,
+    ...(stepOptions.contentTransition === "slide"
+      ? { contentTransition: "slide" as const }
+      : undefined),
   };
 };
 

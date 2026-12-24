@@ -6,13 +6,18 @@ import {
   createTrayLayoutTransition,
 } from "../animation/tray-layout";
 import { isTrayInstrumentationEnabled } from "../../telemetry/config";
-import { resolveTrayContentMotionDirection } from "../transition-motion-direction";
+import {
+  resolveTrayContentMotionDirection,
+  resolveTrayContentSlide,
+} from "../transition-motion-direction";
 import { resolveKeyboardSheetTransitionIntent } from "../input/keyboard-transition";
 import {
   isSheetFrameForTransition,
   resolveTransitionEndpointKey,
 } from "../controller/tray-sheet-frame";
 import {
+  TrayDragOffsetContext,
+  TrayFixedFooterHeightContext,
   TrayKeyboardGateContext,
   TrayShellTransitionContext,
   TraySheetFrameProvider,
@@ -129,6 +134,7 @@ export const TrayVisualShell = React.memo(
     // resolve direction during render so entering and exiting content share one transition snapshot
     const contentMotionDirection =
       resolveTrayContentMotionDirection(transitionContract);
+    const contentSlide = resolveTrayContentSlide(transitionContract);
     const presentationFullScreen = renderedFullScreen;
     const isFullScreenBoundaryTransition =
       transitionContract?.fullScreenChanged ?? false;
@@ -350,12 +356,14 @@ export const TrayVisualShell = React.memo(
     const shellTransitionValue = useMemo<TrayShellTransitionValue>(
       () => ({
         contentMotionDirection,
+        contentSlide,
         trayTransitionStart,
         layoutAnimationConfig,
         followerLayoutAnimationConfig,
       }),
       [
         contentMotionDirection,
+        contentSlide,
         followerLayoutAnimationConfig,
         layoutAnimationConfig,
         trayTransitionStart,
@@ -365,67 +373,71 @@ export const TrayVisualShell = React.memo(
     return (
       <TrayShellTransitionContext.Provider value={shellTransitionValue}>
         <TrayContentCommitTargetContext.Provider value={contentCommitTarget}>
-          <TrayBoundaryMotionRegion
-            enabled={requiresFullScreenMotion}
-            params={boundaryMotionParams}
-            animatedStyleParams={animatedStyleParams}
-            prepared={prepared}
-          >
-            {(boundaryStyles, animatedStyles) => {
-              const { presentationFrameStyle, ...surfaceAnimatedStyles } =
-                animatedStyles;
-              const surfaceProps: TraySurfaceProps = {
-                ...surfaceAnimatedStyles,
-                style,
-                renderedContainerStyle,
-                renderedHeader,
-                renderedContent,
-                renderedFooter,
-                renderedFooterStyle,
-                hasFooter,
-                renderSnapshotStore,
-                renderedFullScreen: presentationFullScreen,
-                instrumentationEnabled,
-                shouldUseLayoutAnimation,
-                isFullScreenBoundaryTransition,
-                handleContentLayout,
-                handleVisibleFooterLayout,
-                handleShellLayout,
-                fullScreenSafeAreaContentStyle:
-                  boundaryStyles?.fullScreenSafeAreaContentStyle,
-                originProgress,
-              };
+          <TrayDragOffsetContext.Provider value={translateY}>
+            <TrayFixedFooterHeightContext.Provider value={footerHeight}>
+              <TrayBoundaryMotionRegion
+                enabled={requiresFullScreenMotion}
+                params={boundaryMotionParams}
+                animatedStyleParams={animatedStyleParams}
+                prepared={prepared}
+              >
+                {(boundaryStyles, animatedStyles) => {
+                  const { presentationFrameStyle, ...surfaceAnimatedStyles } =
+                    animatedStyles;
+                  const surfaceProps: TraySurfaceProps = {
+                    ...surfaceAnimatedStyles,
+                    style,
+                    renderedContainerStyle,
+                    renderedHeader,
+                    renderedContent,
+                    renderedFooter,
+                    renderedFooterStyle,
+                    hasFooter,
+                    renderSnapshotStore,
+                    renderedFullScreen: presentationFullScreen,
+                    instrumentationEnabled,
+                    shouldUseLayoutAnimation,
+                    isFullScreenBoundaryTransition,
+                    handleContentLayout,
+                    handleVisibleFooterLayout,
+                    handleShellLayout,
+                    fullScreenSafeAreaContentStyle:
+                      boundaryStyles?.fullScreenSafeAreaContentStyle,
+                    originProgress,
+                  };
 
-              return (
-                <TraySheetFrameProvider
-                  presentationFrameStyle={presentationFrameStyle}
-                  renderedClassName={renderedClassName}
-                >
-                  <TrayVisualShellContent
-                    assignmentId={assignmentId}
-                    rootTrayId={rootTrayId}
-                    trayIdRef={trayIdRef}
-                    visible={visible}
-                    interactionStateRef={interactionStateRef}
-                    surfaceProps={surfaceProps}
-                    morphProgress={morphProgress}
-                    progress={progress}
-                    renderedTrayId={renderedTrayId}
-                    requiresFullScreenMotion={requiresFullScreenMotion}
-                    shouldUseOriginTransition={shouldUseOriginTransition}
-                    presentationFullScreen={presentationFullScreen}
-                    renderedClassName={renderedClassName}
-                    keyboardStickyCapable={keyboardStickyCapable}
-                    fullScreenSurfaceStyle={fullScreenSurfaceStyle}
-                    fullScreenSurfaceFillStyle={
-                      boundaryStyles?.fullScreenSurfaceFillStyle
-                    }
-                    renderSnapshotOverride={renderSnapshotOverride}
-                  />
-                </TraySheetFrameProvider>
-              );
-            }}
-          </TrayBoundaryMotionRegion>
+                  return (
+                    <TraySheetFrameProvider
+                      presentationFrameStyle={presentationFrameStyle}
+                      renderedClassName={renderedClassName}
+                    >
+                      <TrayVisualShellContent
+                        assignmentId={assignmentId}
+                        rootTrayId={rootTrayId}
+                        trayIdRef={trayIdRef}
+                        visible={visible}
+                        interactionStateRef={interactionStateRef}
+                        surfaceProps={surfaceProps}
+                        morphProgress={morphProgress}
+                        progress={progress}
+                        renderedTrayId={renderedTrayId}
+                        requiresFullScreenMotion={requiresFullScreenMotion}
+                        shouldUseOriginTransition={shouldUseOriginTransition}
+                        presentationFullScreen={presentationFullScreen}
+                        renderedClassName={renderedClassName}
+                        keyboardStickyCapable={keyboardStickyCapable}
+                        fullScreenSurfaceStyle={fullScreenSurfaceStyle}
+                        fullScreenSurfaceFillStyle={
+                          boundaryStyles?.fullScreenSurfaceFillStyle
+                        }
+                        renderSnapshotOverride={renderSnapshotOverride}
+                      />
+                    </TraySheetFrameProvider>
+                  );
+                }}
+              </TrayBoundaryMotionRegion>
+            </TrayFixedFooterHeightContext.Provider>
+          </TrayDragOffsetContext.Provider>
         </TrayContentCommitTargetContext.Provider>
       </TrayShellTransitionContext.Provider>
     );

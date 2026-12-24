@@ -39,6 +39,9 @@ export const resolveRenderedPreloadedSteps = (
       ),
   );
 
+// a sheet at its height limit hands its content less room, so scroll views inside shrink to fit
+export const SHEET_CONTENT_LAYER_STYLE = { flexShrink: 1 } as const;
+
 const renderLayer = (
   trayId: string,
   mode: "visible" | "hidden",
@@ -58,6 +61,8 @@ const renderLayer = (
     fullScreenBoundaryExit={fullScreenBoundaryExit}
     skipEntering={skipEntering}
     hidden={mode === "hidden"}
+    slides
+    style={anchorScaleToTop ? undefined : SHEET_CONTENT_LAYER_STYLE}
     onLayout={onLayout}
   >
     <Activity mode={mode}>

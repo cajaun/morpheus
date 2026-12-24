@@ -28,6 +28,8 @@ export type PresentedTray = {
   // footer of the current step for trays with step footer layers, footer above is then null
   stepFooter?: ReactNode;
   stepFooterKey?: string | null;
+  // the step shows the root footer rather than its own
+  stepFooterShared?: boolean;
   fullScreenBoundaryExit: boolean;
   isFirstRender: boolean;
   fullScreen: boolean;

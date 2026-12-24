@@ -63,6 +63,10 @@ export type TrayLifecycleParams = {
     nextFooterHeight?: number,
     nextContentHeight?: number,
   ) => number;
+  // the keyboard's progress while the current step owns the keyboard, its close then leaves together with the keyboard
+  keyboardProgress?: SharedValue<number>;
+  // true until the keyboard is fully gone, its progress can already read closed when the close starts
+  isKeyboardVisible?: () => boolean;
   transition?: TrayTransitionOptions;
   onTransitionPrepared?: (details?: Record<string, unknown>) => void;
   onTransitionCommitted?: (details?: Record<string, unknown>) => void;

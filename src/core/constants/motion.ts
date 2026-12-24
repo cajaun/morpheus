@@ -2,6 +2,9 @@ export const MORPH_ENTERING_DURATION = 280;
 export const MORPH_LAYOUT_DURATION = 300;
 // sheet resize curve eases in and settles without overshoot, outgoing content fades on the same curve and duration
 export const SHEET_EASING_POINTS = [0.4, 0.6, 0.15, 1] as const;
+// a footer that stays on screen blends into the next step's, fitted to a reference recording
+export const FOOTER_CROSSFADE_DURATION = 200;
+export const FOOTER_CROSSFADE_EASING_POINTS = [0.42, 0, 0.58, 1] as const;
 export const MORPH_ENTERING_SCALE = 0.9;
 export const MORPH_EXITING_SCALE = 1.075;
 

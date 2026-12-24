@@ -203,6 +203,8 @@ export const useSheetTrayKeyboard = ({
 
   return {
     stickyEnabled,
+    // the keyboard is on its way out with the step that owned it
+    leavingKeyboard: stickyEnabled && !targetOwnsKeyboard,
     fullScreenFooterFollows,
   };
 };

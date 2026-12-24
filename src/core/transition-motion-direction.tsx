@@ -29,6 +29,31 @@ export const resolveTrayContentMotionDirection = (
     ? BACKWARD_CONTENT_MOTION
     : FORWARD_CONTENT_MOTION;
 
+// 1 slides toward the next step, -1 back, 0 fades, the later of the two steps decides so going back undoes the way in
+export type TrayContentSlide = -1 | 0 | 1;
+
+export const resolveTrayContentSlide = (
+  transition: TrayTransitionContract | null | undefined,
+): TrayContentSlide => {
+  if (
+    !transition?.stepChanged ||
+    transition.fullScreenChanged ||
+    transition.direction === "none" ||
+    transition.from?.trayId !== transition.to?.trayId
+  ) {
+    return 0;
+  }
+
+  const backward = transition.direction === "backward";
+  const laterStep = backward ? transition.from : transition.to;
+
+  if (laterStep?.contentTransition !== "slide") {
+    return 0;
+  }
+
+  return backward ? -1 : 1;
+};
+
 // scale of content entering a transition
 export const resolveMorphEnteringScale = ({
   scale,
@@ -80,3 +105,9 @@ export const TrayContentMotionDirectionProvider =
 // one direction value for every content animation participant
 export const useTrayContentMotionDirection = () =>
   useContext(TrayContentMotionDirectionContext);
+
+const TrayContentSlideContext = createContext<TrayContentSlide>(0);
+
+export const TrayContentSlideProvider = TrayContentSlideContext.Provider;
+
+export const useTrayContentSlide = () => useContext(TrayContentSlideContext);

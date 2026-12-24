@@ -19,6 +19,15 @@ export type TrayStepFooterExiting = {
   generation: number;
 };
 
+// a footer the next step's footer fades in over, dropped once that transition completes
+export type TrayStepFooterCovered = {
+  key: string;
+  layer: number;
+  node: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  generation: number;
+};
+
 export type TrayStepFooterState = {
   key: string | null;
   node: React.ReactNode;
@@ -33,7 +42,14 @@ export type TrayStepFooterState = {
   // how this footer leaves, read from its Tray.Footer exit prop
   exit: TrayStepFooterExitMode;
   exiting: TrayStepFooterExiting | null;
+  // the root footer, one element every step shares
+  shared: boolean;
+  // counts the footers that replaced each other in place, so each one mounts its own layer
+  layer: number;
+  covered: readonly TrayStepFooterCovered[];
 };
+
+const NO_COVERED_FOOTERS: readonly TrayStepFooterCovered[] = [];
 
 export const EMPTY_STEP_FOOTER_STATE: TrayStepFooterState = {
   key: null,
@@ -44,6 +60,9 @@ export const EMPTY_STEP_FOOTER_STATE: TrayStepFooterState = {
   settled: false,
   exit: "inPlace",
   exiting: null,
+  shared: false,
+  layer: 0,
+  covered: NO_COVERED_FOOTERS,
 };
 
 // the exit prop of the Tray.Footer element a step declares
@@ -58,6 +77,7 @@ export type TrayStepFooterPayload = {
   trayId: string;
   stepFooter?: React.ReactNode;
   stepFooterKey?: string | null;
+  stepFooterShared?: boolean;
   footerStyle?: StyleProp<ViewStyle>;
   isFirstRender: boolean;
   fullScreen: boolean;
@@ -80,9 +100,38 @@ export const resolveStepFooterState = (
     style: payload.footerStyle,
     hostTrayId: payload.trayId,
     exit: resolveStepFooterExit(payload.stepFooter),
+    shared: payload.stepFooterShared === true,
   };
 
   if (key === previous.key) {
+    // two steps' own footers in one place blend, the shared root footer updates itself
+    const crossfades =
+      key != null &&
+      previous.placement === "pinned" &&
+      previous.hostTrayId !== payload.trayId &&
+      previous.node !== content.node &&
+      !(previous.shared && content.shared) &&
+      generation > 0 &&
+      !payload.isFirstRender;
+
+    if (crossfades) {
+      return {
+        ...previous,
+        ...content,
+        layer: previous.layer + 1,
+        covered: [
+          ...previous.covered,
+          {
+            key,
+            layer: previous.layer,
+            node: previous.node,
+            style: previous.style,
+            generation,
+          },
+        ],
+      };
+    }
+
     // the same footer keeps its place, an entering footer keeps entering with this step and settles with this transition
     return {
       ...previous,
@@ -124,6 +173,8 @@ export const resolveStepFooterState = (
     generation,
     settled: false,
     exiting,
+    layer: 0,
+    covered: NO_COVERED_FOOTERS,
   };
 };
 
@@ -139,7 +190,10 @@ export const areStepFooterStatesEqual = (
   left.generation === right.generation &&
   left.settled === right.settled &&
   left.exit === right.exit &&
-  left.exiting === right.exiting;
+  left.exiting === right.exiting &&
+  left.shared === right.shared &&
+  left.layer === right.layer &&
+  left.covered === right.covered;
 
 export type TrayStepFooterStore = {
   getSnapshot: () => TrayStepFooterState;
@@ -203,6 +257,15 @@ export const createStepFooterStore = (): TrayStepFooterStore => {
 
       if (next.exiting !== null && next.exiting.generation <= generation) {
         next = { ...next, exiting: null };
+      }
+
+      if (next.covered.some((footer) => footer.generation <= generation)) {
+        next = {
+          ...next,
+          covered: next.covered.filter(
+            (footer) => footer.generation > generation,
+          ),
+        };
       }
 
       set(next);
