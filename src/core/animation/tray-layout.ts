@@ -93,14 +93,21 @@ export const createTrayLayoutTransition = ({
 
     if (hold && Math.abs(unsettled) >= 0.001) {
       hold.compensation.value = -previousOffset;
+      hold.contentCompensation.value = -hold.contentOffset.value;
 
       // a step that holds settles both when it lands, before that the keyboard may not have left yet
       if (!holdsHeight) {
-        scheduleOnRN(hold.onSettled, previousOffset);
+        scheduleOnRN(
+            hold.onSettled,
+            previousOffset,
+            hold.contentOffset.value,
+          );
       }
     }
 
     if (hold && holdsHeight) {
+      // the layout animation keeps this frame, not a boundary
+      hold.frameTop.value = -1;
       hold.offset.value = nextOffset;
     }
 
@@ -220,14 +227,22 @@ export const createTrayLayoutTransition = ({
                       "worklet";
                       // the layout takes the distance over in the frame the offset gives it back
                       hold.compensation.value = -hold.offset.value;
-                      scheduleOnRN(hold.onSettled, hold.offset.value);
+                      scheduleOnRN(
+                        hold.onSettled,
+                        hold.offset.value,
+                        hold.contentOffset.value,
+                      );
                     }
                   : undefined,
                 candidate.key === "originY"
                   ? () => {
                       "worklet";
                       hold.offset.value = previousOffset;
-                      scheduleOnRN(hold.onSettled, previousOffset);
+                      scheduleOnRN(
+                        hold.onSettled,
+                        previousOffset,
+                        hold.contentOffset.value,
+                      );
                     }
                   : undefined,
               ) as unknown as AnimationObject)

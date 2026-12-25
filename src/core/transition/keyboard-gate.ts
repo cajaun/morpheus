@@ -7,7 +7,15 @@ export type TrayKeyboardLayoutHold = {
   // how far the last step leaves the sheet offset, and that distance taken back by the steps that have landed
   offset: SharedValue<number>;
   compensation: SharedValue<number>;
-  onSettled: (offset: number) => void;
+  // the same two for what is inside the sheet, which leaves room for the status bar in fullscreen
+  contentOffset: SharedValue<number>;
+  contentCompensation: SharedValue<number>;
+  // where a fullscreen boundary keeps the shell's top edge and its content while iOS moves them, read only while an offset is unsettled
+  frameTop: SharedValue<number>;
+  contentTop: SharedValue<number>;
+  // the last boundary that held its frame
+  heldGeneration: SharedValue<number>;
+  onSettled: (offset: number, contentOffset: number) => void;
 };
 
 // a keyboard step arms the gate with its generation and the keyboard's UI-thread start signal opens it, so shell, content and keyboard start on one frame
@@ -21,8 +29,12 @@ export type TrayKeyboardGate = {
   // the raised keyboard's height as last reported, 0 before the first one
   keyboardHeight?: SharedValue<number>;
   // runs when an armed step's layout is ready to move, a step that puts the keyboard away dismisses it here so it starts with the sheet
-  onLayoutReady?: (generation: number, holdOffset?: number) => void;
-  // iOS, sheet to sheet steps
+  onLayoutReady?: (
+    generation: number,
+    holdOffset?: number,
+    holdContentOffset?: number,
+  ) => void;
+  // iOS only
   hold?: TrayKeyboardLayoutHold;
   // takes a field's focus when its step rides the keyboard out of fullscreen and gives it once the shell moves, false when the field should focus itself
   focusWhenMoving?: (generation: number, focus: () => void) => boolean;

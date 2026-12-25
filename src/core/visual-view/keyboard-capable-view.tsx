@@ -62,7 +62,10 @@ export const TrayKeyboardCapableVisualView = React.memo(
     } = useTrayKeyboardStepHold(
       props.visible &&
         (keyboardTransitionIntent.entersKeyboard ||
-          keyboardTransitionIntent.leavesKeyboard)
+          keyboardTransitionIntent.leavesKeyboard ||
+          ((keyboardBoundaryIntent.entersKeyboard ||
+            keyboardBoundaryIntent.leavesKeyboard) &&
+            doesKeyboardCarryBoundary(props.transitionContract)))
         ? (props.transitionContract?.generation ?? 0)
         : 0,
     );
@@ -75,8 +78,6 @@ export const TrayKeyboardCapableVisualView = React.memo(
       TRAY_KEYBOARD_HOLDS_LAYOUT &&
       keyboardTransitionIntent.entersKeyboard &&
       props.state.layoutEnabled;
-    const holdsEnteringLayoutRef = useRef(false);
-    holdsEnteringLayoutRef.current = holdsEnteringLayout;
     carryGenerationRef.current =
       props.visible &&
       (holdsEnteringLayout ||
@@ -100,17 +101,18 @@ export const TrayKeyboardCapableVisualView = React.memo(
         }
 
         pendingFocusRef.current = { generation, focus };
-
-        if (holdsEnteringLayoutRef.current) {
-          holdGeneration.value = generation;
-        }
+        holdGeneration.value = generation;
 
         return true;
       },
       [holdGeneration],
     );
     const handleLayoutReady = useCallback(
-      (generation: number, holdOffset?: number) => {
+      (
+        generation: number,
+        holdOffset?: number,
+        holdContentOffset?: number,
+      ) => {
         movingGenerationRef.current = generation;
 
         const pendingFocus =
@@ -140,7 +142,12 @@ export const TrayKeyboardCapableVisualView = React.memo(
         };
 
         if (pendingFocus || dismisses || holdOffset !== undefined) {
-          aimStepHold(dismisses ? 0 : 1, holdOffset, startKeyboard);
+          aimStepHold(
+            dismisses ? 0 : 1,
+            holdOffset,
+            holdContentOffset,
+            startKeyboard,
+          );
         }
       },
       [aimStepHold],
@@ -225,7 +232,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       pendingKeyboardDismissRef.current =
         dismissTiming === "withLayout" ? keyboardGateGeneration : 0;
 
-      if (dismissTiming === "withLayout" && !boundaryLeavesKeyboard) {
+      if (dismissTiming === "withLayout") {
         holdGeneration.value = keyboardGateGeneration;
       }
 

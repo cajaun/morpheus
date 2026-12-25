@@ -29,5 +29,6 @@ export type TrayFrameStyleParams = Pick<
   | "transitionCompletedGeneration"
   | "transition"
   | "surfaceOpacity"
+  | "keyboardHold"
 > &
   TrayAnimationState;

@@ -42,7 +42,7 @@ describe("keyboard step hold", () => {
   it("sets the end the keyboard is heading for and waits for native", () => {
     const test = setup();
     const start = jest.fn();
-    test.hold.aim(1, 208, start);
+    test.hold.aim(1, 208, undefined, start);
 
     expect(test.valueOf(test.hold.context.up)).toBe(208);
     expect(test.valueOf(test.hold.context.down)).toBe(0);
@@ -54,26 +54,38 @@ describe("keyboard step hold", () => {
   it("starts at once when nothing changes", () => {
     const test = setup();
     const start = jest.fn();
-    test.hold.aim(1, undefined, start);
+    test.hold.aim(1, undefined, undefined, start);
     expect(start).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the keyboard request of a step that lays out twice", () => {
     const test = setup();
     const start = jest.fn();
-    test.hold.aim(1, 208, start);
-    test.hold.aim(1, 180, () => {});
+    test.hold.aim(1, 208, undefined, start);
+    test.hold.aim(1, 180, undefined, () => {});
     test.answers.forEach((answer) => answer());
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it("aims the sheet and its content for a fullscreen boundary", () => {
+    const test = setup();
+    const start = jest.fn();
+    test.hold.aim(1, 173, -59, start);
+    expect(test.valueOf(test.hold.context.up)).toBe(173);
+    expect(test.valueOf(test.hold.context.contentUp)).toBe(-59);
+    expect(test.valueOf(test.hold.context.contentDown)).toBe(0);
+    expect(start).not.toHaveBeenCalled();
+    test.answers[0]();
     expect(start).toHaveBeenCalledTimes(1);
   });
 
   it("covers the bottom edge until the height has landed", () => {
     const test = setup();
     expect(test.hold.context.moving).toBe(true);
-    test.hold.aim(1, 208, () => {});
+    test.hold.aim(1, 208, undefined, () => {});
     act(() => test.hold.keyboardLanded());
     expect(test.hold.context.moving).toBe(true);
-    act(() => test.hold.layout.onSettled(208));
+    act(() => test.hold.layout.onSettled(208, 0));
     expect(test.hold.context.moving).toBe(false);
     expect(test.valueOf(test.hold.context.down)).toBe(208);
     test.step(2);

@@ -12,11 +12,40 @@ import {
 import { resolveFooterBackingHeight } from "../footer-backdrop";
 import { resolveBoundaryProgress } from "./frame-style-math";
 import { resolveCollapsedOriginFrame } from "./origin-frame";
+import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_TOP_PADDING,
   type TrayFrameStyleParams,
 } from "./frame-style-params";
+
+// how far a footer's backing ends above the sheet's bottom edge, a style passes its shared values in itself, Reanimated never sees what a style reads through a function that closes over them
+const resolveFooterBackingGap = ({
+  progress,
+  footerBottom,
+  sourceFullScreen,
+  targetFullScreen,
+  heldTop,
+}: {
+  progress: number;
+  footerBottom: number;
+  sourceFullScreen: boolean;
+  targetFullScreen: boolean;
+  // where iOS keeps the shell across a boundary, it reaches below the screen by as much
+  heldTop: number | null;
+}) => {
+  "worklet";
+
+  if (heldTop !== null) {
+    return footerBottom + heldTop;
+  }
+
+  return interpolate(
+    progress,
+    [0, 1],
+    [sourceFullScreen ? footerBottom : 0, targetFullScreen ? footerBottom : 0],
+  );
+};
 
 // frames of the fixed footer layer and the step footer layer
 export const useTrayFooterFrameStyles = (
@@ -48,6 +77,7 @@ export const useTrayFooterFrameStyles = (
     transitionStartedGeneration,
     transitionLayoutStartedGeneration,
     transitionCompletedGeneration,
+    keyboardHold,
   } = params;
 
   // the step footer layer follows the sheet's horizontal inset and bottom edge across a fullscreen boundary like the fixed footer, its visibility is the surface's own
@@ -261,36 +291,12 @@ export const useTrayFooterFrameStyles = (
   ]);
 
   // a footer's backing lives inside the sheet so the sheet's one rounded edge draws the corner, it is solid from the controls' top edge with a fade in the top padding above, and ends at the footer's bottom, which sits above the sheet's bottom only in fullscreen
-  const footerBackingGap = () => {
-    "worklet";
-
-    const footerBottom = HORIZONTAL_MARGIN + targetBottomInset;
-    const gapFor = (isFullScreen: boolean) =>
-      isFullScreen ? footerBottom : 0;
-
-    if (!fullScreenBoundaryTransition) {
-      return gapFor(fullScreen);
-    }
-
-    const progress = resolveBoundaryProgress(
-      morphProgress.value,
-      transitionGeneration,
-      transitionStartedGeneration?.value,
-      transitionLayoutStartedGeneration?.value,
-      transitionCompletedGeneration?.value,
-      fullScreenBoundaryTransition,
-    );
-
-    return interpolate(
-      progress,
-      [0, 1],
-      [
-        gapFor(fullScreenBoundarySourceFullScreen ?? !fullScreen),
-        gapFor(fullScreenBoundaryTargetFullScreen ?? fullScreen),
-      ],
-    );
-  };
-
+  const backingSourceFullScreen = fullScreenBoundaryTransition
+    ? (fullScreenBoundarySourceFullScreen ?? !fullScreen)
+    : fullScreen;
+  const backingTargetFullScreen = fullScreenBoundaryTransition
+    ? (fullScreenBoundaryTargetFullScreen ?? fullScreen)
+    : fullScreen;
   const footerBackingFrameStyle = useAnimatedStyle(() => {
     // the sheet already carries the surface opacity
     const opacity = hasFooter.value ? 1 : 0;
@@ -321,7 +327,22 @@ export const useTrayFooterFrameStyles = (
     }
 
     return {
-      bottom: footerBackingGap(),
+      bottom: resolveFooterBackingGap({
+        progress: resolveBoundaryProgress(
+          morphProgress.value,
+          transitionGeneration,
+          transitionStartedGeneration?.value,
+          transitionLayoutStartedGeneration?.value,
+          transitionCompletedGeneration?.value,
+          fullScreenBoundaryTransition,
+        ),
+        footerBottom: HORIZONTAL_MARGIN + targetBottomInset,
+        sourceFullScreen: backingSourceFullScreen,
+        targetFullScreen: backingTargetFullScreen,
+        heldTop: fullScreenBoundaryTransition
+          ? resolveTrayKeyboardHeldTop(keyboardHold)
+          : null,
+      }),
       height: resolveFooterBackingHeight(
         footerHeight.value,
         TRAY_FOOTER_PADDING_TOP,
@@ -335,6 +356,7 @@ export const useTrayFooterFrameStyles = (
     fullScreenBoundarySourceFullScreen,
     fullScreenBoundaryTargetFullScreen,
     hasFooter,
+    keyboardHold,
     morphProgress,
     originFrame,
     originProgress,
@@ -360,12 +382,30 @@ export const useTrayFooterFrameStyles = (
   }, [originProgress, shouldUseOriginTransition]);
 
   const stepFooterBackingFrameStyle = useAnimatedStyle(
-    () => ({ bottom: footerBackingGap() }),
+    () => ({
+      bottom: resolveFooterBackingGap({
+        progress: resolveBoundaryProgress(
+          morphProgress.value,
+          transitionGeneration,
+          transitionStartedGeneration?.value,
+          transitionLayoutStartedGeneration?.value,
+          transitionCompletedGeneration?.value,
+          fullScreenBoundaryTransition,
+        ),
+        footerBottom: HORIZONTAL_MARGIN + targetBottomInset,
+        sourceFullScreen: backingSourceFullScreen,
+        targetFullScreen: backingTargetFullScreen,
+        heldTop: fullScreenBoundaryTransition
+          ? resolveTrayKeyboardHeldTop(keyboardHold)
+          : null,
+      }),
+    }),
     [
       fullScreen,
       fullScreenBoundaryTransition,
       fullScreenBoundarySourceFullScreen,
       fullScreenBoundaryTargetFullScreen,
+      keyboardHold,
       morphProgress,
       targetBottomInset,
       transitionGeneration,

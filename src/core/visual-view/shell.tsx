@@ -20,6 +20,7 @@ import {
 } from "../controller/tray-sheet-frame";
 import {
   NO_KEYBOARD_BOUNDARY,
+  NO_KEYBOARD_BOUNDARY_FULL_SCREEN,
   TrayDragOffsetContext,
   TrayFixedFooterHeightContext,
   TrayKeyboardBoundaryContext,
@@ -194,6 +195,10 @@ export const TrayVisualShell = React.memo(
     const boundarySheetHeight = framesBoundary
       ? (preparedSheetFrame?.totalHeight ?? null)
       : null;
+    const boundaryFromFullScreen =
+      transitionContract?.from?.mode === "fullScreen";
+    const boundaryToFullScreen =
+      transitionContract?.to?.mode === "fullScreen";
     const keyboardBoundary = useMemo(
       () =>
         boundaryGeneration > 0
@@ -201,13 +206,20 @@ export const TrayVisualShell = React.memo(
               carries: keyboardCarriesBoundary,
               moving: boundaryMoving,
               sheetHeight: boundarySheetHeight,
+              fromFullScreen: boundaryFromFullScreen,
+              toFullScreen: boundaryToFullScreen,
             }
-          : NO_KEYBOARD_BOUNDARY,
+          : presentationFullScreen
+            ? NO_KEYBOARD_BOUNDARY_FULL_SCREEN
+            : NO_KEYBOARD_BOUNDARY,
       [
         boundaryGeneration,
         boundaryMoving,
+        boundaryFromFullScreen,
         boundarySheetHeight,
+        boundaryToFullScreen,
         keyboardCarriesBoundary,
+        presentationFullScreen,
       ],
     );
     const shouldUseLayoutAnimation =
@@ -242,8 +254,30 @@ export const TrayVisualShell = React.memo(
       )
         ? preparedSheetFrame?.totalHeight
         : undefined;
+    // a tray that grows out of its trigger has frames of its own
+    const keyboardHold =
+      transition?.open === "expandFromTrigger" ||
+      transition?.origin === "fullScreenFooter"
+        ? undefined
+        : keyboardGate?.hold;
+    const keyboardHoldContentHeight =
+      keyboardHold !== undefined && keyboardCarrySheetHeight !== undefined
+        ? preparedSheetFrame?.contentHeight
+        : undefined;
+    const keyboardHoldSheet = useMemo(
+      () =>
+        keyboardHoldContentHeight === undefined
+          ? undefined
+          : {
+              contentHeight: keyboardHoldContentHeight,
+              footerHeight,
+              hasFooter,
+            },
+      [footerHeight, hasFooter, keyboardHoldContentHeight],
+    );
     const boundaryMotionParams: TrayBoundaryMotionParams = {
       keyboardCarrySheetHeight,
+      keyboardHoldSheet,
       contentCommittedGeneration,
       presentationFullScreen,
       renderedFullScreenBackgroundScale,
@@ -312,6 +346,7 @@ export const TrayVisualShell = React.memo(
       ),
       transitionTargetKey: resolveTransitionEndpointKey(transitionContract?.to),
       transition,
+      keyboardHold,
     };
 
     const layoutAnimationConfig = useMemo(

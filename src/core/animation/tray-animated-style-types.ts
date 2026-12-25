@@ -1,5 +1,6 @@
 import type { TrayTransitionOptions } from "../../runtime/types";
 import type { TraySheetFrame } from "../types/tray";
+import type { TrayKeyboardLayoutHold } from "../transition/keyboard-gate";
 import type { TrayOriginFrame } from "./origin-frame";
 
 // animated style contracts shared by the frame, drag and visibility hooks
@@ -34,6 +35,8 @@ export type TrayAnimatedStyleParams = {
   fullScreenBoundarySourceFullScreen?: boolean;
   fullScreenBoundaryTargetFullScreen?: boolean;
   transition?: TrayTransitionOptions;
+  // iOS moves the shell across a boundary with the keyboard
+  keyboardHold?: TrayKeyboardLayoutHold;
 };
 
 export type TrayAnimationState = {

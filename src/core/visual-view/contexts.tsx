@@ -54,12 +54,23 @@ export type TrayKeyboardBoundary = {
   moving: boolean;
   // the height the sheet is heading for, known before it gets there
   sheetHeight: number | null;
+  // the mode at either end, the same one twice at rest
+  fromFullScreen: boolean;
+  toFullScreen: boolean;
 };
 
 export const NO_KEYBOARD_BOUNDARY: TrayKeyboardBoundary = {
   carries: false,
   moving: false,
   sheetHeight: null,
+  fromFullScreen: false,
+  toFullScreen: false,
+};
+
+export const NO_KEYBOARD_BOUNDARY_FULL_SCREEN: TrayKeyboardBoundary = {
+  ...NO_KEYBOARD_BOUNDARY,
+  fromFullScreen: true,
+  toFullScreen: true,
 };
 
 export const TrayKeyboardBoundaryContext =

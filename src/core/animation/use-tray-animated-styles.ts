@@ -28,6 +28,7 @@ export const useTrayAnimatedStyles = ({
   fullScreenBoundarySourceFullScreen,
   fullScreenBoundaryTargetFullScreen,
   transition,
+  keyboardHold,
 }: TrayAnimatedStyleParams, safeAreaBottomInset: number) => {
   const shouldUseOriginTransition =
     transition?.open === "expandFromTrigger" &&
@@ -58,6 +59,7 @@ export const useTrayAnimatedStyles = ({
     transitionStartedGeneration,
     transitionLayoutStartedGeneration,
     transitionCompletedGeneration,
+    keyboardHold,
   });
   const dragStyle = useTrayDragStyle({
     originProgress,

@@ -77,6 +77,11 @@ const createSheet = (height: number, keyboardUp: boolean) => {
     generation: shared(0),
     offset: shared(0),
     compensation: shared(0),
+    contentOffset: shared(0),
+    contentCompensation: shared(0),
+    frameTop: shared(-1),
+    contentTop: shared(0),
+    heldGeneration: shared(0),
     onSettled: (offset: number) => {
       native.up = offset;
       native.down = offset;

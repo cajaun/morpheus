@@ -18,6 +18,7 @@ import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   type TrayFrameStyleParams,
 } from "./frame-style-params";
+import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 
 // a trigger-origin sheet lays its content out once at the sheet width, the morphing shell is a centered window over it
 const ORIGIN_CONTENT_WIDTH = SCREEN_WIDTH - HORIZONTAL_MARGIN * 2;
@@ -53,6 +54,7 @@ export const useTrayContentFrameStyles = (
     transitionStartedGeneration,
     transitionLayoutStartedGeneration,
     transitionCompletedGeneration,
+    keyboardHold,
   } = params;
 
   const contentFrameStyle = useAnimatedStyle(() => {
@@ -129,14 +131,17 @@ export const useTrayContentFrameStyles = (
         : targetSheetMeasurementPending
           ? SCREEN_HEIGHT
           : resolvedSheetHeight;
+    // the held shell shows both layouts at their full size
+    const held = resolveTrayKeyboardHeldTop(keyboardHold) !== null;
+
     return {
       ...resolveBoundaryContentStyle({
         progress,
         boundaryClockStarted,
         sourceFullScreen,
         targetFullScreen,
-        sourceHeight: sourceHeight ?? 0,
-        targetHeight: targetHeight ?? 0,
+        sourceHeight: held ? SCREEN_HEIGHT : sourceHeight ?? 0,
+        targetHeight: held ? SCREEN_HEIGHT : targetHeight ?? 0,
         measurementPending: targetSheetMeasurementPending && !fullScreen,
       }),
       opacity: contentRevealOpacity,
@@ -149,6 +154,7 @@ export const useTrayContentFrameStyles = (
     fullScreenBoundaryTargetFullScreen,
     fullScreenBoundaryTransition,
     hasFooter,
+    keyboardHold,
     morphProgress,
     originProgress,
     preparedSheetFrame,

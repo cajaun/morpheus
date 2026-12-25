@@ -6,7 +6,10 @@ import {
   type SharedValue,
 } from "react-native-reanimated";
 import { TRAY_KEYBOARD_CURVE_DURATION } from "../constants";
-import type { TrayKeyboardGate } from "../transition/keyboard-gate";
+import type {
+  TrayKeyboardGate,
+  TrayKeyboardLayoutHold,
+} from "../transition/keyboard-gate";
 
 interface TrayKeyboardHoldAnimation
   extends Animation<TrayKeyboardHoldAnimation> {
@@ -47,6 +50,24 @@ export const holdsTrayHeightForKeyboard = (
     gate.startedGeneration.value !== generation &&
     Math.abs(gate.keyboardProgress.value - (1 - gate.armedTarget.value)) < 0.01
   );
+};
+
+// where a boundary keeps the shell's top edge right now, null when its frame is its own
+export const resolveTrayKeyboardHeldTop = (
+  hold: TrayKeyboardLayoutHold | undefined,
+) => {
+  "worklet";
+
+  if (hold === undefined) {
+    return null;
+  }
+
+  const frameTop = hold.frameTop.value;
+
+  return frameTop >= 0 &&
+    Math.abs(hold.offset.value + hold.compensation.value) >= 0.001
+    ? frameTop
+    : null;
 };
 
 // keeps one edge of the sheet's frame still while iOS moves the sheet with the keyboard, then gives it its new place once the keyboard has landed, the animation it wraps keeps running underneath for everything that reads the transition's progress
@@ -161,3 +182,86 @@ export const withTrayKeyboardHold = function <T extends AnimationObject>(
     },
   );
 } as unknown as WithTrayKeyboardHold;
+
+interface TrayKeyboardBoundaryHoldAnimation
+  extends Animation<TrayKeyboardBoundaryHoldAnimation> {
+  current: AnimatableValue;
+  released: boolean;
+}
+
+type WithTrayKeyboardBoundaryHold = <T extends AnimatableValue>(
+  boundary: T,
+  gate: TrayKeyboardGate,
+  onLanded: () => void,
+  onReleased: () => void,
+) => T;
+
+// a fullscreen boundary whose shell iOS moves, its progress runs as before for the sides and the content's fade, and the shell gets its new frame in the frame the progress ends on
+export const withTrayKeyboardBoundaryHold = function <
+  T extends AnimationObject,
+>(
+  boundaryInput: T | (() => T),
+  gate: TrayKeyboardGate,
+  onLanded: () => void,
+  onReleased: () => void,
+): Animation<TrayKeyboardBoundaryHoldAnimation> {
+  "worklet";
+
+  return defineAnimation<TrayKeyboardBoundaryHoldAnimation, T>(
+    boundaryInput,
+    () => {
+      "worklet";
+
+      const boundary =
+        typeof boundaryInput === "function" ? boundaryInput() : boundaryInput;
+
+      const onStart = (
+        animation: TrayKeyboardBoundaryHoldAnimation,
+        value: AnimatableValue,
+        now: number,
+        previousAnimation: AnimationObject | null,
+      ) => {
+        if (boundary.reduceMotion === undefined) {
+          boundary.reduceMotion = animation.reduceMotion;
+        }
+
+        boundary.onStart(boundary, value, now, previousAnimation);
+        animation.current = value;
+        // the gate stopped waiting, or no field asked for the keyboard
+        animation.released =
+          gate.openedBy?.value === 3 || gate.openedBy?.value === 4;
+
+        if (animation.released) {
+          onReleased();
+        }
+      };
+
+      const onFrame = (
+        animation: TrayKeyboardBoundaryHoldAnimation,
+        now: number,
+      ): boolean => {
+        const finished = boundary.onFrame(boundary, now);
+        animation.current = boundary.current ?? animation.current;
+
+        if (finished && !animation.released) {
+          onLanded();
+        }
+
+        return finished;
+      };
+
+      const callback = (finished?: boolean) => {
+        boundary.callback?.(finished);
+      };
+
+      return {
+        isHigherOrder: true,
+        onFrame,
+        onStart,
+        current: 0,
+        callback,
+        released: false,
+      };
+    },
+  );
+} as unknown as WithTrayKeyboardBoundaryHold;

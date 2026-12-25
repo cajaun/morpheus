@@ -10,6 +10,7 @@ import {
 } from "../constants";
 import { isSheetFrameForTransition } from "../controller/tray-sheet-frame";
 import { resolveCollapsedOriginFrame } from "./origin-frame";
+import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   type TrayFrameStyleParams as Params,
@@ -49,6 +50,7 @@ export const useTrayFrameStyles = (params: Params) => {
     transitionStartedGeneration,
     transitionLayoutStartedGeneration,
     transitionCompletedGeneration,
+    keyboardHold,
   } = params;
   // footer origin transitions start at the footer edge instead of the screen bottom
   const collapsedBottomInset =
@@ -245,7 +247,7 @@ export const useTrayFrameStyles = (params: Params) => {
         fullScreenBoundaryTransition,
       );
 
-      return resolveBoundaryShellStyle({
+      const shellStyle = resolveBoundaryShellStyle({
         progress,
         sourceFullScreen,
         targetFullScreen,
@@ -253,6 +255,12 @@ export const useTrayFrameStyles = (params: Params) => {
         targetHeight,
         bottomInset: targetBottomInset,
       });
+      const heldTop = resolveTrayKeyboardHeldTop(keyboardHold);
+
+      // iOS moves the shell, which is laid out tall enough for both ends and cut along its bottom edge, see keyboard-step-hold
+      return heldTop === null
+        ? shellStyle
+        : { ...shellStyle, top: heldTop, height: SCREEN_HEIGHT };
     }
 
     if (shouldUseOriginTransition && targetTop !== undefined) {
@@ -307,6 +315,7 @@ export const useTrayFrameStyles = (params: Params) => {
     fullScreenBoundaryTransition,
     fullScreenBoundarySourceFullScreen,
     fullScreenBoundaryTargetFullScreen,
+    keyboardHold,
     originFrame,
     originProgress,
     originBottomAnchor,

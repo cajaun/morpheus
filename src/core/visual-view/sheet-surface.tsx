@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from "react";
-import { View, type LayoutChangeEvent } from "react-native";
+import { type LayoutChangeEvent } from "react-native";
 import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 import { TrayContentCommitContext } from "../tray-content-commit";
 import Animated from "react-native-reanimated";
@@ -21,7 +21,7 @@ import {
   TraySheetFrameContext,
   TraySheetLayoutAnimationContext,
 } from "./contexts";
-import { TrayKeyboardSheetContext } from "./keyboard-fit";
+import { TrayKeyboardFitContent, TrayKeyboardSheetContext } from "./keyboard-fit";
 import { localStyles } from "./styles";
 import { type TraySheetSurfaceProps } from "./props";
 import { useSheetContentMeasurement } from "./use-sheet-content-measurement";
@@ -253,7 +253,7 @@ export const TraySheetSurface = React.memo(
       () => (
         <Animated.View style={contentStyle}>
           <Animated.View style={contentViewportStyle}>
-            <View
+            <TrayKeyboardFitContent
               // measure the content snapshot with a host View whose ref has synchronous Fabric measure()
               ref={contentMeasureRef}
               collapsable={false}
@@ -286,7 +286,7 @@ export const TraySheetSurface = React.memo(
                   )}
                 </TrayStepTransitionProviders>
               </TrayContentCommitContext.Provider>
-            </View>
+            </TrayKeyboardFitContent>
           </Animated.View>
           {/* reserve the fixed footer's space, the footer is absolute and outside content measurement */}
           <Animated.View style={footerSpacerStyle} />

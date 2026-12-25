@@ -11,7 +11,11 @@ import { describeTrayTransition } from "../diagnostics/tray-transition-diagnosti
 import { isTrayDebugLoggingEnabled, log, logWorklet } from "../logger";
 import type { TrayTransitionContract } from "../../runtime/types";
 import type { TrayKeyboardGate } from "../transition-start";
-import { useBoundaryClockStart } from "./use-boundary-clock-start";
+import {
+  useBoundaryClockStart,
+  type TrayKeyboardHoldSheet,
+} from "./use-boundary-clock-start";
+import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 
 type Params = {
   presentationFullScreen: boolean;
@@ -32,6 +36,7 @@ type Params = {
   keyboardGate?: TrayKeyboardGate;
   // set when the shell rides the keyboard across the boundary
   keyboardCarrySheetHeight?: number;
+  keyboardHoldSheet?: TrayKeyboardHoldSheet;
   onTransitionStart?: (
     startedAt: number,
     transitionGeneration: number,
@@ -68,6 +73,7 @@ export const useTrayBoundaryMotionState = ({
   contentCommittedGeneration,
   keyboardGate,
   keyboardCarrySheetHeight,
+  keyboardHoldSheet,
   onTransitionStart,
   onTransitionComplete,
 }: Params) => {
@@ -284,6 +290,9 @@ export const useTrayBoundaryMotionState = ({
     keyboardGate,
     keyboardCarrySheetHeight,
     safeAreaTop: safeAreaTopInset,
+    keyboardHoldSheet,
+    sourceSafeAreaTop,
+    destinationSafeAreaTop,
     onTransitionStart,
     onTransitionComplete,
   });
@@ -393,9 +402,19 @@ export const useTrayBoundaryMotionState = ({
     ],
   );
 
-  const fullScreenSafeAreaContentStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: currentSafeAreaTop.value }],
-  }));
+  const hold = keyboardGate?.hold;
+  const fullScreenSafeAreaContentStyle = useAnimatedStyle(() => {
+    const top =
+      hold && resolveTrayKeyboardHeldTop(hold) !== null
+        ? hold.contentTop.value
+        : currentSafeAreaTop.value;
+
+    return {
+      transform: [
+        { translateY: top + (hold?.contentCompensation.value ?? 0) },
+      ],
+    };
+  }, [currentSafeAreaTop, hold]);
   const fullScreenSurfaceFillStyle = useAnimatedStyle(() => ({
     opacity: surfaceFillOpacity.value,
   }));
