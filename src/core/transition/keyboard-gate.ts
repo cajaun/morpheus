@@ -1,5 +1,15 @@
 import { type SharedValue } from "react-native-reanimated";
 
+// a sheet's height moved by iOS inside the keyboard's animation, see keyboard-step-hold
+export type TrayKeyboardLayoutHold = {
+  // the step whose keyboard waits for the sheet's layout, only that one can take the height along
+  generation: SharedValue<number>;
+  // how far the last step leaves the sheet offset, and that distance taken back by the steps that have landed
+  offset: SharedValue<number>;
+  compensation: SharedValue<number>;
+  onSettled: (offset: number) => void;
+};
+
 // a keyboard step arms the gate with its generation and the keyboard's UI-thread start signal opens it, so shell, content and keyboard start on one frame
 export type TrayKeyboardGate = {
   armedGeneration: SharedValue<number>;
@@ -11,7 +21,9 @@ export type TrayKeyboardGate = {
   // the raised keyboard's height as last reported, 0 before the first one
   keyboardHeight?: SharedValue<number>;
   // runs when an armed step's layout is ready to move, a step that puts the keyboard away dismisses it here so it starts with the sheet
-  onLayoutReady?: (generation: number) => void;
+  onLayoutReady?: (generation: number, holdOffset?: number) => void;
+  // iOS, sheet to sheet steps
+  hold?: TrayKeyboardLayoutHold;
   // takes a field's focus when its step rides the keyboard out of fullscreen and gives it once the shell moves, false when the field should focus itself
   focusWhenMoving?: (generation: number, focus: () => void) => boolean;
   // the generation whose incoming step asked a field for focus, a step that brings the keyboard up but focuses nothing never waits for it

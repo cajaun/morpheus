@@ -26,6 +26,11 @@ import {
   TrayKeyboardLeavingContext,
 } from "./contexts";
 import { type TrayVisualViewProps } from "./props";
+import {
+  TRAY_KEYBOARD_HOLDS_LAYOUT,
+  TrayKeyboardStepHoldContext,
+  useTrayKeyboardStepHold,
+} from "./keyboard-step-hold";
 import { TrayVisualViewBody } from "./view-body";
 import { useProfiledTrayEffect, useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 
@@ -48,14 +53,35 @@ export const TrayKeyboardCapableVisualView = React.memo(
     const keyboardFollowFromGeneration = useSharedValue(0);
     const keyboardHeight = useSharedValue(0);
     const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
+    const {
+      layout: layoutHold,
+      context: stepHold,
+      aim: aimStepHold,
+      finish: finishStepHold,
+      keyboardLanded,
+    } = useTrayKeyboardStepHold(
+      props.visible &&
+        (keyboardTransitionIntent.entersKeyboard ||
+          keyboardTransitionIntent.leavesKeyboard)
+        ? (props.transitionContract?.generation ?? 0)
+        : 0,
+    );
+    const holdGeneration = layoutHold.generation;
     // generation of a step that puts the keyboard away and has not dismissed it yet
     const pendingKeyboardDismissRef = useRef(0);
-    // the boundary that lifts its sheet with the keyboard it brings up, and the field waiting for that shell to move
+    // a step that brings up the keyboard with its sheet, across the fullscreen boundary or on iOS from sheet to sheet, and the field waiting for that sheet
     const carryGenerationRef = useRef(0);
+    const holdsEnteringLayout =
+      TRAY_KEYBOARD_HOLDS_LAYOUT &&
+      keyboardTransitionIntent.entersKeyboard &&
+      props.state.layoutEnabled;
+    const holdsEnteringLayoutRef = useRef(false);
+    holdsEnteringLayoutRef.current = holdsEnteringLayout;
     carryGenerationRef.current =
       props.visible &&
-      keyboardBoundaryIntent.entersKeyboard &&
-      doesKeyboardCarryBoundary(props.transitionContract)
+      (holdsEnteringLayout ||
+        (keyboardBoundaryIntent.entersKeyboard &&
+          doesKeyboardCarryBoundary(props.transitionContract)))
         ? (props.transitionContract?.generation ?? 0)
         : 0;
     const movingGenerationRef = useRef(0);
@@ -74,30 +100,51 @@ export const TrayKeyboardCapableVisualView = React.memo(
         }
 
         pendingFocusRef.current = { generation, focus };
+
+        if (holdsEnteringLayoutRef.current) {
+          holdGeneration.value = generation;
+        }
+
         return true;
       },
-      [],
+      [holdGeneration],
     );
-    const handleLayoutReady = useCallback((generation: number) => {
-      movingGenerationRef.current = generation;
+    const handleLayoutReady = useCallback(
+      (generation: number, holdOffset?: number) => {
+        movingGenerationRef.current = generation;
 
-      const pendingFocus = pendingFocusRef.current;
-      pendingFocusRef.current = null;
+        const pendingFocus =
+          pendingFocusRef.current?.generation === generation
+            ? pendingFocusRef.current
+            : null;
+        const dismisses =
+          pendingKeyboardDismissRef.current !== 0 &&
+          pendingKeyboardDismissRef.current === generation;
+        pendingFocusRef.current = null;
 
-      if (pendingFocus?.generation === generation) {
-        pendingFocus.focus();
-      }
+        const startKeyboard = () => {
+          // a newer step may have taken over while native took the offset
+          if (movingGenerationRef.current !== generation) {
+            return;
+          }
 
-      if (
-        pendingKeyboardDismissRef.current === 0 ||
-        pendingKeyboardDismissRef.current !== generation
-      ) {
-        return;
-      }
+          pendingFocus?.focus();
 
-      pendingKeyboardDismissRef.current = 0;
-      void KeyboardController.dismiss({ keepFocus: false, animated: true });
-    }, []);
+          if (dismisses && pendingKeyboardDismissRef.current === generation) {
+            pendingKeyboardDismissRef.current = 0;
+            void KeyboardController.dismiss({
+              keepFocus: false,
+              animated: true,
+            });
+          }
+        };
+
+        if (pendingFocus || dismisses || holdOffset !== undefined) {
+          aimStepHold(dismisses ? 0 : 1, holdOffset, startKeyboard);
+        }
+      },
+      [aimStepHold],
+    );
     const keyboardGate = useMemo<TrayKeyboardGate>(
       () => ({
         armedGeneration: keyboardArmedGeneration,
@@ -106,6 +153,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
         keyboardProgress,
         keyboardHeight,
         onLayoutReady: handleLayoutReady,
+        hold: TRAY_KEYBOARD_HOLDS_LAYOUT ? layoutHold : undefined,
         focusWhenMoving,
         focusRequestedGeneration: keyboardFocusRequestedGeneration,
         followFrom: keyboardFollowFrom,
@@ -120,6 +168,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
         keyboardGateWaitStartedAt,
         focusWhenMoving,
         handleLayoutReady,
+        layoutHold,
         keyboardArmedGeneration,
         keyboardArmedTarget,
         keyboardFocusRequestedGeneration,
@@ -144,6 +193,18 @@ export const TrayKeyboardCapableVisualView = React.memo(
         ? 1
         : 0;
     const boundaryLeavesKeyboard = keyboardBoundaryIntent.leavesKeyboard;
+    const crossesFullScreen =
+      props.transitionContract?.fullScreenChanged === true;
+
+    useProfiledTrayLayoutEffect(
+      "core/visual-view/keyboard-capable-view#3",
+      () => {
+        if (crossesFullScreen) {
+          finishStepHold();
+        }
+      },
+      [crossesFullScreen, finishStepHold],
+    );
 
     // arm on the step commit, the sheet layout starts frames later so the gate is armed before any check
     useProfiledTrayLayoutEffect("core/visual-view/keyboard-capable-view#2", () => {
@@ -164,6 +225,10 @@ export const TrayKeyboardCapableVisualView = React.memo(
       pendingKeyboardDismissRef.current =
         dismissTiming === "withLayout" ? keyboardGateGeneration : 0;
 
+      if (dismissTiming === "withLayout" && !boundaryLeavesKeyboard) {
+        holdGeneration.value = keyboardGateGeneration;
+      }
+
       if (dismissTiming === "now") {
         void KeyboardController.dismiss({ keepFocus: false, animated: true });
       }
@@ -175,6 +240,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       keyboardArmedGeneration.value = keyboardGateGeneration;
     }, [
       boundaryLeavesKeyboard,
+      holdGeneration,
       keyboardGateOpenedAt,
       keyboardGateOpenedBy,
       keyboardGateWaitStartedAt,
@@ -222,8 +288,13 @@ export const TrayKeyboardCapableVisualView = React.memo(
 
           openTrayKeyboardGate(keyboardGate);
         },
+        onEnd: () => {
+          "worklet";
+
+          scheduleOnRN(keyboardLanded);
+        },
       },
-      [keyboardGate, keyboardHeight],
+      [keyboardGate, keyboardHeight, keyboardLanded],
     );
     const keyboard = useSheetTrayKeyboard({
       rootTrayId: props.rootTrayId,
@@ -282,10 +353,14 @@ export const TrayKeyboardCapableVisualView = React.memo(
           value={keyboard.fullScreenFooterFollows}
         >
           <TrayKeyboardLeavingContext.Provider value={keyboard.leavingKeyboard}>
-            <TrayVisualViewBody
-              {...props}
-              keyboardStickyEnabled={keyboard.stickyEnabled}
-            />
+            <TrayKeyboardStepHoldContext.Provider
+              value={TRAY_KEYBOARD_HOLDS_LAYOUT ? stepHold : null}
+            >
+              <TrayVisualViewBody
+                {...props}
+                keyboardStickyEnabled={keyboard.stickyEnabled}
+              />
+            </TrayKeyboardStepHoldContext.Provider>
           </TrayKeyboardLeavingContext.Provider>
         </TrayFullScreenKeyboardContext.Provider>
       </TrayKeyboardGateContext.Provider>

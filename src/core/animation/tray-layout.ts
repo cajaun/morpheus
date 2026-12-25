@@ -14,6 +14,10 @@ import {
 } from "../transition-start";
 import { withTrayLayoutProgress } from "./with-tray-layout-progress";
 import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
+import {
+  holdsTrayHeightForKeyboard,
+  withTrayKeyboardHold,
+} from "./with-tray-keyboard-hold";
 
 // a step change armed on the keyboard gate moves the sheet on the keyboard's progress
 const followsKeyboard = (
@@ -75,16 +79,44 @@ export const createTrayLayoutTransition = ({
       scheduleOnRN(onConfigure, performance.now(), transitionGeneration);
     }
 
+    const hold = keyboardGate?.hold;
+    const unsettled = hold ? hold.offset.value + hold.compensation.value : 0;
+    // cutting an earlier step short, its offset goes into the frame this one starts from, so nothing on screen moves
+    const currentOriginY = values.currentOriginY + unsettled;
+    const holdsHeight =
+      Math.abs(values.targetOriginY - currentOriginY) >= 0.5 &&
+      Math.abs(values.targetWidth - values.currentWidth) < 0.5 &&
+      holdsTrayHeightForKeyboard(keyboardGate, transitionGeneration);
+    const previousOffset = hold?.offset.value ?? 0;
+    // the sheet stands on its bottom edge, so its top edge moves by all of the change
+    const nextOffset = previousOffset + values.targetOriginY - currentOriginY;
+
+    if (hold && Math.abs(unsettled) >= 0.001) {
+      hold.compensation.value = -previousOffset;
+
+      // a step that holds settles both when it lands, before that the keyboard may not have left yet
+      if (!holdsHeight) {
+        scheduleOnRN(hold.onSettled, previousOffset);
+      }
+    }
+
+    if (hold && holdsHeight) {
+      hold.offset.value = nextOffset;
+    }
+
     // an armed keyboard step starts the keyboard now so its start signal opens the gate this layout waits on
     if (
       keyboardGate?.onLayoutReady &&
       transitionGeneration > 0 &&
       keyboardGate.armedGeneration.value === transitionGeneration
     ) {
-      scheduleOnRN(keyboardGate.onLayoutReady, transitionGeneration);
+      scheduleOnRN(
+        keyboardGate.onLayoutReady,
+        transitionGeneration,
+        holdsHeight ? nextOffset : undefined,
+      );
     }
 
-    
     // fullscreen boundaries belong to useTrayBoundaryMotionState, native layout animation serves sheet changes
     const animation = buildTransition(values);
     const geometryAnimations = animation.animations as unknown as
@@ -93,7 +125,7 @@ export const createTrayLayoutTransition = ({
     const geometryCandidates = [
       {
         key: "originY" as const,
-        source: values.currentOriginY,
+        source: currentOriginY,
         target: values.targetOriginY,
       },
       {
@@ -149,7 +181,7 @@ export const createTrayLayoutTransition = ({
             )
           : curveAnimation;
 
-        geometryAnimations[candidate.key] =
+        const startedAnimation =
           transitionGeneration > 0
             ? (withTrayTransitionStart(
                 progressAnimation as unknown as AnimationObject,
@@ -170,11 +202,42 @@ export const createTrayLayoutTransition = ({
                 keyboardGate,
               ) as unknown as AnimationObject)
             : (progressAnimation as unknown as AnimationObject);
+
+        geometryAnimations[candidate.key] =
+          hold && holdsHeight && candidate.key !== "width"
+            ? (withTrayKeyboardHold(
+                startedAnimation as unknown as number,
+                candidate.key === "originY"
+                  ? currentOriginY
+                  : Math.max(candidate.source, candidate.target),
+                candidate.target,
+                transitionGeneration,
+                transitionStartedGeneration,
+                transitionStartedAt,
+                keyboardGate,
+                candidate.key === "originY"
+                  ? () => {
+                      "worklet";
+                      // the layout takes the distance over in the frame the offset gives it back
+                      hold.compensation.value = -hold.offset.value;
+                      scheduleOnRN(hold.onSettled, hold.offset.value);
+                    }
+                  : undefined,
+                candidate.key === "originY"
+                  ? () => {
+                      "worklet";
+                      hold.offset.value = previousOffset;
+                      scheduleOnRN(hold.onSettled, previousOffset);
+                    }
+                  : undefined,
+              ) as unknown as AnimationObject)
+            : startedAnimation;
       }
     }
 
     return {
       ...animation,
+      initialValues: { ...animation.initialValues, originY: currentOriginY },
       callback: (finished) => {
         if (finished && onComplete) {
           scheduleOnRN(
@@ -227,6 +290,10 @@ export const createTrayLayoutFollowerTransition = ({
     >;
     // the follower moves on the same keyboard progress as the sheet it follows
     const keyboardDriven = followsKeyboard(keyboardGate, transitionGeneration);
+    const holdsHeight = holdsTrayHeightForKeyboard(
+      keyboardGate,
+      transitionGeneration,
+    );
     const geometry = [
       { key: "originY", source: values.currentOriginY, target: values.targetOriginY },
       { key: "height", source: values.currentHeight, target: values.targetHeight },
@@ -251,8 +318,7 @@ export const createTrayLayoutFollowerTransition = ({
         : keyAnimation;
 
       // waits for the sheet's layout to start, then runs from the shared clock start so a late first frame still lands on the sheet's curve
-      geometryAnimations[key] =
-        withTrayTransitionStart(
+      const startedAnimation = withTrayTransitionStart(
           curveAnimation,
           transitionStartedGeneration,
           transitionStartedAt,
@@ -264,6 +330,20 @@ export const createTrayLayoutFollowerTransition = ({
           false,
           true,
         ) as unknown as AnimationObject;
+
+      // the sheet around it stays put until the keyboard lands, so this does too
+      geometryAnimations[key] =
+        holdsHeight && key === "originY"
+          ? (withTrayKeyboardHold(
+              startedAnimation as unknown as number,
+              source,
+              target,
+              transitionGeneration,
+              transitionStartedGeneration,
+              transitionStartedAt,
+              keyboardGate,
+            ) as unknown as AnimationObject)
+          : startedAnimation;
     }
 
     return animation;

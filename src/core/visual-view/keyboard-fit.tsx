@@ -17,7 +17,10 @@ import {
   KeyboardController,
   KeyboardEvents,
 } from "react-native-keyboard-controller";
-import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import Animated, {
+  useAnimatedStyle,
+  type SharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useProfiledTrayEffect,
@@ -40,6 +43,7 @@ import {
   TrayKeyboardLeavingContext,
 } from "./contexts";
 import { useTrayKeyboardMotion } from "./keyboard-motion";
+import { TrayKeyboardStepHoldContext } from "./keyboard-step-hold";
 
 // no software keyboard needs more room than this, a sheet with more space above it never has to give way
 export const TRAY_KEYBOARD_MAX_TRAVEL = 400;
@@ -68,6 +72,10 @@ export const resolveTrayKeyboardOverlap = (
 
 // moves the sheet back down against the region that lifts everything, null outside a keyboard-capable tray
 export const TrayKeyboardHeldBackContext =
+  createContext<RNAnimated.AnimatedInterpolation<number> | null>(null);
+
+// carries the sheet between two steps' heights as the keyboard moves
+const TrayKeyboardStepOffsetContext =
   createContext<RNAnimated.AnimatedInterpolation<number> | null>(null);
 
 // the footer's backing rises about a point short of the full lift, so it reaches past the clip and no sliver of the list shows between the two
@@ -312,8 +320,24 @@ export const TrayKeyboardFitRegion = ({
     };
   }, [follows, height, progress, room]);
 
+  const stepHold = useContext(TrayKeyboardStepHoldContext);
+  const stepOffset = useMemo(
+    () =>
+      stepHold
+        ? RNAnimated.add(
+            RNAnimated.multiply(stepHold.up, progress),
+            RNAnimated.multiply(
+              stepHold.down,
+              RNAnimated.subtract(1, progress),
+            ),
+          )
+        : null,
+    [progress, stepHold?.down, stepHold?.up], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
   // cuts the held-back sheet along the raised bottom edge, a shell still leaving or entering fullscreen is wider than the cut
-  const clips = follows && tall && !boundary.moving;
+  const clips =
+    (stepHold?.moving === true || (follows && tall)) && !boundary.moving;
   // the clip is the sheet's bottom edge, so it goes wherever a drag, an opening or a close takes the sheet, its content already moves on its own and is moved back
   const dragOffset = useContext(TrayDragOffsetContext);
   const clipDragStyle = useAnimatedStyle(
@@ -333,41 +357,70 @@ export const TrayKeyboardFitRegion = ({
     <TrayKeyboardSheetContext.Provider value={sheet}>
       <TrayKeyboardHeldBackContext.Provider value={nodes.heldBack}>
         <TrayKeyboardOverlapContext.Provider value={overlap}>
-          <Animated.View
-            collapsable={false}
-            pointerEvents="box-none"
-            style={[styles.fill, clipDragStyle]}
-          >
-            <RNAnimated.View
+          <TrayKeyboardStepOffsetContext.Provider value={stepOffset}>
+            <Animated.View
               collapsable={false}
               pointerEvents="box-none"
-              // the two moves cancel out, so they stay attached and switching the clip on or off moves nothing
-              style={[
-                clips ? styles.clip : styles.fill,
-                translate(nodes.clipDrop),
-              ]}
+              style={[styles.fill, clipDragStyle]}
             >
               <RNAnimated.View
                 collapsable={false}
                 pointerEvents="box-none"
+                // the two moves cancel out, so they stay attached and switching the clip on or off moves nothing
                 style={[
-                  clips ? styles.clipContent : styles.fill,
-                  translate(nodes.clipRise),
+                  clips ? styles.clip : styles.fill,
+                  translate(nodes.clipDrop),
                 ]}
               >
-                <Animated.View
+                <RNAnimated.View
                   collapsable={false}
                   pointerEvents="box-none"
-                  style={[styles.fill, contentDragStyle]}
+                  style={[
+                    clips ? styles.clipContent : styles.fill,
+                    translate(nodes.clipRise),
+                  ]}
                 >
-                  {children}
-                </Animated.View>
+                  <Animated.View
+                    collapsable={false}
+                    pointerEvents="box-none"
+                    style={[styles.fill, contentDragStyle]}
+                  >
+                    {children}
+                  </Animated.View>
+                </RNAnimated.View>
               </RNAnimated.View>
-            </RNAnimated.View>
-          </Animated.View>
+            </Animated.View>
+          </TrayKeyboardStepOffsetContext.Provider>
         </TrayKeyboardOverlapContext.Provider>
       </TrayKeyboardHeldBackContext.Provider>
     </TrayKeyboardSheetContext.Provider>
+  );
+};
+
+const TrayKeyboardStepCompensation = ({
+  value,
+  sign,
+  children,
+}: {
+  value: SharedValue<number> | undefined;
+  sign: 1 | -1;
+  children: React.ReactNode;
+}) => {
+  const style = useAnimatedStyle(
+    () => ({ transform: [{ translateY: value ? sign * value.value : 0 }] }),
+    [sign, value],
+  );
+
+  return value === undefined ? (
+    <>{children}</>
+  ) : (
+    <Animated.View
+      collapsable={false}
+      pointerEvents="box-none"
+      style={[styles.fill, style]}
+    >
+      {children}
+    </Animated.View>
   );
 };
 
@@ -378,15 +431,24 @@ export const TrayKeyboardFitSheet = ({
   children: React.ReactNode;
 }) => {
   const heldBack = useContext(TrayKeyboardHeldBackContext);
+  const stepOffset = useContext(TrayKeyboardStepOffsetContext);
+  // rendering again as a step lands also gives React the offset it rests on, so measuring inside the sheet stays right
+  const stepHold = useContext(TrayKeyboardStepHoldContext);
+  const offset = useMemo(
+    () => (heldBack && stepOffset ? RNAnimated.add(heldBack, stepOffset) : heldBack),
+    [heldBack, stepOffset],
+  );
 
-  return heldBack === null ? (
+  return offset === null ? (
     <>{children}</>
   ) : (
     <RNAnimated.View
       pointerEvents="box-none"
-      style={[styles.fill, translate(heldBack)]}
+      style={[styles.fill, translate(offset)]}
     >
-      {children}
+      <TrayKeyboardStepCompensation value={stepHold?.compensation} sign={1}>
+        {children}
+      </TrayKeyboardStepCompensation>
     </RNAnimated.View>
   );
 };
@@ -398,10 +460,19 @@ export const TrayKeyboardFitFooterBacking = ({
   children: React.ReactNode;
 }) => {
   const heldBack = useContext(TrayKeyboardHeldBackContext);
-  const lifted = useMemo(
-    () => (heldBack ? RNAnimated.multiply(heldBack, -BACKING_LIFT) : null),
-    [heldBack],
-  );
+  const stepOffset = useContext(TrayKeyboardStepOffsetContext);
+  const stepHold = useContext(TrayKeyboardStepHoldContext);
+  const lifted = useMemo(() => {
+    if (!heldBack) {
+      return null;
+    }
+
+    const lift = RNAnimated.multiply(heldBack, -BACKING_LIFT);
+
+    return stepOffset
+      ? RNAnimated.add(lift, RNAnimated.multiply(stepOffset, -1))
+      : lift;
+  }, [heldBack, stepOffset]);
 
   return lifted === null ? (
     <>{children}</>
@@ -410,7 +481,9 @@ export const TrayKeyboardFitFooterBacking = ({
       pointerEvents="none"
       style={[styles.fill, translate(lifted)]}
     >
-      {children}
+      <TrayKeyboardStepCompensation value={stepHold?.compensation} sign={-1}>
+        {children}
+      </TrayKeyboardStepCompensation>
     </RNAnimated.View>
   );
 };
