@@ -12,6 +12,7 @@ import {
   TRAY_KEYBOARD_CURVE_DURATION,
 } from "../constants";
 import { trayKeyboardEasing } from "./keyboard-easing";
+import { withTrayKeyboardCarry } from "./with-tray-keyboard-carry";
 import { logWorklet } from "../logger";
 import {
   isTrayKeyboardMovingWith,
@@ -33,6 +34,8 @@ export const useBoundaryClockStart = ({
   transitionGeneration,
   entersFullScreen,
   keyboardGate,
+  keyboardCarrySheetHeight,
+  safeAreaTop = 0,
   onTransitionStart,
   onTransitionComplete,
 }: {
@@ -49,6 +52,9 @@ export const useBoundaryClockStart = ({
   entersFullScreen: boolean;
   // armed when the boundary brings the keyboard up or puts it away, the clock then starts on the keyboard's own start signal
   keyboardGate?: TrayKeyboardGate;
+  // the sheet's height when the shell rides the keyboard, its clock starts at once and takes the keyboard in as it comes
+  keyboardCarrySheetHeight?: number;
+  safeAreaTop?: number;
   onTransitionStart?: (startedAt: number, generation: number) => void;
   onTransitionComplete?: (finishedAt: number, generation: number) => void;
 }) => {
@@ -80,7 +86,7 @@ export const useBoundaryClockStart = ({
         transitionGeneration,
       );
 
-      // the boundary is ready to move, so a keyboard it puts away is dismissed now and its start opens the gate
+      // the boundary is ready to move, so a keyboard it puts away is dismissed now, and a field that waits for the shell gets its focus
       if (
         keyboardGate?.onLayoutReady &&
         keyboardGate.armedGeneration.value === transitionGeneration
@@ -102,29 +108,43 @@ export const useBoundaryClockStart = ({
             scheduleOnRN(onTransitionStart, startedAt, generation);
           }
         : undefined;
-      morphProgress.value = withTrayTransitionStart(
-        withTiming(
-          1,
-          {
-            duration: movesWithKeyboard
-              ? TRAY_KEYBOARD_CURVE_DURATION
-              : FULL_SCREEN_LAYOUT_DURATION,
-            easing: movesWithKeyboard
-              ? trayKeyboardEasing
-              : Easing.bezier(...FULL_SCREEN_SHELL_EASING_POINTS),
-          },
-          (finished) => {
-            "worklet";
+      const boundary = withTiming(
+        1,
+        {
+          duration: movesWithKeyboard
+            ? TRAY_KEYBOARD_CURVE_DURATION
+            : FULL_SCREEN_LAYOUT_DURATION,
+          easing: movesWithKeyboard
+            ? trayKeyboardEasing
+            : Easing.bezier(...FULL_SCREEN_SHELL_EASING_POINTS),
+        },
+        (finished) => {
+          "worklet";
 
-            if (finished && onTransitionComplete) {
-              scheduleOnRN(
-                onTransitionComplete,
-                performance.now(),
-                transitionGeneration,
-              );
-            }
-          },
-        ),
+          if (finished && onTransitionComplete) {
+            scheduleOnRN(
+              onTransitionComplete,
+              performance.now(),
+              transitionGeneration,
+            );
+          }
+        },
+      );
+      const carried =
+        movesWithKeyboard &&
+        keyboardGate !== undefined &&
+        keyboardCarrySheetHeight !== undefined;
+
+      morphProgress.value = withTrayTransitionStart(
+        carried
+          ? withTrayKeyboardCarry(
+              boundary,
+              transitionGeneration,
+              keyboardCarrySheetHeight,
+              safeAreaTop,
+              keyboardGate,
+            )
+          : boundary,
         transitionStartedGeneration,
         transitionStartedAt,
         transitionLayoutStartedGeneration,
@@ -134,7 +154,7 @@ export const useBoundaryClockStart = ({
         onTransitionStartSignal,
         false,
         false,
-        keyboardGate,
+        carried ? undefined : keyboardGate,
         entersFullScreen ? FULL_SCREEN_ENTER_HOLD_FRAMES : 0,
       );
     },
@@ -142,11 +162,13 @@ export const useBoundaryClockStart = ({
       boundaryActive,
       contentCommittedGeneration,
       entersFullScreen,
+      keyboardCarrySheetHeight,
       keyboardGate,
       morphProgress,
       morphStartedGeneration,
       onTransitionComplete,
       onTransitionStart,
+      safeAreaTop,
       transitionCompletedGeneration,
       transitionGeneration,
       transitionLayoutStartedGeneration,

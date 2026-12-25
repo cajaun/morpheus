@@ -37,7 +37,7 @@ export type KeyboardBoundaryIntent = {
   leavesKeyboard: boolean;
 };
 
-// a step into a fullscreen keyboard step, or out of one, starts its boundary with the keyboard, only the start is shared and the boundary keeps its own curve, a boundary where the keyboard stays up has no keyboard start to wait for
+// a step across the fullscreen boundary that brings the keyboard up or puts it away starts with the keyboard, a boundary where the keyboard stays up has no keyboard start to wait for
 export const resolveKeyboardBoundaryIntent = (
   transition: TrayTransitionContract | null | undefined,
 ): KeyboardBoundaryIntent => {
@@ -49,17 +49,26 @@ export const resolveKeyboardBoundaryIntent = (
   const toKeyboard = transition?.to?.keyboardAware === true;
 
   return {
-    entersKeyboard:
-      isBoundaryStep &&
-      transition.to?.mode === "fullScreen" &&
-      toKeyboard &&
-      !fromKeyboard,
-    leavesKeyboard:
-      isBoundaryStep &&
-      transition.from?.mode === "fullScreen" &&
-      fromKeyboard &&
-      !toKeyboard,
+    entersKeyboard: isBoundaryStep && toKeyboard && !fromKeyboard,
+    leavesKeyboard: isBoundaryStep && fromKeyboard && !toKeyboard,
   };
+};
+
+// whether the shell rides the keyboard across a fullscreen boundary, up into a sheet's keyboard step or down out of one, a fullscreen keyboard step never moves its shell
+export const doesKeyboardCarryBoundary = (
+  transition: TrayTransitionContract | null | undefined,
+) => {
+  if (
+    transition?.stepChanged !== true ||
+    transition.fullScreenChanged !== true
+  ) {
+    return false;
+  }
+
+  return transition.to?.mode === "sheet"
+    ? transition.to.keyboardAware === true
+    : transition.from?.keyboardAware === true &&
+        transition.to?.keyboardAware !== true;
 };
 
 // a keyboard handoff is a sheet-to-sheet step change where either endpoint owns the keyboard, fullscreen boundaries stay on their own clock

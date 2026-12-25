@@ -32,6 +32,7 @@ import {
 import { trayKeyboardEasing } from "../animation/keyboard-easing";
 import { withTrayKeyboardClose } from "../animation/with-tray-keyboard-close";
 import type { TrayLifecycleParams } from "./tray-lifecycle-types";
+import { holdTrayOnKeyboard } from "../keyboard-close-hold";
 import { NO_TRAY_ORIGIN_FRAME } from "../animation/origin-frame";
 import { measureTrayOriginTrigger } from "../origin-trigger-registry";
 import {
@@ -270,10 +271,11 @@ export const useTrayOpenCloseLifecycle = ({
       showLatestSnapshot();
       // close travel covers at least the current drag offset
       const currentTranslateY = shared.translateY.value;
-      const closeTravel = resolveTrayCloseTravel(
-        resolveClosedTranslateY,
-        currentTranslateY,
-      );
+      // a tray the keyboard made shorter keeps that size and drops from where it stands, the keyboard leaves on its own
+      const heldRise = holdTrayOnKeyboard(rootTrayId);
+      const closeTravel =
+        resolveTrayCloseTravel(resolveClosedTranslateY, currentTranslateY) +
+        (heldRise ?? 0);
 
       shared.animationTravel.value = closeTravel;
 
@@ -357,7 +359,9 @@ export const useTrayOpenCloseLifecycle = ({
 
       // a tray sitting on the keyboard leaves with it, on the keyboard's own curve from its first frame, instead of sinking behind one that is still up
       shared.translateY.value =
-        keyboardProgress !== undefined && isKeyboardVisible?.() === true
+        heldRise === null &&
+        keyboardProgress !== undefined &&
+        isKeyboardVisible?.() === true
           ? withTrayKeyboardClose(
               withTiming(
                 closeTravel,

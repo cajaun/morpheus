@@ -1,3 +1,4 @@
+import { isTrayHeldOnKeyboardClose } from "../../core/keyboard-close-hold";
 import type { TrayHostActionsValue, TrayHostStateValue } from "../types";
 import { markTrayOpenRequested } from "../../telemetry/tray-open-timing";
 import { markTrayStepKeyboardIntent } from "../../telemetry/tray-step-timing";
@@ -111,6 +112,13 @@ export const createTrayRuntimeNavigationActions = (
     return true;
   };
 
+  // a tray held on the keyboard dismisses it once it is held, see keyboard-close-hold
+  const dismissKeyboardForClose = (trayId: string | null) => {
+    if (!isTrayHeldOnKeyboardClose(trayId)) {
+      void getDependencies().dismissFocusedInputs(trayId);
+    }
+  };
+
   const actions: NavigationActions = {
   openTray: (id: string) => {
     dropHeldNavigation();
@@ -161,7 +169,7 @@ export const createTrayRuntimeNavigationActions = (
     dropHeldNavigation();
     const state = getState();
     dropHeldNavigation();
-    void getDependencies().dismissFocusedInputs(state.activeTrayId);
+    dismissKeyboardForClose(state.activeTrayId);
 
     setState((current) => {
       if (current.stack.length === 0) {
@@ -223,7 +231,7 @@ export const createTrayRuntimeNavigationActions = (
       return;
     }
 
-    void getDependencies().dismissFocusedInputs(state.activeTrayId);
+    dismissKeyboardForClose(state.activeTrayId);
 
     setState((current) => {
       if (current.stack.length === 0) {

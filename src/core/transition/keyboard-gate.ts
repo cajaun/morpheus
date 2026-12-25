@@ -8,8 +8,12 @@ export type TrayKeyboardGate = {
   armedTarget: SharedValue<number>;
   // the keyboard's UI-thread progress, a keyboard already moving opens the gate even if its start signal came before arming
   keyboardProgress: SharedValue<number>;
+  // the raised keyboard's height as last reported, 0 before the first one
+  keyboardHeight?: SharedValue<number>;
   // runs when an armed step's layout is ready to move, a step that puts the keyboard away dismisses it here so it starts with the sheet
   onLayoutReady?: (generation: number) => void;
+  // takes a field's focus when its step rides the keyboard out of fullscreen and gives it once the shell moves, false when the field should focus itself
+  focusWhenMoving?: (generation: number, focus: () => void) => boolean;
   // the generation whose incoming step asked a field for focus, a step that brings the keyboard up but focuses nothing never waits for it
   focusRequestedGeneration?: SharedValue<number>;
   // where the keyboard was when the first sheet dimension started following it, so the sheet and everything following it cover the same stretch of keyboard travel
@@ -33,6 +37,9 @@ export const recordTrayKeyboardGateOpened = (
     gate.openedBy.value = by;
   }
 };
+
+// a sheet riding the keyboard is already moving and its keyboard was only just asked for, so it gives it longer
+export const TRAY_KEYBOARD_CARRY_MAX_WAIT_MS = 250;
 
 // a keyboard that never moves cannot hold the transition, real keyboard starts land 25-35 ms after the sheet
 export const TRAY_KEYBOARD_GATE_MAX_WAIT_MS = 120;

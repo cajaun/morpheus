@@ -9,6 +9,7 @@ import {
 import {
   markTrayStepKeyboardWillShow,
 } from "../../telemetry/tray-step-timing";
+import { isTrayHeldOnKeyboardClose } from "../keyboard-close-hold";
 import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import { log } from "../logger";
 
@@ -178,7 +179,14 @@ export const useSheetTrayKeyboard = ({
     const shouldDismiss =
       closingTray ||
       leavingFullScreenKeyboardStep ||
-      (leavingKeyboardStep && !sheetStepTransition);
+      (leavingKeyboardStep &&
+        !sheetStepTransition &&
+        !boundaryDismissesKeyboard);
+
+    if (closingTray && isTrayHeldOnKeyboardClose(rootTrayId)) {
+      // the close holds the tray first and dismisses then
+      dismissIssuedRef.current = true;
+    }
 
     if (shouldDismiss && !dismissIssuedRef.current) {
       dismissIssuedRef.current = true;
@@ -193,6 +201,7 @@ export const useSheetTrayKeyboard = ({
     interactive,
     keyboardAware,
     keyboardLeaseRef,
+    rootTrayId,
     sheetStepTransition,
     keyboardVisible,
     targetKeyboardAware,

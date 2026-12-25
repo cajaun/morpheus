@@ -10,14 +10,19 @@ import {
   resolveTrayContentMotionDirection,
   resolveTrayContentSlide,
 } from "../transition-motion-direction";
-import { resolveKeyboardSheetTransitionIntent } from "../input/keyboard-transition";
+import {
+  doesKeyboardCarryBoundary,
+  resolveKeyboardSheetTransitionIntent,
+} from "../input/keyboard-transition";
 import {
   isSheetFrameForTransition,
   resolveTransitionEndpointKey,
 } from "../controller/tray-sheet-frame";
 import {
+  NO_KEYBOARD_BOUNDARY,
   TrayDragOffsetContext,
   TrayFixedFooterHeightContext,
+  TrayKeyboardBoundaryContext,
   TrayKeyboardGateContext,
   TrayShellTransitionContext,
   TraySheetFrameProvider,
@@ -170,6 +175,41 @@ export const TrayVisualShell = React.memo(
       !isFullScreenBoundaryTransition ||
       transitionContract?.to?.mode === "fullScreen" ||
       hasValidBoundarySheetFrame;
+    // a boundary into a sheet holds its frame until it lands, the frame's release is the landing
+    const framedBoundaryRef = useRef(0);
+    const boundaryGeneration = isFullScreenBoundaryTransition
+      ? (transitionContract?.generation ?? 0)
+      : 0;
+    const framesBoundary = boundaryGeneration > 0 && hasValidBoundarySheetFrame;
+
+    if (framesBoundary) {
+      framedBoundaryRef.current = boundaryGeneration;
+    }
+
+    const boundaryMoving =
+      boundaryGeneration > 0 &&
+      (framesBoundary || framedBoundaryRef.current !== boundaryGeneration);
+    const keyboardCarriesBoundary =
+      doesKeyboardCarryBoundary(transitionContract);
+    const boundarySheetHeight = framesBoundary
+      ? (preparedSheetFrame?.totalHeight ?? null)
+      : null;
+    const keyboardBoundary = useMemo(
+      () =>
+        boundaryGeneration > 0
+          ? {
+              carries: keyboardCarriesBoundary,
+              moving: boundaryMoving,
+              sheetHeight: boundarySheetHeight,
+            }
+          : NO_KEYBOARD_BOUNDARY,
+      [
+        boundaryGeneration,
+        boundaryMoving,
+        boundarySheetHeight,
+        keyboardCarriesBoundary,
+      ],
+    );
     const shouldUseLayoutAnimation =
       layoutEnabled && !isFullScreenBoundaryTransition;
     const hasStepContentTransition =
@@ -191,7 +231,19 @@ export const TrayVisualShell = React.memo(
         keyboardGate,
         onLayoutComplete: handleLayoutTransitionComplete,
       });
+    // the sheet at either end of a boundary that rides the keyboard
+    const keyboardCarrySheetHeight =
+      keyboardCarriesBoundary &&
+      isSheetFrameForTransition(
+        preparedSheetFrame,
+        transitionContract?.generation,
+        resolveTransitionEndpointKey(transitionContract?.from),
+        resolveTransitionEndpointKey(transitionContract?.to),
+      )
+        ? preparedSheetFrame?.totalHeight
+        : undefined;
     const boundaryMotionParams: TrayBoundaryMotionParams = {
+      keyboardCarrySheetHeight,
       contentCommittedGeneration,
       presentationFullScreen,
       renderedFullScreenBackgroundScale,
@@ -375,6 +427,7 @@ export const TrayVisualShell = React.memo(
         <TrayContentCommitTargetContext.Provider value={contentCommitTarget}>
           <TrayDragOffsetContext.Provider value={translateY}>
             <TrayFixedFooterHeightContext.Provider value={footerHeight}>
+              <TrayKeyboardBoundaryContext.Provider value={keyboardBoundary}>
               <TrayBoundaryMotionRegion
                 enabled={requiresFullScreenMotion}
                 params={boundaryMotionParams}
@@ -436,6 +489,7 @@ export const TrayVisualShell = React.memo(
                   );
                 }}
               </TrayBoundaryMotionRegion>
+              </TrayKeyboardBoundaryContext.Provider>
             </TrayFixedFooterHeightContext.Provider>
           </TrayDragOffsetContext.Provider>
         </TrayContentCommitTargetContext.Provider>

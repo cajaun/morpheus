@@ -5,13 +5,17 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { useKeyboardAnimation } from "react-native-keyboard-controller";
 import { ABSOLUTE_FILL, TRAY_KEYBOARD_GAP } from "../constants";
 import {
   TrayFullScreenKeyboardContext,
+  TrayKeyboardBoundaryContext,
   TrayKeyboardStickyContext,
 } from "./contexts";
 import { TrayKeyboardFitRegion } from "./keyboard-fit";
+import {
+  TrayKeyboardMotionProvider,
+  useTrayKeyboardMotion,
+} from "./keyboard-motion";
 
 // moves its children up by the keyboard's height while enabled, the native-driven value is written inside the keyboard's own animation, so iOS runs both on one curve, a Reanimated value reaches the view through a commit that can land a frame late
 export const TrayKeyboardOffsetView = ({
@@ -23,7 +27,7 @@ export const TrayKeyboardOffsetView = ({
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) => {
-  const { height, progress } = useKeyboardAnimation();
+  const { height, progress } = useTrayKeyboardMotion();
 
   // KeyboardStickyView rebuilds this interpolation per render, so keep one native graph while the source is stable
   const keyboardOffset = useMemo(
@@ -54,18 +58,33 @@ export const TrayKeyboardOffsetView = ({
 TrayKeyboardOffsetView.displayName = "TrayKeyboardOffsetView";
 
 export const TrayKeyboardStickyAnimatedRegion = React.memo(
-  ({ enabled, children }: { enabled: boolean; children: React.ReactNode }) => {
+  ({
+    enabled,
+    closeHoldId,
+    visible,
+    children,
+  }: {
+    enabled: boolean;
+    closeHoldId?: string;
+    visible?: boolean;
+    children: React.ReactNode;
+  }) => {
     const keyboardStickyEnabled = React.useContext(TrayKeyboardStickyContext);
+    const { carries } = React.useContext(TrayKeyboardBoundaryContext);
+    const follows = (enabled || carries) && keyboardStickyEnabled;
 
     return (
-      <TrayKeyboardOffsetView
-        enabled={enabled && keyboardStickyEnabled}
-        style={ABSOLUTE_FILL}
-      >
-        <TrayKeyboardFitRegion enabled={enabled && keyboardStickyEnabled}>
-          {children}
-        </TrayKeyboardFitRegion>
-      </TrayKeyboardOffsetView>
+      <TrayKeyboardMotionProvider>
+        <TrayKeyboardOffsetView enabled={follows} style={ABSOLUTE_FILL}>
+          <TrayKeyboardFitRegion
+            enabled={follows}
+            closeHoldId={closeHoldId}
+            visible={visible}
+          >
+            {children}
+          </TrayKeyboardFitRegion>
+        </TrayKeyboardOffsetView>
+      </TrayKeyboardMotionProvider>
     );
   },
 );
@@ -73,20 +92,29 @@ export const TrayKeyboardStickyAnimatedRegion = React.memo(
 TrayKeyboardStickyAnimatedRegion.displayName =
   "TrayKeyboardStickyAnimatedRegion";
 
-// moves the whole sheet, a fullscreen shell never moves with the keyboard, see TrayFooterKeyboardRegion
+// moves the whole sheet, a fullscreen shell only on its way to or from a sheet that does, see TrayFooterKeyboardRegion
 export const TrayKeyboardStickyRegion = React.memo(
   ({
     capable,
     enabled,
+    closeHoldId,
+    visible,
     children,
   }: {
     capable: boolean;
     enabled: boolean;
+    // the tray's id while it can close held on the keyboard, see keyboard-close-hold
+    closeHoldId?: string;
+    visible?: boolean;
     children: React.ReactNode;
   }) =>
     // no step moves with the keyboard, so keep the fill geometry without the keyboard clock
     capable ? (
-      <TrayKeyboardStickyAnimatedRegion enabled={enabled}>
+      <TrayKeyboardStickyAnimatedRegion
+        enabled={enabled}
+        closeHoldId={closeHoldId}
+        visible={visible}
+      >
         {children}
       </TrayKeyboardStickyAnimatedRegion>
     ) : (

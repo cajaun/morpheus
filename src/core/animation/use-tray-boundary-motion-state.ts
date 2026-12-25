@@ -30,6 +30,8 @@ type Params = {
   // generation of the mounted step content, see tray-content-commit
   contentCommittedGeneration?: SharedValue<number>;
   keyboardGate?: TrayKeyboardGate;
+  // set when the shell rides the keyboard across the boundary
+  keyboardCarrySheetHeight?: number;
   onTransitionStart?: (
     startedAt: number,
     transitionGeneration: number,
@@ -65,6 +67,7 @@ export const useTrayBoundaryMotionState = ({
   boundaryGeometryReady = true,
   contentCommittedGeneration,
   keyboardGate,
+  keyboardCarrySheetHeight,
   onTransitionStart,
   onTransitionComplete,
 }: Params) => {
@@ -279,6 +282,8 @@ export const useTrayBoundaryMotionState = ({
     transitionGeneration,
     entersFullScreen,
     keyboardGate,
+    keyboardCarrySheetHeight,
+    safeAreaTop: safeAreaTopInset,
     onTransitionStart,
     onTransitionComplete,
   });

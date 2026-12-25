@@ -16,11 +16,14 @@ import {
 import {
   KeyboardController,
   KeyboardEvents,
-  useKeyboardAnimation,
 } from "react-native-keyboard-controller";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
+import {
+  useProfiledTrayEffect,
+  useProfiledTrayLayoutEffect,
+} from "../../telemetry/tray-layout-effect-profiler";
+import { registerTrayKeyboardCloseHold } from "../keyboard-close-hold";
 import {
   ABSOLUTE_FILL,
   BORDER_RADIUS,
@@ -33,8 +36,10 @@ import {
 } from "../constants";
 import {
   TrayDragOffsetContext,
+  TrayKeyboardBoundaryContext,
   TrayKeyboardLeavingContext,
 } from "./contexts";
+import { useTrayKeyboardMotion } from "./keyboard-motion";
 
 // no software keyboard needs more room than this, a sheet with more space above it never has to give way
 export const TRAY_KEYBOARD_MAX_TRAVEL = 400;
@@ -90,16 +95,28 @@ const translate = (
 
 export const TrayKeyboardFitRegion = ({
   enabled,
+  closeHoldId,
+  visible = true,
   children,
 }: {
   enabled: boolean;
+  // the tray's id while it can close held on the keyboard
+  closeHoldId?: string;
+  visible?: boolean;
   children: React.ReactNode;
 }) => {
   const { top: safeAreaTop } = useSafeAreaInsets();
-  const { height, progress } = useKeyboardAnimation();
+  const { height, progress, hold, release } = useTrayKeyboardMotion();
+  const boundary = useContext(TrayKeyboardBoundaryContext);
+  const boundaryMovingRef = useRef(boundary.moving);
+  boundaryMovingRef.current = boundary.moving;
   const roomRef = useRef(TRAY_KEYBOARD_MAX_TRAVEL);
   const [room] = useState(() => new RNAnimated.Value(TRAY_KEYBOARD_MAX_TRAVEL));
   const keyboardHeightRef = useRef(0);
+  // fully up, the only time its values are known to be at their end
+  const keyboardShownRef = useRef(false);
+  // closing at the size the keyboard left it
+  const heldRef = useRef(false);
   const [tall, setTall] = useState(false);
   const [overlap, setOverlap] = useState(0);
   const enabledRef = useRef(enabled);
@@ -110,6 +127,10 @@ export const TrayKeyboardFitRegion = ({
   const pendingRoomRef = useRef<number | null>(null);
 
   const syncOverlap = useCallback(() => {
+    if (heldRef.current) {
+      return;
+    }
+
     setOverlap(
       enabledRef.current
         ? resolveTrayKeyboardOverlap(keyboardHeightRef.current, roomRef.current)
@@ -119,6 +140,10 @@ export const TrayKeyboardFitRegion = ({
 
   const reportSheetHeight = useCallback(
     (sheetHeight: number) => {
+      if (heldRef.current) {
+        return;
+      }
+
       // sheets with room to spare share one value, so an ordinary step change does nothing here
       const next = Math.min(
         TRAY_KEYBOARD_MAX_TRAVEL,
@@ -179,10 +204,18 @@ export const TrayKeyboardFitRegion = ({
     });
     const hide = KeyboardEvents.addListener("keyboardWillHide", () => {
       keyboardHeightRef.current = 0;
+      keyboardShownRef.current = false;
       syncOverlap();
+    });
+    const shown = KeyboardEvents.addListener("keyboardDidShow", () => {
+      keyboardShownRef.current = true;
     });
     // a sheet held at its height through a search fits its content again
     const hidden = KeyboardEvents.addListener("keyboardDidHide", () => {
+      if (heldRef.current) {
+        return;
+      }
+
       const pending = pendingRoomRef.current;
 
       if (pending !== null) {
@@ -199,6 +232,7 @@ export const TrayKeyboardFitRegion = ({
     return () => {
       show.remove();
       hide.remove();
+      shown.remove();
       hidden.remove();
     };
   }, [room, syncOverlap]);
@@ -209,6 +243,45 @@ export const TrayKeyboardFitRegion = ({
     syncOverlap,
   ]);
 
+  // a sheet on its way out of fullscreen is told the height it is heading for, its own changes every frame
+  useProfiledTrayLayoutEffect("core/visual-view/keyboard-fit#3", () => {
+    if (boundary.sheetHeight !== null) {
+      reportSheetHeight(boundary.sheetHeight);
+    }
+  }, [boundary.sheetHeight, reportSheetHeight]);
+
+  useProfiledTrayLayoutEffect("core/visual-view/keyboard-fit#4", () => {
+    if (closeHoldId === undefined) {
+      return;
+    }
+
+    return registerTrayKeyboardCloseHold(closeHoldId, {
+      holds: () =>
+        !heldRef.current &&
+        keyboardShownRef.current &&
+        !boundaryMovingRef.current &&
+        sheet.holdsHeight(),
+      hold: () => {
+        heldRef.current = true;
+        hold(keyboardHeightRef.current, () => {
+          void KeyboardController.dismiss({ keepFocus: false, animated: true });
+        });
+
+        return Math.max(0, roomRef.current);
+      },
+    });
+  }, [closeHoldId, hold, sheet]);
+
+  // a tray opened again before its close finished starts from the keyboard as it is
+  useProfiledTrayLayoutEffect("core/visual-view/keyboard-fit#5", () => {
+    if (visible && heldRef.current) {
+      heldRef.current = false;
+      release();
+      syncOverlap();
+    }
+  }, [release, syncOverlap, visible]);
+
+  const follows = enabled || heldRef.current;
   const nodes = useMemo(() => {
     // the region's lift is the keyboard's height less the gap, the sheet keeps only its room of it, both grow with the keyboard so the top edge glides to its limit instead of stopping short
     const lift = RNAnimated.add(
@@ -231,16 +304,16 @@ export const TrayKeyboardFitRegion = ({
     });
 
     return {
-      heldBack: enabled
+      heldBack: follows
         ? heldBack
         : heldBack.interpolate({ inputRange: [0, 1], outputRange: [0, 0] }),
       clipDrop,
       clipRise: RNAnimated.multiply(clipDrop, -1),
     };
-  }, [enabled, height, progress, room]);
+  }, [follows, height, progress, room]);
 
-  // cuts the held-back sheet along the raised bottom edge
-  const clips = enabled && tall;
+  // cuts the held-back sheet along the raised bottom edge, a shell still leaving or entering fullscreen is wider than the cut
+  const clips = follows && tall && !boundary.moving;
   // the clip is the sheet's bottom edge, so it goes wherever a drag, an opening or a close takes the sheet, its content already moves on its own and is moved back
   const dragOffset = useContext(TrayDragOffsetContext);
   const clipDragStyle = useAnimatedStyle(

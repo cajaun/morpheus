@@ -1,7 +1,11 @@
-import React from "react";
-import { TrayDemoSearchHome } from "@/features/tray-demos/search";
-import { TRAY_EXAMPLE_VARIANTS } from "@/features/tray-demos/data";
+import { Stack } from "expo-router";
+import { CatalogScreen } from "@/features/catalog/catalog-screen";
 
 export default function Index() {
-  return <TrayDemoSearchHome data={TRAY_EXAMPLE_VARIANTS} />;
+  return (
+    <>
+      <Stack.Screen options={{ title: "Morpheus demos" }} />
+      <CatalogScreen />
+    </>
+  );
 }

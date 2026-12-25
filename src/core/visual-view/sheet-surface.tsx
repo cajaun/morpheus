@@ -16,6 +16,7 @@ import {
 } from "../transition-motion-direction";
 import {
   TrayGestureContext,
+  TrayKeyboardBoundaryContext,
   TrayShellTransitionContext,
   TraySheetFrameContext,
   TraySheetLayoutAnimationContext,
@@ -219,8 +220,12 @@ export const TraySheetSurface = React.memo(
     // the keyboard fit follows the sheet's real height, a boundary animates that height itself and settles before it counts
     const keyboardSheet = React.useContext(TrayKeyboardSheetContext);
     const settledSheet = !renderedFullScreen && !isFullScreenBoundaryTransition;
+    const { moving: boundaryMoving } = React.useContext(
+      TrayKeyboardBoundaryContext,
+    );
     const settledSheetRef = useRef(settledSheet);
-    settledSheetRef.current = settledSheet;
+    // a landed boundary counts from the next layout on, the keyboard already has its height
+    settledSheetRef.current = !renderedFullScreen && !boundaryMoving;
     const shellHeightRef = useRef(0);
     const handleSheetLayout = useCallback(
       (event: LayoutChangeEvent) => {

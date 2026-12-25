@@ -100,6 +100,9 @@ export const TrayVisualShellContent = React.memo(
               !presentationFullScreen &&
               !surfaceProps.isFullScreenBoundaryTransition
             }
+            // a tray that shrinks into its trigger leaves its own way
+            closeHoldId={shouldUseOriginTransition ? undefined : rootTrayId}
+            visible={visible}
           >
             <TraySurface {...surfaceProps} />
           </TrayKeyboardStickyRegion>

@@ -46,6 +46,25 @@ export const TrayFullScreenKeyboardContext = React.createContext<
   boolean | null
 >(null);
 
+// a fullscreen boundary as the keyboard sees it
+export type TrayKeyboardBoundary = {
+  // the shell rides the keyboard across it
+  carries: boolean;
+  // the shell is still between fullscreen and a sheet
+  moving: boolean;
+  // the height the sheet is heading for, known before it gets there
+  sheetHeight: number | null;
+};
+
+export const NO_KEYBOARD_BOUNDARY: TrayKeyboardBoundary = {
+  carries: false,
+  moving: false,
+  sheetHeight: null,
+};
+
+export const TrayKeyboardBoundaryContext =
+  React.createContext<TrayKeyboardBoundary>(NO_KEYBOARD_BOUNDARY);
+
 // present under a keyboard-capable tray, the sheet layout waits on it for keyboard steps
 export const TrayKeyboardGateContext =
   React.createContext<TrayKeyboardGate | null>(null);

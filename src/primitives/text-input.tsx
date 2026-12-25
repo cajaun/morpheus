@@ -68,8 +68,15 @@ export const TrayTextInput: TrayTextInputComponent = forwardRef<
 
       anticipateKeyboard();
       markTrayStepKeyboardFocusRequested(trayId);
+
       // manual autofocus lets keyboard anticipation run before focus
-      ref.current?.focus();
+      const focus = () => ref.current?.focus();
+
+      if (
+        !keyboardGate?.focusWhenMoving?.(transitionGenerationRef.current, focus)
+      ) {
+        focus();
+      }
     }, [anticipateKeyboard, autoFocus, keyboardGate, trayId]);
 
     const handleFocus = useCallback<NonNullable<TextInputProps["onFocus"]>>(

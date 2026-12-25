@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+  doesKeyboardCarryBoundary,
   isKeyboardAwareSheetStepTransition,
   resolveKeyboardBoundaryIntent,
   resolveKeyboardSheetTransitionIntent,
@@ -127,5 +128,36 @@ describe("keyboard at a fullscreen boundary", () => {
     expect(
       resolveKeyboardBoundaryIntent(transition({ toKeyboardAware: true })),
     ).toEqual(none);
+  });
+
+  it("starts with the keyboard between fullscreen and a sheet's keyboard step too", () => {
+    expect(
+      boundary({ fromMode: "fullScreen", toKeyboardAware: true }),
+    ).toEqual({ entersKeyboard: true, leavesKeyboard: false });
+    expect(
+      boundary({ fromKeyboardAware: true, toMode: "fullScreen" }),
+    ).toEqual({ entersKeyboard: false, leavesKeyboard: true });
+  });
+
+  it("carries the shell only for a sheet's own keyboard step", () => {
+    const carries = (options: TransitionOptions) =>
+      doesKeyboardCarryBoundary(
+        transition(options) as Parameters<typeof doesKeyboardCarryBoundary>[0],
+      );
+
+    expect(carries({ fromMode: "fullScreen", toKeyboardAware: true })).toBe(true);
+    expect(carries({ fromKeyboardAware: true, toMode: "fullScreen" })).toBe(true);
+
+    // a fullscreen keyboard step moves its footer, never its shell
+    expect(carries({ toMode: "fullScreen", toKeyboardAware: true })).toBe(false);
+    expect(carries({ fromMode: "fullScreen", fromKeyboardAware: true })).toBe(false);
+    expect(
+      carries({
+        fromKeyboardAware: true,
+        toMode: "fullScreen",
+        toKeyboardAware: true,
+      }),
+    ).toBe(false);
+    expect(carries({ toKeyboardAware: true })).toBe(false);
   });
 });
