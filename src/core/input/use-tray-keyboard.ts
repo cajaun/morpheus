@@ -181,7 +181,9 @@ export const useSheetTrayKeyboard = ({
       leavingFullScreenKeyboardStep ||
       (leavingKeyboardStep &&
         !sheetStepTransition &&
-        !boundaryDismissesKeyboard);
+        !boundaryDismissesKeyboard &&
+        // a fullscreen step that types takes the keyboard over as it is
+        !fullScreenKeyboardAware);
 
     if (closingTray && isTrayHeldOnKeyboardClose(rootTrayId)) {
       // the close holds the tray first and dismisses then

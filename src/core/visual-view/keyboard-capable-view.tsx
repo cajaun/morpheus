@@ -1,5 +1,9 @@
 import React, { useCallback, useMemo, useRef } from "react";
-import { useAnimatedReaction, useSharedValue } from "react-native-reanimated";
+import {
+  runOnUI,
+  useAnimatedReaction,
+  useSharedValue,
+} from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import {
   KeyboardController,
@@ -9,16 +13,18 @@ import {
 import { isTrayInstrumentationEnabled } from "../../telemetry/config";
 import { markTrayStepKeyboardGate } from "../../telemetry/tray-step-timing";
 import {
+  openTrayGlideGate,
   openTrayKeyboardGate,
   type TrayKeyboardGate,
 } from "../transition-start";
 import { useSheetTrayKeyboard } from "../input/use-tray-keyboard";
 import {
-  doesKeyboardCarryBoundary,
+  doesKeyboardStayAcrossBoundary,
   resolveKeyboardBoundaryIntent,
   resolveKeyboardDismissTiming,
   resolveKeyboardSheetTransitionIntent,
 } from "../input/keyboard-transition";
+import { endTrayKeyboardJourney } from "../animation/with-tray-keyboard-hold";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
 import {
   TrayFullScreenKeyboardContext,
@@ -42,6 +48,9 @@ export const TrayKeyboardCapableVisualView = React.memo(
     const keyboardBoundaryIntent = resolveKeyboardBoundaryIntent(
       props.transitionContract,
     );
+    const keyboardStays = doesKeyboardStayAcrossBoundary(
+      props.transitionContract,
+    );
     const keyboardArmedGeneration = useSharedValue(0);
     const keyboardStartedGeneration = useSharedValue(0);
     const keyboardArmedTarget = useSharedValue(1);
@@ -57,22 +66,24 @@ export const TrayKeyboardCapableVisualView = React.memo(
       layout: layoutHold,
       context: stepHold,
       aim: aimStepHold,
+      glide: glideStepHold,
+      passed: passStepHold,
       finish: finishStepHold,
       keyboardLanded,
     } = useTrayKeyboardStepHold(
       props.visible &&
         (keyboardTransitionIntent.entersKeyboard ||
           keyboardTransitionIntent.leavesKeyboard ||
-          ((keyboardBoundaryIntent.entersKeyboard ||
-            keyboardBoundaryIntent.leavesKeyboard) &&
-            doesKeyboardCarryBoundary(props.transitionContract)))
+          keyboardBoundaryIntent.entersKeyboard ||
+          keyboardBoundaryIntent.leavesKeyboard ||
+          keyboardStays)
         ? (props.transitionContract?.generation ?? 0)
         : 0,
     );
     const holdGeneration = layoutHold.generation;
     // generation of a step that puts the keyboard away and has not dismissed it yet
     const pendingKeyboardDismissRef = useRef(0);
-    // a step that brings up the keyboard with its sheet, across the fullscreen boundary or on iOS from sheet to sheet, and the field waiting for that sheet
+    // a step that brings up the keyboard with its sheet, across the fullscreen boundary or from sheet to sheet, and the field waiting for that sheet
     const carryGenerationRef = useRef(0);
     const holdsEnteringLayout =
       TRAY_KEYBOARD_HOLDS_LAYOUT &&
@@ -80,12 +91,20 @@ export const TrayKeyboardCapableVisualView = React.memo(
       props.state.layoutEnabled;
     carryGenerationRef.current =
       props.visible &&
-      (holdsEnteringLayout ||
-        (keyboardBoundaryIntent.entersKeyboard &&
-          doesKeyboardCarryBoundary(props.transitionContract)))
+      (holdsEnteringLayout || keyboardBoundaryIntent.entersKeyboard)
         ? (props.transitionContract?.generation ?? 0)
         : 0;
     const movingGenerationRef = useRef(0);
+    const keyboardStaysRef = useRef(false);
+    keyboardStaysRef.current = keyboardStays;
+    // nothing rounds the corners of a page that goes there without native
+    const passesToPageRef = useRef(false);
+    passesToPageRef.current =
+      keyboardStays ||
+      (props.transitionContract?.fullScreenChanged === true &&
+        props.transitionContract.to?.mode === "fullScreen" &&
+        props.transitionContract.to.keyboardAware === true);
+    const keyboardGateRef = useRef<TrayKeyboardGate | null>(null);
     const pendingFocusRef = useRef<{
       generation: number;
       focus: () => void;
@@ -141,6 +160,22 @@ export const TrayKeyboardCapableVisualView = React.memo(
           }
         };
 
+        if (keyboardStaysRef.current && holdOffset !== undefined) {
+          const gate = keyboardGateRef.current;
+
+          pendingFocus?.focus();
+          glideStepHold(holdOffset, holdContentOffset ?? 0, () => {
+            if (gate) {
+              runOnUI(openTrayGlideGate)(gate, generation);
+            }
+          });
+          return;
+        }
+
+        if (passesToPageRef.current && holdOffset === undefined) {
+          passStepHold();
+        }
+
         if (pendingFocus || dismisses || holdOffset !== undefined) {
           aimStepHold(
             dismisses ? 0 : 1,
@@ -150,7 +185,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
           );
         }
       },
-      [aimStepHold],
+      [aimStepHold, glideStepHold, passStepHold],
     );
     const keyboardGate = useMemo<TrayKeyboardGate>(
       () => ({
@@ -186,9 +221,12 @@ export const TrayKeyboardCapableVisualView = React.memo(
         keyboardStartedGeneration,
       ],
     );
+    keyboardGateRef.current = keyboardGate;
+
     const keyboardGateGeneration =
       props.visible &&
-      (keyboardTransitionIntent.entersKeyboard ||
+      (keyboardStays ||
+        keyboardTransitionIntent.entersKeyboard ||
         keyboardTransitionIntent.leavesKeyboard ||
         keyboardBoundaryIntent.entersKeyboard ||
         keyboardBoundaryIntent.leavesKeyboard)
@@ -196,7 +234,8 @@ export const TrayKeyboardCapableVisualView = React.memo(
         : 0;
     const keyboardGateTarget =
       keyboardTransitionIntent.entersKeyboard ||
-      keyboardBoundaryIntent.entersKeyboard
+      keyboardBoundaryIntent.entersKeyboard ||
+      keyboardStays
         ? 1
         : 0;
     const boundaryLeavesKeyboard = keyboardBoundaryIntent.leavesKeyboard;
@@ -243,6 +282,9 @@ export const TrayKeyboardCapableVisualView = React.memo(
       keyboardGateWaitStartedAt.value = 0;
       keyboardGateOpenedAt.value = 0;
       keyboardGateOpenedBy.value = 0;
+      layoutHold.glide!.generation.value = keyboardStays
+        ? keyboardGateGeneration
+        : 0;
       keyboardArmedTarget.value = keyboardGateTarget;
       keyboardArmedGeneration.value = keyboardGateGeneration;
     }, [
@@ -255,6 +297,8 @@ export const TrayKeyboardCapableVisualView = React.memo(
       keyboardArmedTarget,
       keyboardGateGeneration,
       keyboardGateTarget,
+      keyboardStays,
+      layoutHold,
       props.state.layoutEnabled,
     ]);
 
@@ -295,13 +339,28 @@ export const TrayKeyboardCapableVisualView = React.memo(
 
           openTrayKeyboardGate(keyboardGate);
         },
-        onEnd: () => {
+        onEnd: (event) => {
           "worklet";
+
+          const { journey } = layoutHold;
+
+          // a step that turned the keyboard around settles where it ends
+          if (
+            journey.turnedTo.value >= 0 &&
+            Math.abs(event.progress - journey.turnedTo.value) < 0.01
+          ) {
+            endTrayKeyboardJourney(layoutHold);
+            scheduleOnRN(
+              layoutHold.onSettled,
+              layoutHold.offset.value,
+              layoutHold.contentOffset.value,
+            );
+          }
 
           scheduleOnRN(keyboardLanded);
         },
       },
-      [keyboardGate, keyboardHeight, keyboardLanded],
+      [keyboardGate, keyboardHeight, keyboardLanded, layoutHold],
     );
     const keyboard = useSheetTrayKeyboard({
       rootTrayId: props.rootTrayId,

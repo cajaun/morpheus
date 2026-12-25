@@ -9,7 +9,10 @@ import {
   TRAY_FOOTER_PADDING_BOTTOM,
 } from "../constants";
 import { isSheetFrameForTransition } from "../controller/tray-sheet-frame";
-import { resolveCollapsedOriginFrame } from "./origin-frame";
+import {
+  resolveCollapsedOriginFrame,
+  resolveOriginRestingBottom,
+} from "./origin-frame";
 import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
@@ -207,7 +210,8 @@ export const useTrayFrameStyles = (params: Params) => {
     const targetBottom = fullScreen
       ? 0
       : shouldUseOriginTransition
-        ? originBottomAnchor + targetBottomInset
+        ? resolveOriginRestingBottom(originFrame?.value, originBottomAnchor) +
+          targetBottomInset
         : HORIZONTAL_MARGIN + targetBottomInset;
     // the shell keeps its rounded corners while fullscreen expands the frame
     const targetRadius = BORDER_RADIUS;
@@ -257,7 +261,7 @@ export const useTrayFrameStyles = (params: Params) => {
       });
       const heldTop = resolveTrayKeyboardHeldTop(keyboardHold);
 
-      // iOS moves the shell, which is laid out tall enough for both ends and cut along its bottom edge, see keyboard-step-hold
+      // the shell moves natively with the keyboard, it is laid out tall enough for both ends and cut along its bottom edge, see keyboard-step-hold
       return heldTop === null
         ? shellStyle
         : { ...shellStyle, top: heldTop, height: SCREEN_HEIGHT };

@@ -3,6 +3,7 @@ import { expandFromTrigger } from "./demos/expand-from-trigger";
 import { footerArrives } from "./demos/footer-arrives";
 import { footerComesAndGoes } from "./demos/footer-comes-and-goes";
 import { footerLeaves } from "./demos/footer-leaves";
+import { fullscreenKeyboardToStep } from "./demos/fullscreen-keyboard-to-step";
 import { fullscreenScrollable } from "./demos/fullscreen-scrollable";
 import { fullscreenToKeyboard } from "./demos/fullscreen-to-keyboard";
 import { fullscreenWithExpandingTray } from "./demos/fullscreen-with-expanding-tray";
@@ -17,6 +18,7 @@ import { persistentFooterWithKeyboard } from "./demos/persistent-footer-with-key
 import { scrollable } from "./demos/scrollable";
 import { scrollableWithFooter } from "./demos/scrollable-with-footer";
 import { scrollableWithSearch } from "./demos/scrollable-with-search";
+import { stepToFullscreenKeyboard } from "./demos/step-to-fullscreen-keyboard";
 import { stepToKeyboard } from "./demos/step-to-keyboard";
 import { stepsFullscreenKeyboard } from "./demos/steps-fullscreen-keyboard";
 
@@ -36,6 +38,8 @@ export const howItWorks: DemoGroup = {
     stepToKeyboard,
     keyboardToKeyboard,
     fullscreenToKeyboard,
+    stepToFullscreenKeyboard,
+    fullscreenKeyboardToStep,
     stepsFullscreenKeyboard,
     fullscreenWithPages,
     fullscreenWithTray,

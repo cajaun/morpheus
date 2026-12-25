@@ -12,7 +12,7 @@ import {
   TRAY_KEYBOARD_TOP_GAP,
 } from "../constants";
 import {
-  TRAY_KEYBOARD_CARRY_MAX_WAIT_MS,
+  TRAY_KEYBOARD_MAX_WAIT_MS,
   type TrayKeyboardGate,
 } from "../transition/keyboard-gate";
 import { trayKeyboardEasing } from "./keyboard-easing";
@@ -138,7 +138,7 @@ export const withTrayKeyboardCarry = function <T extends AnimationObject>(
         } else if (
           moving ||
           // a keyboard that never moves cannot hold the boundary
-          now - animation.startedAt >= TRAY_KEYBOARD_CARRY_MAX_WAIT_MS
+          now - animation.startedAt >= TRAY_KEYBOARD_MAX_WAIT_MS
         ) {
           animation.keyboardStartedAt = now;
         }

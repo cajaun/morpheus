@@ -35,7 +35,7 @@ export type TrayAnimatedStyleParams = {
   fullScreenBoundarySourceFullScreen?: boolean;
   fullScreenBoundaryTargetFullScreen?: boolean;
   transition?: TrayTransitionOptions;
-  // iOS moves the shell across a boundary with the keyboard
+  // moves the shell natively with the keyboard across a boundary
   keyboardHold?: TrayKeyboardLayoutHold;
 };
 

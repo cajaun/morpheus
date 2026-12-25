@@ -6,6 +6,10 @@ import {
   createTrayLayoutFollowerTransition,
   createTrayLayoutTransition,
 } from "../tray-layout";
+import {
+  endTrayKeyboardJourney,
+  isTrayKeyboardHoldSettled,
+} from "../with-tray-keyboard-hold";
 
 const mockCalls: (() => void)[] = [];
 
@@ -46,6 +50,7 @@ jest.mock("react-native-reanimated", () => {
   return {
     Easing: { bezier: () => ({ factory: () => (t: number) => t }) },
     LinearTransition: linear,
+    withTiming: (target: number) => curve(target),
     defineAnimation: (_start: unknown, factory: () => unknown) => factory(),
   };
 });
@@ -57,7 +62,8 @@ const shared = (value: number) => ({ value }) as SharedValue<number>;
 const travel = (ms: number) =>
   ms <= 0 ? 0 : 1 - (1 + 0.02324 * ms) * Math.exp(-0.02324 * ms);
 
-const createSheet = (height: number, keyboardUp: boolean) => {
+// Android reports the keyboard's position every frame and weighs both ends by it, iOS plays the way to the new end by itself
+const createSheet = (height: number, keyboardUp: boolean, android = false) => {
   let frame = { originY: SCREEN - height, height };
   let anchorY = height;
   let animations: Record<string, AnimationObject<number>> = {};
@@ -72,7 +78,9 @@ const createSheet = (height: number, keyboardUp: boolean) => {
   const nativeEnd = () => (move.to === 1 ? native.up : native.down);
   let offsetFrom = 0;
   const nativeShown = () =>
-    offsetFrom + (nativeEnd() - offsetFrom) * travel(now - move.at);
+    android
+      ? native.up * shown + native.down * (1 - shown)
+      : offsetFrom + (nativeEnd() - offsetFrom) * travel(now - move.at);
   const hold = {
     generation: shared(0),
     offset: shared(0),
@@ -82,11 +90,26 @@ const createSheet = (height: number, keyboardUp: boolean) => {
     frameTop: shared(-1),
     contentTop: shared(0),
     heldGeneration: shared(0),
-    onSettled: (offset: number) => {
+    reportsFrames: android,
+    journey: {
+      unfinished: shared(0),
+      heading: shared(0),
+      aimed: shared(0),
+      rest: shared(0),
+      aimedContent: shared(0),
+      restContent: shared(0),
+      turnedTo: shared(-1),
+      holdsFrame: shared(0),
+    },
+    onTurned: () => {
+      turned = true;
+    },
+    onSettled: (offset: number, _contentOffset?: number) => {
       native.up = offset;
       native.down = offset;
     },
   };
+  let turned = false;
   let keyboardWaits: number | null = null;
   let ready: { generation: number; offset?: number } | null = null;
   const gate = {
@@ -178,12 +201,26 @@ const createSheet = (height: number, keyboardUp: boolean) => {
       keyboardWaits = null;
       offsetFrom = nativeShown();
       move = { from: shown, to: gate.armedTarget.value, at: now };
-      gate.keyboardProgress.value = gate.armedTarget.value;
+      if (!android) gate.keyboardProgress.value = gate.armedTarget.value;
       gate.startedGeneration.value = gate.armedGeneration.value;
       gate.openedBy.value = 1;
     }
 
     shown = move.from + (move.to - move.from) * travel(now - move.at);
+
+    if (android) {
+      // it says when it has arrived
+      if (Math.abs(shown - move.to) < 0.0005 && shown !== move.to) {
+        shown = move.to;
+        if (hold.journey.turnedTo.value === move.to) {
+          endTrayKeyboardJourney(hold);
+          mockCalls.push(() =>
+            hold.onSettled(hold.offset.value, hold.contentOffset.value),
+          );
+        }
+      }
+      gate.keyboardProgress.value = shown;
+    }
 
     const next = { ...frame };
 
@@ -231,7 +268,7 @@ const createSheet = (height: number, keyboardUp: boolean) => {
     };
   };
 
-  return { step, tick, look, hold, native, clock };
+  return { step, tick, look, hold, native, clock, turned: () => turned };
 };
 
 const play = (sheet: ReturnType<typeof createSheet>, frames: number) =>
@@ -254,7 +291,10 @@ const settled = (sheet: ReturnType<typeof createSheet>, height: number) => {
   expect(end.footer).toBeCloseTo(0, 1);
 };
 
-describe("height on the keyboard's own animation", () => {
+describe.each([
+  ["iOS", false],
+  ["Android", true],
+])("height on the keyboard's own animation on %s", (_platform, android) => {
   beforeEach(() => {
     mockCalls.length = 0;
   });
@@ -267,7 +307,7 @@ describe("height on the keyboard's own animation", () => {
     ["a taller keyboard step", 250, 330, true],
     ["a shorter step after the keyboard", 330, 250, false],
   ])("%s never turns back and never comes loose", (_name, from, to, up) => {
-    const sheet = createSheet(from, !up);
+    const sheet = createSheet(from, !up, android);
     const before = sheet.look();
     sheet.step(1, to, up);
     const frames = [before, ...play(sheet, 60)];
@@ -283,8 +323,36 @@ describe("height on the keyboard's own animation", () => {
     settled(sheet, to);
   });
 
+  it("keeps an entering footer with its content until the sheet has landed", () => {
+    const to = 304;
+    const sheet = createSheet(510, false, android);
+    sheet.step(1, to, true);
+    // how far the button jumps if it goes from under its content to the sheet's bottom edge right now
+    const jumps = Array.from({ length: 60 }, () => {
+      const { edge, top } = sheet.tick();
+
+      return {
+        by: Math.abs(edge - top - to),
+        completed: sheet.clock.transitionCompletedGeneration.value >= 1,
+        settled: isTrayKeyboardHoldSettled(sheet.hold as never),
+      };
+    });
+    const early = jumps.find(({ completed }) => completed)!;
+    const landed = jumps.find(({ completed, settled }) => completed && settled)!;
+
+    expect(early.settled).toBe(false);
+
+    if (!android) {
+      // the dip in the recordings, Android's layout clock already ends with the keyboard
+      expect(early.by).toBeGreaterThan(0.25);
+    }
+
+    expect(landed.by).toBeLessThan(0.25);
+    expect(landed.by).toBeLessThan(early.by);
+  });
+
   it("goes round the same steps again without drifting", () => {
-    const sheet = createSheet(355, false);
+    const sheet = createSheet(355, false, android);
     [
       [319, true],
       [497, false],
@@ -298,19 +366,50 @@ describe("height on the keyboard's own animation", () => {
     });
   });
 
-  it("turns around half way without a jump", () => {
-    const sheet = createSheet(510, false);
+  it.each([
+    ["back to the same step", 510, 301, true, 510],
+    ["to a taller step", 400, 301, true, 510],
+    ["to a shorter step", 510, 301, true, 420],
+    ["back up on the way down", 301, 510, false, 301],
+    ["up to another step on the way down", 301, 510, false, 340],
+  ])("turns around half way %s", (_name, from, over, up, to) => {
+    const sheet = createSheet(from, !up, android);
+    const fastest = LIFT * 0.16;
+    sheet.step(1, over, up);
+    play(sheet, 7);
+    const before = sheet.look();
+    sheet.step(2, to, !up);
+    expect(sheet.look().top).toBeCloseTo(before.top, 3);
+    let last = before;
+    play(sheet, 90).forEach((frame) => {
+      expect(Math.abs(frame.top - last.top)).toBeLessThan(
+        fastest + Math.abs(to - from) * 0.2,
+      );
+      expect(frame.reach).toBeGreaterThan(-1);
+      last = frame;
+    });
+    settled(sheet, to);
+    // and the next trip starts clean
+    sheet.step(3, over, up);
+    play(sheet, 60);
+    settled(sheet, over);
+  });
+
+  it("turns around twice", () => {
+    const sheet = createSheet(510, false, android);
     sheet.step(1, 301, true);
     play(sheet, 8);
-    const before = sheet.look();
     sheet.step(2, 510, false);
+    play(sheet, 5);
+    const before = sheet.look();
+    sheet.step(3, 301, true);
     expect(sheet.look().top).toBeCloseTo(before.top, 3);
-    play(sheet, 60);
-    settled(sheet, 510);
+    play(sheet, 90);
+    settled(sheet, 301);
   });
 
   it("takes a second layout in the same step", () => {
-    const sheet = createSheet(510, false);
+    const sheet = createSheet(510, false, android);
     const before = sheet.look();
     sheet.step(1, 301, true);
     sheet.step(1, 330, true);
@@ -320,7 +419,7 @@ describe("height on the keyboard's own animation", () => {
   });
 
   it("hands over to a step the keyboard has no part in", () => {
-    const sheet = createSheet(510, false);
+    const sheet = createSheet(510, false, android);
     sheet.step(1, 301, true);
     play(sheet, 8);
     const before = sheet.look();
@@ -331,7 +430,7 @@ describe("height on the keyboard's own animation", () => {
   });
 
   it("resizes on its own curve when no keyboard comes", () => {
-    const sheet = createSheet(510, false);
+    const sheet = createSheet(510, false, android);
     sheet.step(1, 301, true, false);
     const tops = play(sheet, 60).map(({ top }) => top);
     expect(worstWay(tops)).toBeLessThan(0.01);
@@ -340,7 +439,7 @@ describe("height on the keyboard's own animation", () => {
   });
 
   it("finishes the transition when it always did", () => {
-    const sheet = createSheet(510, false);
+    const sheet = createSheet(510, false, android);
     sheet.step(1, 301, true);
     const frames = play(sheet, 60);
     const start = sheet.clock.transitionStartedAt.value;

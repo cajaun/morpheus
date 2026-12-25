@@ -59,3 +59,5 @@ export const FULL_SCREEN = {
 } as const;
 
 export const KEYBOARD = { keyboardAware: true } as const;
+
+export const FULL_SCREEN_KEYBOARD = { ...FULL_SCREEN, ...KEYBOARD } as const;

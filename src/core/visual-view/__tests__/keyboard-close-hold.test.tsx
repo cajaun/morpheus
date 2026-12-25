@@ -96,7 +96,8 @@ const Probe = () => {
 const tree = ({
   enabled = true,
   visible = true,
-  boundary = { carries: false, moving: false, sheetHeight: null, fromFullScreen: false, toFullScreen: false },
+  boundary = { carries: false,
+    stays: false, moving: false, sheetHeight: null, fromFullScreen: false, toFullScreen: false },
 }: {
   enabled?: boolean;
   visible?: boolean;
@@ -253,6 +254,7 @@ describe("a sheet's keyboard step entered from fullscreen", () => {
     enabled: false,
     boundary: {
       carries: true,
+    stays: false,
       moving,
       sheetHeight,
       fromFullScreen: moving,
@@ -283,7 +285,8 @@ describe("a sheet's keyboard step entered from fullscreen", () => {
   it("stays put across a boundary the keyboard has no part in", () => {
     mount({
       enabled: false,
-      boundary: { carries: false, moving: true, sheetHeight: null, fromFullScreen: false, toFullScreen: false },
+      boundary: { carries: false,
+    stays: false, moving: true, sheetHeight: null, fromFullScreen: false, toFullScreen: false },
     });
     moveKeyboard(1);
 

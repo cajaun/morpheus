@@ -8,7 +8,10 @@ import type { TrayKeyboardGate } from "../../transition-start";
 import { resolveBoundaryShellStyle } from "../frame-style-math";
 import { resolveReversedBoundaryProgress } from "../reversed-boundary";
 import { useBoundaryClockStart } from "../use-boundary-clock-start";
-import { resolveTrayKeyboardHeldTop } from "../with-tray-keyboard-hold";
+import {
+  endTrayKeyboardJourney,
+  resolveTrayKeyboardHeldTop,
+} from "../with-tray-keyboard-hold";
 
 const mockReaction: { run: () => void } = { run: () => {} };
 const mockCalls: (() => void)[] = [];
@@ -61,18 +64,41 @@ type Playing = {
   onFrame: (a: Playing, now: number) => boolean;
 };
 
-const createTray = () => {
+// Android reports the keyboard's position every frame and weighs both ends by it, iOS plays the way to the new end by itself
+// typesOn says which end has the keyboard, "both" keeps it up and plays the offset on a native clock of its own
+type TypesOn = "sheet" | "page" | "both";
+const GLIDE = 300;
+
+const createTray = (android: boolean, typesOn: TypesOn = "sheet") => {
   mockCalls.length = 0;
   let now = 1000;
-  let fullScreen = true;
+  const stays = typesOn === "both";
+  let fullScreen = typesOn !== "page";
   let generation = 0;
   let armedAt = Infinity;
   let animation: Playing | null = null;
-  let shown = 0;
+  let shown = stays ? 1 : 0;
+  // the region above the sheet lifts it by the keyboard, never a page
+  const lifts = () => typesOn !== "page" && !(stays && fullScreen);
+  const kept = { from: 0, to: 0 };
+  let glide = { from: 0, to: 0, contentFrom: 0, contentTo: 0, at: -Infinity };
   let move = { from: 0, to: 0, at: 0 };
   const native = { up: 0, down: 0, contentUp: 0, contentDown: 0 };
   const playedFrom = { offset: 0, content: 0 };
   const played = (kind: "offset" | "content") => {
+    if (stays) {
+      const share = Math.min(1, Math.max(0, (now - glide.at) / GLIDE));
+      return kind === "offset"
+        ? glide.from + (glide.to - glide.from) * share
+        : glide.contentFrom + (glide.contentTo - glide.contentFrom) * share;
+    }
+
+    if (android) {
+      return kind === "offset"
+        ? native.up * shown + native.down * (1 - shown)
+        : native.contentUp * shown + native.contentDown * (1 - shown);
+    }
+
     const end =
       kind === "offset"
         ? move.to === 1 ? native.up : native.down
@@ -88,22 +114,55 @@ const createTray = () => {
     frameTop: shared(-1),
     contentTop: shared(0),
     heldGeneration: shared(0),
+    reportsFrames: android,
+    journey: {
+      unfinished: shared(0),
+      heading: shared(0),
+      aimed: shared(0),
+      rest: shared(0),
+      aimedContent: shared(0),
+      restContent: shared(0),
+      turnedTo: shared(-1),
+      holdsFrame: shared(0),
+    },
+    glide: {
+      generation: shared(0),
+      shift: shared(0),
+      shiftGeneration: shared(0),
+    },
+    onTurned: () => {},
     onSettled: (offset: number, content: number) => {
       native.up = native.down = offset;
       native.contentUp = native.contentDown = content;
     },
   };
   let comes = true;
+  let moveOn = false;
   const gate = {
     armedGeneration: shared(0),
     startedGeneration: shared(0),
     armedTarget: shared(0),
-    keyboardProgress: shared(0),
+    keyboardProgress: shared(stays ? 1 : 0),
     focusRequestedGeneration: shared(0),
     openedBy: shared(0),
     openedAt: shared(0),
     hold,
     onLayoutReady: (_generation: number, offset?: number, content?: number) => {
+      if (stays) {
+        if (offset === undefined) return;
+        const next = {
+          from: played("offset"),
+          to: offset,
+          contentFrom: played("content"),
+          contentTo: content ?? 0,
+          // native starts a frame before the UI thread hears of it
+          at: now + FRAME,
+        };
+        glide = next;
+        armedAt = now + FRAME * 2;
+        return;
+      }
+
       if (offset !== undefined && gate.armedTarget.value === 1) {
         native.up = offset;
         native.contentUp = content ?? 0;
@@ -123,8 +182,8 @@ const createTray = () => {
     transitionLayoutStartedGeneration: shared(0),
     transitionCompletedGeneration: shared(0),
   };
-  const safeSource = shared(SAFE_TOP);
-  const safeTarget = shared(SAFE_TOP);
+  const safeSource = shared(fullScreen ? SAFE_TOP : 0);
+  const safeTarget = shared(fullScreen ? SAFE_TOP : 0);
   const Probe = ({ step, enters }: { step: number; enters: boolean }) => {
     useBoundaryClockStart({
       ...clock,
@@ -133,7 +192,8 @@ const createTray = () => {
       transitionGeneration: step,
       entersFullScreen: enters,
       keyboardGate: gate as unknown as TrayKeyboardGate,
-      keyboardCarrySheetHeight: SHEET,
+      keyboardCarrySheetHeight: typesOn === "sheet" ? SHEET : undefined,
+      keyboardStays: stays,
       keyboardHoldSheet: {
         contentHeight: SHEET - 80,
         footerHeight: { value: 80 },
@@ -162,9 +222,18 @@ const createTray = () => {
       height: heldTop === null ? own.height : SCREEN_HEIGHT,
     };
     const inset = own.left;
-    const edge = SCREEN_HEIGHT - inset - LIFT * shown;
+    const lift = lifts() ? LIFT * shown : 0;
+    const taken = heldTop !== null
+      ? kept.from
+      : kept.from + (kept.to - kept.from) * progress;
+    const edge = SCREEN_HEIGHT - inset - lift;
     const top =
-      frame.top - LIFT * shown + played("offset") + hold.compensation.value;
+      frame.top -
+      lift +
+      played("offset") +
+      hold.compensation.value +
+      kept.to -
+      taken;
     const safe =
       safeSource.value + (safeTarget.value - safeSource.value) * progress;
 
@@ -197,9 +266,19 @@ const createTray = () => {
       generation += 1;
       fullScreen = toFullScreen;
       comes = keyboardComes;
+      moveOn = !stays;
       safeSource.value = toFullScreen ? 0 : SAFE_TOP;
       safeTarget.value = toFullScreen ? SAFE_TOP : 0;
-      gate.armedTarget.value = toFullScreen ? 0 : 1;
+      gate.armedTarget.value =
+        stays || toFullScreen === (typesOn === "page") ? 1 : 0;
+
+      if (stays) {
+        kept.from = kept.to;
+        kept.to += toFullScreen ? -LIFT : LIFT;
+        hold.glide.shift.value = kept.to - kept.from;
+        hold.glide.shiftGeneration.value = generation;
+        hold.glide.generation.value = generation;
+      }
       gate.armedGeneration.value = generation;
       gate.focusRequestedGeneration.value = generation;
       gate.openedBy.value = 0;
@@ -221,14 +300,30 @@ const createTray = () => {
       now += FRAME;
       if (now >= armedAt) {
         armedAt = Infinity;
-        playedFrom.offset = played("offset");
-        playedFrom.content = played("content");
-        move = { from: shown, to: gate.armedTarget.value, at: now };
-        gate.keyboardProgress.value = gate.armedTarget.value;
         gate.startedGeneration.value = gate.armedGeneration.value;
         gate.openedBy.value = 1;
       }
-      shown = move.from + (move.to - move.from) * travel(now - move.at);
+      if (gate.startedGeneration.value === gate.armedGeneration.value && moveOn) {
+        moveOn = false;
+        playedFrom.offset = played("offset");
+        playedFrom.content = played("content");
+        move = { from: shown, to: gate.armedTarget.value, at: now };
+        if (!android) gate.keyboardProgress.value = gate.armedTarget.value;
+      }
+      if (!stays) shown = move.from + (move.to - move.from) * travel(now - move.at);
+      if (android && !stays) {
+        // it says when it has arrived
+        if (Math.abs(shown - move.to) < 0.0005 && shown !== move.to) {
+          shown = move.to;
+          if (hold.journey.turnedTo.value === move.to) {
+            endTrayKeyboardJourney(hold);
+            mockCalls.push(() =>
+              hold.onSettled(hold.offset.value, hold.contentOffset.value),
+            );
+          }
+        }
+        gate.keyboardProgress.value = shown;
+      }
       if (animation) {
         const finished = animation.onFrame(animation, now);
         clock.morphProgress.value = animation.current;
@@ -265,9 +360,12 @@ const expectSettled = (
   expect(end.content - end.top).toBeCloseTo(fullScreen ? SAFE_TOP : 0, 2);
 };
 
-describe("fullscreen boundary on the keyboard's own animation", () => {
+describe.each([
+  ["iOS", false],
+  ["Android", true],
+])("fullscreen boundary on the keyboard's own animation on %s", (_platform, android) => {
   it("goes in and out on one curve, trip after trip", () => {
-    const tray = createTray();
+    const tray = createTray(android);
 
     [false, true, false, true, false].forEach((toFullScreen) => {
       const before = tray.look();
@@ -288,7 +386,7 @@ describe("fullscreen boundary on the keyboard's own animation", () => {
   });
 
   it("turns around half way without a jump", () => {
-    const tray = createTray();
+    const tray = createTray(android);
     tray.go(false);
     play(tray, 9);
     const before = tray.look();
@@ -313,12 +411,92 @@ describe("fullscreen boundary on the keyboard's own animation", () => {
     expectSettled(tray, false);
   });
 
+  it("turns around twice", () => {
+    const tray = createTray(android);
+    tray.go(false);
+    play(tray, 9);
+    tray.go(true);
+    play(tray, 6);
+    const before = tray.look();
+    tray.go(false);
+    expect(tray.look().top).toBeCloseTo(before.top, 2);
+    play(tray, 90);
+    expectSettled(tray, false);
+    tray.go(true);
+    play(tray, 60);
+    expectSettled(tray, true);
+  });
+
   it("still gets to the sheet when no keyboard comes", () => {
-    const tray = createTray();
+    const tray = createTray(android);
     tray.go(false, false);
     const tops = play(tray, 90).map(({ top }) => top);
     expect(worstWay(tops)).toBeLessThan(0.01);
     expect(tray.native).toEqual({ up: 0, down: 0, contentUp: 0, contentDown: 0 });
     expectSettled(tray, false);
+  });
+
+  it("takes a page that types up and down with the keyboard", () => {
+    const tray = createTray(android, "page");
+
+    [true, false, true, false].forEach((toFullScreen) => {
+      const before = tray.look();
+      tray.go(toFullScreen);
+      expect(tray.look().top).toBeCloseTo(before.top, 2);
+      const frames = [before, ...play(tray, 60)];
+
+      expect(worstWay(frames.map(({ top }) => top))).toBeLessThan(0.3);
+      // the page and its footer cover the same share of their way on every frame
+      frames.forEach(({ top, content, shown }) => {
+        expect(top).toBeCloseTo(SHEET_TOP * (1 - shown), 0);
+        expect(content - top).toBeCloseTo(SAFE_TOP * shown, 0);
+      });
+      expectSettled(tray, toFullScreen);
+    });
+  });
+
+  it("turns a page that types around half way", () => {
+    const tray = createTray(android, "page");
+    tray.go(true);
+    play(tray, 9);
+    const before = tray.look();
+    tray.go(false);
+    expect(tray.look().top).toBeCloseTo(before.top, 2);
+    play(tray, 60);
+    expectSettled(tray, false);
+  });
+
+  it("goes between two that type on one native clock", () => {
+    const tray = createTray(android, "both");
+    const rest = (page: boolean) => (page ? 0 : SHEET_TOP - LIFT);
+
+    [false, true, false, true].forEach((toFullScreen) => {
+      const before = tray.look();
+      expect(before.top).toBeCloseTo(rest(!toFullScreen), 2);
+      tray.go(toFullScreen);
+      expect(tray.look().top).toBeCloseTo(before.top, 2);
+      expect(tray.look().content).toBeCloseTo(before.content, 2);
+      const tops = [before, ...play(tray, 40)].map(({ top }) => top);
+      const step = ((SHEET_TOP - LIFT) * FRAME) / GLIDE;
+
+      expect(worstWay(tops)).toBeLessThan(0.01);
+      // the mocked clock is linear, no frame moves further than one frame's share, the landing included
+      tops.slice(1).forEach((top, index) => {
+        expect(Math.abs(top - tops[index])).toBeLessThan(step * 1.01);
+      });
+      expect(tops.at(-1)).toBeCloseTo(rest(toFullScreen), 2);
+    });
+  });
+
+  it("turns around between two that type", () => {
+    const tray = createTray(android, "both");
+    tray.go(false);
+    play(tray, 10);
+    const before = tray.look();
+    tray.go(true);
+    expect(tray.look().top).toBeCloseTo(before.top, 2);
+    expect(tray.look().content).toBeCloseTo(before.content, 2);
+    play(tray, 40);
+    expect(tray.look().top).toBeCloseTo(0, 2);
   });
 });

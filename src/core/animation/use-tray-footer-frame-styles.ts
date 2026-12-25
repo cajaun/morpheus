@@ -11,7 +11,10 @@ import {
 } from "../constants";
 import { resolveFooterBackingHeight } from "../footer-backdrop";
 import { resolveBoundaryProgress } from "./frame-style-math";
-import { resolveCollapsedOriginFrame } from "./origin-frame";
+import {
+  resolveCollapsedOriginFrame,
+  resolveOriginRestingBottom,
+} from "./origin-frame";
 import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
@@ -138,7 +141,8 @@ export const useTrayFooterFrameStyles = (
     const targetLeft = fullScreen ? 0 : HORIZONTAL_MARGIN;
     const targetRight = fullScreen ? 0 : HORIZONTAL_MARGIN;
     const resolvedFooterBottom = shouldUseOriginTransition
-      ? originBottomAnchor + targetBottomInset
+      ? resolveOriginRestingBottom(originFrame?.value, originBottomAnchor) +
+        targetBottomInset
       : HORIZONTAL_MARGIN + targetBottomInset;
     const targetRadius = BORDER_RADIUS;
     const footerOpacity = hasFooter.value ? surfaceOpacity.value : 0;

@@ -21,6 +21,7 @@ interface TrayKeyboardFollowAnimation
   fraction: number;
   // 0 follows the keyboard, 1 runs the sheet's own curve
   mode: number;
+  arrived: boolean;
 }
 
 type WithTrayKeyboardFollow = <T extends AnimatableValue>(
@@ -93,6 +94,7 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
         animation.startedAt = now;
         animation.fraction = 0;
         animation.mode = 0;
+        animation.arrived = false;
 
         const keyboardTarget = gate.armedTarget.value;
         const keyboardProgress = gate.keyboardProgress.value;
@@ -136,6 +138,10 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
           return finished;
         }
 
+        if (animation.arrived) {
+          return true;
+        }
+
         const elapsed = now - animation.startedAt;
         // the sheet never moves back while the keyboard settles
         const fraction = Math.max(
@@ -155,8 +161,10 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
         animation.fraction = fraction;
 
         if (fraction >= 0.999 || elapsed > TRAY_KEYBOARD_FOLLOW_MAX_MS) {
+          // Reanimated ends a layout animation without drawing its last frame, so the target gets a frame of its own first
           animation.current = target;
-          return true;
+          animation.arrived = true;
+          return false;
         }
 
         animation.current = source + (target - source) * fraction;
@@ -178,6 +186,7 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
         keyboardFrom: 0,
         fraction: 0,
         mode: 0,
+        arrived: false,
       };
     },
   );

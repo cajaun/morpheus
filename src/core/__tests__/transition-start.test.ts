@@ -8,7 +8,7 @@ import type {
 import {
   openTrayKeyboardGate,
   publishTrayTransitionStart,
-  TRAY_KEYBOARD_GATE_MAX_WAIT_MS,
+  TRAY_KEYBOARD_MAX_WAIT_MS,
   resolveTrayTransitionFullScreenChanged,
   resolveTrayTransitionGeneration,
   shouldWaitForTrayLayoutStart,
@@ -494,10 +494,10 @@ describe("tray transition start synchronization", () => {
       const { clock, layout, layoutInner } = setup();
 
       layout.onStart(layout, 0, 100, null);
-      layout.onFrame(layout, 100 + TRAY_KEYBOARD_GATE_MAX_WAIT_MS - 1);
+      layout.onFrame(layout, 100 + TRAY_KEYBOARD_MAX_WAIT_MS - 1);
       expect(layoutInner.onStart).not.toHaveBeenCalled();
 
-      layout.onFrame(layout, 100 + TRAY_KEYBOARD_GATE_MAX_WAIT_MS);
+      layout.onFrame(layout, 100 + TRAY_KEYBOARD_MAX_WAIT_MS);
       expect(layoutInner.onStart).toHaveBeenCalled();
       expect(clock.layoutStartedGeneration.value).toBe(9);
     });

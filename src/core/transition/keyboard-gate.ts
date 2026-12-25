@@ -1,6 +1,6 @@
 import { type SharedValue } from "react-native-reanimated";
 
-// a sheet's height moved by iOS inside the keyboard's animation, see keyboard-step-hold
+// a sheet's height moved natively with the keyboard, see keyboard-step-hold
 export type TrayKeyboardLayoutHold = {
   // the step whose keyboard waits for the sheet's layout, only that one can take the height along
   generation: SharedValue<number>;
@@ -10,12 +10,42 @@ export type TrayKeyboardLayoutHold = {
   // the same two for what is inside the sheet, which leaves room for the status bar in fullscreen
   contentOffset: SharedValue<number>;
   contentCompensation: SharedValue<number>;
-  // where a fullscreen boundary keeps the shell's top edge and its content while iOS moves them, read only while an offset is unsettled
+  // where a fullscreen boundary keeps the shell's top edge and its content while they are moved natively, read only while an offset is unsettled or a boundary turns back
   frameTop: SharedValue<number>;
   contentTop: SharedValue<number>;
   // the last boundary that held its frame
   heldGeneration: SharedValue<number>;
+  // Android reports the keyboard's position on every frame, iOS its end as it starts
+  reportsFrames: boolean;
+  // Android only, a keyboard partway up weighs both ends of the offset, so a step that turns it around needs to know them
+  journey: TrayKeyboardJourney;
+  // a fullscreen boundary with the keyboard up at both ends, no keyboard moves, so the offset plays on a native clock of its own
+  glide?: {
+    // the boundary that waits for that clock, 0 once it goes without
+    generation: SharedValue<number>;
+    // how far that boundary's lift was switched and taken back, see keyboard-fit
+    shift: SharedValue<number>;
+    shiftGeneration: SharedValue<number>;
+  };
   onSettled: (offset: number, contentOffset: number) => void;
+  // the offsets stay as they are until the keyboard has landed
+  onTurned: (offset: number, contentOffset: number) => void;
+};
+
+// the stretch between the two offsets of the last step that held its height
+export type TrayKeyboardJourney = {
+  // 1 until it has landed
+  unfinished: SharedValue<number>;
+  // the end it was heading for, 1 up and 0 down, and the offset there and at the other end
+  heading: SharedValue<number>;
+  aimed: SharedValue<number>;
+  rest: SharedValue<number>;
+  aimedContent: SharedValue<number>;
+  restContent: SharedValue<number>;
+  // the end a later step sent the keyboard to instead of settling at once, -1 without one
+  turnedTo: SharedValue<number>;
+  // 1 while a fullscreen boundary turns back with its frame held
+  holdsFrame: SharedValue<number>;
 };
 
 // a keyboard step arms the gate with its generation and the keyboard's UI-thread start signal opens it, so shell, content and keyboard start on one frame
@@ -34,7 +64,6 @@ export type TrayKeyboardGate = {
     holdOffset?: number,
     holdContentOffset?: number,
   ) => void;
-  // iOS only
   hold?: TrayKeyboardLayoutHold;
   // takes a field's focus when its step rides the keyboard out of fullscreen and gives it once the shell moves, false when the field should focus itself
   focusWhenMoving?: (generation: number, focus: () => void) => boolean;
@@ -62,15 +91,36 @@ export const recordTrayKeyboardGateOpened = (
   }
 };
 
-// a sheet riding the keyboard is already moving and its keyboard was only just asked for, so it gives it longer
-export const TRAY_KEYBOARD_CARRY_MAX_WAIT_MS = 250;
+// how long a tray waits for a keyboard that was asked for and has not moved, a safety limit and never part of a normal move, which starts on the keyboard's own signal, typically 25-35 ms in, only a keyboard that stays away, like with a hardware one connected, runs into it, and it is generous because giving up on a slow first keyboard moves the tray without it
+export const TRAY_KEYBOARD_MAX_WAIT_MS = 250;
 
-// a keyboard that never moves cannot hold the transition, real keyboard starts land 25-35 ms after the sheet
-export const TRAY_KEYBOARD_GATE_MAX_WAIT_MS = 120;
+const glidesWith = (gate: TrayKeyboardGate, generation: number) => {
+  "worklet";
+
+  return generation > 0 && gate.hold?.glide?.generation.value === generation;
+};
+
+// the native clock of a boundary without a moving keyboard has started
+export const openTrayGlideGate = (
+  gate: TrayKeyboardGate,
+  generation: number,
+) => {
+  "worklet";
+
+  if (gate.armedGeneration.value === generation) {
+    recordTrayKeyboardGateOpened(gate, 1, performance.now());
+    gate.startedGeneration.value = generation;
+  }
+};
 
 // open the gate from the keyboard's UI-thread start signal
 export const openTrayKeyboardGate = (gate: TrayKeyboardGate) => {
   "worklet";
+
+  if (glidesWith(gate, gate.armedGeneration.value)) {
+    // focus going from field to field reports the keyboard too
+    return;
+  }
 
   if (gate.startedGeneration.value !== gate.armedGeneration.value) {
     recordTrayKeyboardGateOpened(gate, 1, performance.now());
@@ -109,6 +159,10 @@ export const isTrayKeyboardGateClosed = (
     gate.startedGeneration.value === generation
   ) {
     return false;
+  }
+
+  if (glidesWith(gate, generation)) {
+    return true;
   }
 
   // a keyboard-aware step whose field is not auto focused brings no keyboard, so its layout starts at once

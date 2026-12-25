@@ -38,6 +38,8 @@ import {
   TrayStepFooterFrameStyleContext,
   TrayStepFooterMotionFlagsContext,
 } from "./step-footer/contexts";
+import { isTrayKeyboardHoldSettled } from "./animation/with-tray-keyboard-hold";
+import { TrayKeyboardGateContext } from "./visual-view/contexts";
 import {
   TrayStepFooterStoreContext,
   useStepFooterState,
@@ -316,19 +318,22 @@ export const TrayStepFooterLayers = ({
     [store],
   );
   const completedGeneration = transitionStart?.completedGeneration;
+  const hold = useContext(TrayKeyboardGateContext)?.hold;
 
   // an entering footer moves here once its transition completes
   useAnimatedReaction(
     () =>
       pendingGeneration > 0 &&
       completedGeneration !== undefined &&
-      completedGeneration.value >= pendingGeneration,
+      completedGeneration.value >= pendingGeneration &&
+      // the keyboard brings the sheet home after its layout clock has ended, the pinned layer moves by a different distance until then
+      isTrayKeyboardHoldSettled(hold),
     (done, previous) => {
       if (done && previous !== true) {
         scheduleOnRN(settle, pendingGeneration);
       }
     },
-    [completedGeneration, pendingGeneration, settle],
+    [completedGeneration, hold, pendingGeneration, settle],
   );
 
   if (state.placement !== "pinned" || state.key == null) {

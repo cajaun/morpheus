@@ -1,16 +1,30 @@
-// a sheet step that brings up or puts away the keyboard changes the sheet's height on the keyboard's own animation, the sheet is laid out once at the taller of its two heights and a native-driven offset slides it behind its raised bottom edge, so iOS moves the top and the bottom on one curve
+// a sheet step that brings up or puts away the keyboard changes the sheet's height on the keyboard's own animation, the sheet is laid out once at the taller of its two heights and a native-driven offset slides it behind its raised bottom edge, so the top and the bottom move on one curve, iOS plays them inside the keyboard's animation and Android as it reports the keyboard's position
 import { createContext, useCallback, useMemo, useRef, useState } from "react";
-import { Animated as RNAnimated, Platform } from "react-native";
+import {
+  Animated as RNAnimated,
+  Easing as RNEasing,
+  Platform,
+} from "react-native";
 import {
   runOnUI,
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
 import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
+import {
+  FULL_SCREEN_LAYOUT_DURATION,
+  FULL_SCREEN_SHELL_EASING_POINTS,
+} from "../constants";
 import type { TrayKeyboardLayoutHold } from "../transition/keyboard-gate";
 
-// iOS alone plays native-driven values inside the keyboard's animation, Android reports the keyboard frame by frame and the sheet follows that
-export const TRAY_KEYBOARD_HOLDS_LAYOUT = Platform.OS === "ios";
+// the web has no keyboard to follow
+export const TRAY_KEYBOARD_HOLDS_LAYOUT = Platform.OS !== "web";
+// iOS gives the keyboard's end as it starts, Android its position on every frame
+const REPORTS_KEYBOARD_FRAMES = Platform.OS === "android";
+
+type TrayClipGlideRef = {
+  current: { value: RNAnimated.Value; to: number } | null;
+};
 
 export type TrayKeyboardStepHold = {
   // how far the sheet is offset with the keyboard up and with it down
@@ -23,6 +37,9 @@ export type TrayKeyboardStepHold = {
   contentDown: RNAnimated.Value;
   // the sheet reaches past its bottom edge right now
   moving: boolean;
+  layout?: TrayKeyboardLayoutHold;
+  // the clip that glides along with the shell, see keyboard-fit
+  clipGlideRef?: TrayClipGlideRef;
 };
 
 export const TrayKeyboardStepHoldContext =
@@ -43,11 +60,25 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
   stepGenerationRef.current = stepGeneration;
   const offsetRef = useRef(0);
   const contentOffsetRef = useRef(0);
-  const inFlightRef = useRef<"sheet" | "boundary" | null>(null);
+  const inFlightRef = useRef<
+    "sheet" | "boundary" | "turned" | null
+  >(null);
   // what to start once native has the changed values, and the values it has not answered for yet
   const waitingRef = useRef<(() => void)[]>([]);
   const unansweredRef = useRef(new Set<RNAnimated.Value>());
   const aimRef = useRef(0);
+  const clipGlideRef = useRef<{ value: RNAnimated.Value; to: number } | null>(
+    null,
+  );
+  // the end a native clock is on its way to, and the landing that waits for it
+  const glideRef = useRef<{
+    offset: number;
+    contentOffset: number;
+    landed: boolean;
+  } | null>(null);
+  const glideGeneration = useSharedValue(0);
+  const glideShift = useSharedValue(0);
+  const glideShiftGeneration = useSharedValue(0);
   const generation = useSharedValue(0);
   const offset = useSharedValue(0);
   const compensation = useSharedValue(0);
@@ -56,6 +87,14 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
   const frameTop = useSharedValue(-1);
   const contentTop = useSharedValue(0);
   const heldGeneration = useSharedValue(0);
+  const unfinished = useSharedValue(0);
+  const heading = useSharedValue(0);
+  const aimed = useSharedValue(0);
+  const rest = useSharedValue(0);
+  const aimedContent = useSharedValue(0);
+  const restContent = useSharedValue(0);
+  const turnedTo = useSharedValue(-1);
+  const holdsFrame = useSharedValue(0);
 
   const startWaiting = useCallback(() => {
     if (unansweredRef.current.size > 0) {
@@ -100,11 +139,17 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
       // laying out twice in one step aims twice, and the first keyboard request still counts
       waitingRef.current.push(start);
 
-      const aimed: [RNAnimated.Value, number][] = [
+      if (next === undefined && inFlightRef.current === "turned") {
+        // the keyboard is partway and both ends weigh something, they stay until it lands
+        startWaiting();
+        return;
+      }
+
+      const ends: [RNAnimated.Value, number][] = [
         [keyboardTarget === 1 ? up : down, offsetRef.current],
         [keyboardTarget === 1 ? contentUp : contentDown, contentOffsetRef.current],
       ];
-      const changed = aimed.filter(
+      const changed = ends.filter(
         ([value, target]) => Math.abs(valueOf(value) - target) >= 0.001,
       );
 
@@ -142,6 +187,19 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
   // the layout has the new height, both ends rest on the same offset so a keyboard moving on its own changes nothing
   const settle = useCallback(
     (settledOffset: number, settledContentOffset: number) => {
+      const glide = glideRef.current;
+
+      if (
+        glide !== null &&
+        glide.offset === settledOffset &&
+        glide.contentOffset === settledContentOffset
+      ) {
+        // the native clock may have a frame or two to go, the layout and the offset add up the same either way
+        glide.landed = true;
+        return;
+      }
+
+      glideRef.current = null;
       offsetRef.current = settledOffset;
       contentOffsetRef.current = settledContentOffset;
       inFlightRef.current = null;
@@ -153,6 +211,68 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
     },
     [contentDown, contentUp, down, up],
   );
+
+  // plays the offset on a native clock, for a fullscreen boundary with a keyboard that does not move
+  const glide = useCallback(
+    (nextOffset: number, nextContentOffset: number, onStarted: () => void) => {
+      const next = {
+        offset: nextOffset,
+        contentOffset: nextContentOffset,
+        landed: false,
+      };
+      const timing = {
+        duration: FULL_SCREEN_LAYOUT_DURATION,
+        easing: RNEasing.bezier(...FULL_SCREEN_SHELL_EASING_POINTS),
+        isInteraction: false,
+        useNativeDriver: true,
+      } as const;
+
+      glideRef.current = next;
+      offsetRef.current = nextOffset;
+      contentOffsetRef.current = nextContentOffset;
+      inFlightRef.current = "boundary";
+      RNAnimated.timing(contentUp, {
+        ...timing,
+        toValue: nextContentOffset,
+      }).start();
+
+      if (clipGlideRef.current) {
+        RNAnimated.timing(clipGlideRef.current.value, {
+          ...timing,
+          toValue: clipGlideRef.current.to,
+        }).start();
+      }
+
+      RNAnimated.timing(up, { ...timing, toValue: nextOffset }).start(() => {
+        if (glideRef.current !== next) {
+          return;
+        }
+
+        glideRef.current = null;
+
+        if (next.landed) {
+          settle(nextOffset, nextContentOffset);
+        }
+      });
+      onStarted();
+    },
+    [contentUp, settle, up],
+  );
+
+  const turn = useCallback((nextOffset: number, nextContentOffset: number) => {
+    offsetRef.current = nextOffset;
+    contentOffsetRef.current = nextContentOffset;
+    inFlightRef.current = "turned";
+  }, []);
+
+  // a boundary that goes without native, its clip has nowhere to go
+  const passed = useCallback(() => {
+    clipGlideRef.current?.value.setValue(clipGlideRef.current.to);
+
+    if (inFlightRef.current === null) {
+      setLanded({ generation: stepGenerationRef.current });
+    }
+  }, []);
 
   // a step that kept its height has nothing to land
   const keyboardLanded = useCallback(() => {
@@ -171,9 +291,11 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
     runOnUI(() => {
       "worklet";
       compensation.value = -offset.value;
+      unfinished.value = 0;
+      turnedTo.value = -1;
     })();
     settle(offsetRef.current, contentOffsetRef.current);
-  }, [compensation, offset, settle]);
+  }, [compensation, offset, settle, turnedTo, unfinished]);
 
   const layout = useMemo<TrayKeyboardLayoutHold>(
     () => ({
@@ -185,9 +307,38 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
       frameTop,
       contentTop,
       heldGeneration,
+      reportsFrames: REPORTS_KEYBOARD_FRAMES,
+      journey: {
+        unfinished,
+        heading,
+        aimed,
+        rest,
+        aimedContent,
+        restContent,
+        turnedTo,
+        holdsFrame,
+      },
+      glide: {
+        generation: glideGeneration,
+        shift: glideShift,
+        shiftGeneration: glideShiftGeneration,
+      },
       onSettled: settle,
+      onTurned: turn,
     }),
     [
+      aimed,
+      aimedContent,
+      glideGeneration,
+      glideShift,
+      glideShiftGeneration,
+      heading,
+      holdsFrame,
+      rest,
+      restContent,
+      turn,
+      turnedTo,
+      unfinished,
       compensation,
       contentCompensation,
       contentOffset,
@@ -204,9 +355,18 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
     (inFlightRef.current !== null ||
       (stepGeneration > 0 && landed.generation < stepGeneration));
   const context = useMemo<TrayKeyboardStepHold>(
-    () => ({ up, down, compensation, contentUp, contentDown, moving }),
-    [compensation, contentDown, contentUp, down, moving, up],
+    () => ({
+      up,
+      down,
+      compensation,
+      contentUp,
+      contentDown,
+      moving,
+      layout,
+      clipGlideRef,
+    }),
+    [compensation, contentDown, contentUp, down, layout, moving, up],
   );
 
-  return { layout, context, aim, finish, keyboardLanded };
+  return { layout, context, aim, glide, passed, finish, keyboardLanded };
 };

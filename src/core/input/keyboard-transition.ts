@@ -54,6 +54,15 @@ export const resolveKeyboardBoundaryIntent = (
   };
 };
 
+// a step across the fullscreen boundary between two that type, the keyboard stays where it is
+export const doesKeyboardStayAcrossBoundary = (
+  transition: TrayTransitionContract | null | undefined,
+) =>
+  transition?.stepChanged === true &&
+  transition.fullScreenChanged === true &&
+  transition.from?.keyboardAware === true &&
+  transition.to?.keyboardAware === true;
+
 // whether the shell rides the keyboard across a fullscreen boundary, up into a sheet's keyboard step or down out of one, a fullscreen keyboard step never moves its shell
 export const doesKeyboardCarryBoundary = (
   transition: TrayTransitionContract | null | undefined,
@@ -70,6 +79,15 @@ export const doesKeyboardCarryBoundary = (
     : transition.from?.keyboardAware === true &&
         transition.to?.keyboardAware !== true;
 };
+
+// whether the shell crosses the fullscreen boundary on a native motion, with the keyboard as it comes or goes, or on one of its own while the keyboard stays, its footer already moves natively and a shell laid out frame by frame falls behind it
+export const doesShellMoveNativelyAcrossBoundary = (
+  transition: TrayTransitionContract | null | undefined,
+) =>
+  transition?.stepChanged === true &&
+  transition.fullScreenChanged === true &&
+  (transition.from?.keyboardAware === true ||
+    transition.to?.keyboardAware === true);
 
 // a keyboard handoff is a sheet-to-sheet step change where either endpoint owns the keyboard, fullscreen boundaries stay on their own clock
 export const isKeyboardAwareSheetStepTransition = (

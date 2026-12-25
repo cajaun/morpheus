@@ -97,3 +97,33 @@ export const Field = ({
     </View>
   );
 };
+
+// a fullscreen page's one input, large text with room around it instead of a box
+export const PageField = ({
+  multiline = false,
+  ...props
+}: Omit<TextInputProps, "style">) => {
+  const theme = useTrayTheme();
+
+  return (
+    <Tray.TextInput
+      autoComplete="off"
+      autoCorrect={false}
+      keyboardAppearance={theme.isDark ? "dark" : "light"}
+      multiline={multiline}
+      placeholderTextColor={theme.placeholder}
+      selectionColor={theme.text}
+      spellCheck={false}
+      {...props}
+      style={{
+        color: theme.text,
+        fontSize: 23,
+        fontWeight: "600",
+        height: multiline ? 92 : 30,
+        margin: 0,
+        padding: 0,
+        textAlignVertical: multiline ? "top" : "center",
+      }}
+    />
+  );
+};

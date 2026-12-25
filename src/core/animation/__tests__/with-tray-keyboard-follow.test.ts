@@ -93,7 +93,10 @@ describe("withTrayKeyboardFollow", () => {
     expect(animation.current).toBeCloseTo(504);
 
     gate.keyboardProgress.value = 0;
-    expect(animation.onFrame(animation, 300)).toBe(true);
+    // the target is drawn before the animation ends
+    expect(animation.onFrame(animation, 300)).toBe(false);
+    expect(animation.current).toBe(600);
+    expect(animation.onFrame(animation, 316)).toBe(true);
     expect(animation.current).toBe(600);
   });
 
@@ -111,8 +114,9 @@ describe("withTrayKeyboardFollow", () => {
     expect(animation.current).toBeCloseTo(500);
 
     gate.keyboardProgress.value = 1;
-    expect(animation.onFrame(animation, 33)).toBe(true);
+    expect(animation.onFrame(animation, 33)).toBe(false);
     expect(animation.current).toBe(400);
+    expect(animation.onFrame(animation, 50)).toBe(true);
   });
 
   it("follows a keyboard coming up", () => {

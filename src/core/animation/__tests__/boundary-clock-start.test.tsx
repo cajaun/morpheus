@@ -2,7 +2,10 @@ import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
 import type { SharedValue } from "react-native-reanimated";
-import type { TrayKeyboardGate } from "../../transition-start";
+import {
+  TRAY_KEYBOARD_MAX_WAIT_MS,
+  type TrayKeyboardGate,
+} from "../../transition-start";
 import {
   FULL_SCREEN_LAYOUT_DURATION,
   TRAY_KEYBOARD_CURVE_DURATION,
@@ -120,8 +123,8 @@ describe("fullscreen boundary clock with the keyboard", () => {
   it("never waits past the limit for a keyboard that does not come", () => {
     const { animation } = start({});
 
-    animation.onFrame(animation, 100 + 121);
-    animation.onFrame(animation, 100 + 138);
+    animation.onFrame(animation, 100 + TRAY_KEYBOARD_MAX_WAIT_MS + 1);
+    animation.onFrame(animation, 100 + TRAY_KEYBOARD_MAX_WAIT_MS + 18);
     expect(animation.current).toBeCloseTo(0.17);
   });
 

@@ -12,6 +12,8 @@ import {
 } from "../transition-motion-direction";
 import {
   doesKeyboardCarryBoundary,
+  doesKeyboardStayAcrossBoundary,
+  doesShellMoveNativelyAcrossBoundary,
   resolveKeyboardSheetTransitionIntent,
 } from "../input/keyboard-transition";
 import {
@@ -192,6 +194,7 @@ export const TrayVisualShell = React.memo(
       (framesBoundary || framedBoundaryRef.current !== boundaryGeneration);
     const keyboardCarriesBoundary =
       doesKeyboardCarryBoundary(transitionContract);
+    const keyboardStays = doesKeyboardStayAcrossBoundary(transitionContract);
     const boundarySheetHeight = framesBoundary
       ? (preparedSheetFrame?.totalHeight ?? null)
       : null;
@@ -204,6 +207,7 @@ export const TrayVisualShell = React.memo(
         boundaryGeneration > 0
           ? {
               carries: keyboardCarriesBoundary,
+              stays: keyboardStays,
               moving: boundaryMoving,
               sheetHeight: boundarySheetHeight,
               fromFullScreen: boundaryFromFullScreen,
@@ -219,6 +223,7 @@ export const TrayVisualShell = React.memo(
         boundarySheetHeight,
         boundaryToFullScreen,
         keyboardCarriesBoundary,
+        keyboardStays,
         presentationFullScreen,
       ],
     );
@@ -244,8 +249,8 @@ export const TrayVisualShell = React.memo(
         onLayoutComplete: handleLayoutTransitionComplete,
       });
     // the sheet at either end of a boundary that rides the keyboard
-    const keyboardCarrySheetHeight =
-      keyboardCarriesBoundary &&
+    const nativeBoundarySheetHeight =
+      doesShellMoveNativelyAcrossBoundary(transitionContract) &&
       isSheetFrameForTransition(
         preparedSheetFrame,
         transitionContract?.generation,
@@ -254,6 +259,9 @@ export const TrayVisualShell = React.memo(
       )
         ? preparedSheetFrame?.totalHeight
         : undefined;
+    const keyboardCarrySheetHeight = keyboardCarriesBoundary
+      ? nativeBoundarySheetHeight
+      : undefined;
     // a tray that grows out of its trigger has frames of its own
     const keyboardHold =
       transition?.open === "expandFromTrigger" ||
@@ -261,7 +269,7 @@ export const TrayVisualShell = React.memo(
         ? undefined
         : keyboardGate?.hold;
     const keyboardHoldContentHeight =
-      keyboardHold !== undefined && keyboardCarrySheetHeight !== undefined
+      keyboardHold !== undefined && nativeBoundarySheetHeight !== undefined
         ? preparedSheetFrame?.contentHeight
         : undefined;
     const keyboardHoldSheet = useMemo(
@@ -278,6 +286,7 @@ export const TrayVisualShell = React.memo(
     const boundaryMotionParams: TrayBoundaryMotionParams = {
       keyboardCarrySheetHeight,
       keyboardHoldSheet,
+      keyboardStays,
       contentCommittedGeneration,
       presentationFullScreen,
       renderedFullScreenBackgroundScale,

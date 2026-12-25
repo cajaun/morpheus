@@ -152,6 +152,14 @@ describe("useSheetTrayKeyboard on a fullscreen keyboard step", () => {
     expect(latest.stickyEnabled).toBe(true);
   });
 
+  it("takes the keyboard over from a sheet step that uses it", () => {
+    start({ fullScreenKeyboardAware: false, keyboardAware: true });
+    update({ transitionGeneration: 2 });
+
+    expect(mockDismiss).not.toHaveBeenCalled();
+    expect(latest.fullScreenFooterFollows).toBe(true);
+  });
+
   it("ignores a nested tray's keyboard while covered", () => {
     mockKeyboardVisible = false;
     start();

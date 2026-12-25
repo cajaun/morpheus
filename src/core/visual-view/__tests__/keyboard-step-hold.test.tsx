@@ -93,4 +93,28 @@ describe("keyboard step hold", () => {
     act(() => test.hold.keyboardLanded());
     expect(test.hold.context.moving).toBe(false);
   });
+
+  it("lets a native clock finish before it lands", () => {
+    const test = setup();
+    const started = jest.fn();
+    test.hold.glide(173, -59, started);
+    expect(started).toHaveBeenCalledTimes(1);
+    act(() => test.hold.layout.onSettled(173, -59));
+    // the layout is there first, the offset still has a frame to go
+    expect(test.valueOf(test.hold.context.up)).toBe(0);
+    expect(test.hold.context.moving).toBe(true);
+    act(() => test.answers.forEach((answer) => answer()));
+    expect(test.valueOf(test.hold.context.up)).toBe(173);
+    expect(test.valueOf(test.hold.context.contentDown)).toBe(-59);
+    expect(test.hold.context.moving).toBe(false);
+  });
+
+  it("gives up a clock another landing takes over", () => {
+    const test = setup();
+    test.hold.glide(173, -59, () => {});
+    act(() => test.hold.layout.onSettled(0, 0));
+    act(() => test.answers.forEach((answer) => answer()));
+    expect(test.valueOf(test.hold.context.up)).toBe(0);
+    expect(test.hold.context.moving).toBe(false);
+  });
 });

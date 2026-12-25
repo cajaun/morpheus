@@ -5,8 +5,10 @@ jest.mock("react-native-reanimated", () => ({
   defineAnimation: (_next: unknown, factory: () => unknown) => factory(),
 }));
 
-// eslint-disable-next-line import/first
+/* eslint-disable import/first */
+import { TRAY_KEYBOARD_MAX_WAIT_MS } from "../../transition/keyboard-gate";
 import { withTrayKeyboardClose } from "../with-tray-keyboard-close";
+/* eslint-enable import/first */
 
 type Runner = {
   current: number;
@@ -62,9 +64,12 @@ describe("closing a tray that sits on the keyboard", () => {
   it("leaves anyway when the keyboard never moves", () => {
     const at = start({ value: 1 });
 
-    expect(at(1100)).toBe(0);
-    at(1121);
-    expect(at(1137)).toBe(16);
+    // the tray starts at 1000
+    const limit = 1000 + TRAY_KEYBOARD_MAX_WAIT_MS;
+
+    expect(at(limit - 1)).toBe(0);
+    at(limit);
+    expect(at(limit + 16)).toBe(16);
   });
 
   it("leaves at once when the keyboard already started", () => {

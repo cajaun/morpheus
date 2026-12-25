@@ -15,12 +15,16 @@ import {
 } from "../constants";
 import { trayKeyboardEasing } from "./keyboard-easing";
 import { withTrayKeyboardCarry } from "./with-tray-keyboard-carry";
+import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
 import {
+  endTrayKeyboardJourney,
   holdsTrayHeightForKeyboard,
+  startTrayKeyboardJourney,
+  turnTrayKeyboardJourney,
+  resolveTrayKeyboardHeldTop,
   withTrayKeyboardBoundaryHold,
 } from "./with-tray-keyboard-hold";
 import { logWorklet } from "../logger";
-import { TRAY_KEYBOARD_CARRY_MAX_WAIT_MS } from "../transition/keyboard-gate";
 import {
   isTrayKeyboardMovingWith,
   withTrayTransitionStart,
@@ -59,6 +63,7 @@ export const useBoundaryClockStart = ({
   keyboardCarrySheetHeight,
   safeAreaTop = 0,
   keyboardHoldSheet,
+  keyboardStays = false,
   sourceSafeAreaTop,
   destinationSafeAreaTop,
   onTransitionStart,
@@ -80,8 +85,10 @@ export const useBoundaryClockStart = ({
   // the sheet's height when the shell rides the keyboard, its clock starts at once and takes the keyboard in as it comes
   keyboardCarrySheetHeight?: number;
   safeAreaTop?: number;
-  // the sheet's measures as its frame style adds them up, set when iOS may move the shell itself
+  // the sheet's measures as its frame style adds them up, set when the shell may move natively with the keyboard
   keyboardHoldSheet?: TrayKeyboardHoldSheet;
+  // the keyboard is up at both ends of the boundary
+  keyboardStays?: boolean;
   sourceSafeAreaTop?: SharedValue<number>;
   destinationSafeAreaTop?: SharedValue<number>;
   onTransitionStart?: (startedAt: number, generation: number) => void;
@@ -110,12 +117,25 @@ export const useBoundaryClockStart = ({
       morphStartedGeneration.value = transitionGeneration;
 
       // read before the dismissal below, with the keyboard the shell runs the keyboard's curve so both land on one frame, its own curve lands earlier and leaves the footer settling alone
-      const movesWithKeyboard = isTrayKeyboardMovingWith(
-        keyboardGate,
-        transitionGeneration,
-      );
+      const movesWithKeyboard =
+        !keyboardStays &&
+        isTrayKeyboardMovingWith(keyboardGate, transitionGeneration);
 
       const hold = keyboardGate?.hold;
+      const glide = hold?.glide;
+      const glides =
+        keyboardStays &&
+        glide !== undefined &&
+        keyboardHoldSheet !== undefined &&
+        glide.generation.value === transitionGeneration &&
+        glide.shiftGeneration.value === transitionGeneration &&
+        // Android, a keyboard still coming up weighs the offset
+        keyboardGate !== undefined &&
+        keyboardGate.keyboardProgress.value > 0.99;
+
+      if (glide && !glides) {
+        glide.generation.value = 0;
+      }
       const holds =
         hold !== undefined &&
         movesWithKeyboard &&
@@ -123,17 +143,21 @@ export const useBoundaryClockStart = ({
         holdsTrayHeightForKeyboard(keyboardGate, transitionGeneration);
       let previousOffset = 0;
       let previousContentOffset = 0;
+      // Android, back to where an unfinished boundary came from
+      let turnsBack = false;
+      const sheetTop =
+        keyboardHoldSheet === undefined
+          ? 0
+          : SCREEN_HEIGHT -
+            HORIZONTAL_MARGIN -
+            keyboardHoldSheet.contentHeight -
+            (keyboardHoldSheet.hasFooter.value
+              ? keyboardHoldSheet.footerHeight.value
+              : 0);
+      const targetTop = entersFullScreen ? 0 : sheetTop;
 
-      if (hold && holds) {
-        const sheetTop =
-          SCREEN_HEIGHT -
-          HORIZONTAL_MARGIN -
-          keyboardHoldSheet.contentHeight -
-          (keyboardHoldSheet.hasFooter.value
-            ? keyboardHoldSheet.footerHeight.value
-            : 0);
+      if (hold && (holds || glides)) {
         const sourceTop = entersFullScreen ? sheetTop : 0;
-        const targetTop = entersFullScreen ? 0 : sheetTop;
         const sourceContentTop = sourceSafeAreaTop?.value ?? 0;
         const targetContentTop = destinationSafeAreaTop?.value ?? 0;
 
@@ -144,10 +168,50 @@ export const useBoundaryClockStart = ({
         hold.contentCompensation.value = -previousContentOffset;
         hold.frameTop.value = sourceTop;
         hold.contentTop.value = sourceContentTop;
-        hold.offset.value = previousOffset + targetTop - sourceTop;
-        hold.contentOffset.value =
+
+        const nextOffset =
+          previousOffset +
+          targetTop -
+          sourceTop -
+          // the lift that was switched already moves it by this much
+          (glides && glide ? glide.shift.value : 0);
+        const nextContentOffset =
           previousContentOffset + targetContentTop - sourceContentTop;
+
+        if (holds) {
+          startTrayKeyboardJourney(
+            hold,
+            keyboardGate.armedTarget.value,
+            nextOffset,
+            nextContentOffset,
+          );
+        } else {
+          endTrayKeyboardJourney(hold);
+        }
+
+        hold.offset.value = nextOffset;
+        hold.contentOffset.value = nextContentOffset;
         hold.heldGeneration.value = transitionGeneration;
+      } else if (hold?.reportsFrames && hold.journey.unfinished.value === 1) {
+        const heldTop = resolveTrayKeyboardHeldTop(hold);
+        const { shift, contentShift } = turnTrayKeyboardJourney(
+          hold,
+          movesWithKeyboard && keyboardGate
+            ? keyboardGate.armedTarget.value
+            : hold.journey.heading.value,
+        );
+
+        previousOffset = hold.offset.value;
+        previousContentOffset = hold.contentOffset.value;
+        turnsBack =
+          movesWithKeyboard &&
+          keyboardHoldSheet !== undefined &&
+          heldTop !== null &&
+          Math.abs(heldTop + shift - targetTop) < 0.5;
+        hold.frameTop.value = turnsBack && heldTop !== null ? heldTop + shift : -1;
+        hold.contentTop.value += contentShift;
+        hold.journey.holdsFrame.value = turnsBack ? 1 : 0;
+        scheduleOnRN(hold.onTurned, previousOffset, previousContentOffset);
       } else if (
         hold &&
         Math.abs(hold.offset.value + hold.compensation.value) >= 0.001
@@ -173,7 +237,7 @@ export const useBoundaryClockStart = ({
         keyboardGate?.onLayoutReady &&
         keyboardGate.armedGeneration.value === transitionGeneration
       ) {
-        if (hold && holds) {
+        if (hold && (holds || glides)) {
           scheduleOnRN(
             keyboardGate.onLayoutReady,
             transitionGeneration,
@@ -221,8 +285,9 @@ export const useBoundaryClockStart = ({
           }
         },
       );
+      const held = holds || glides || turnsBack;
       const carried =
-        !holds &&
+        !held &&
         movesWithKeyboard &&
         keyboardGate !== undefined &&
         keyboardCarrySheetHeight !== undefined;
@@ -236,15 +301,24 @@ export const useBoundaryClockStart = ({
               safeAreaTop,
               keyboardGate,
             )
-          : hold && holds
+          : hold && held && keyboardGate
             ? withTrayKeyboardBoundaryHold(
-                boundary,
+                hold.reportsFrames && !glides
+                  ? withTrayKeyboardFollow(
+                      boundary,
+                      // a boundary turned around starts partway
+                      morphProgress.value,
+                      1,
+                      keyboardGate,
+                    )
+                  : boundary,
                 keyboardGate,
                 () => {
                   "worklet";
                   // the shell takes the distance over in the frame the offset gives it back
                   hold.compensation.value = -hold.offset.value;
                   hold.contentCompensation.value = -hold.contentOffset.value;
+                  endTrayKeyboardJourney(hold);
                   scheduleOnRN(
                     hold.onSettled,
                     hold.offset.value,
@@ -255,6 +329,7 @@ export const useBoundaryClockStart = ({
                   "worklet";
                   hold.offset.value = previousOffset;
                   hold.contentOffset.value = previousContentOffset;
+                  endTrayKeyboardJourney(hold);
                   scheduleOnRN(
                     hold.onSettled,
                     previousOffset,
@@ -274,7 +349,6 @@ export const useBoundaryClockStart = ({
         false,
         carried ? undefined : keyboardGate,
         entersFullScreen ? FULL_SCREEN_ENTER_HOLD_FRAMES : 0,
-        holds ? TRAY_KEYBOARD_CARRY_MAX_WAIT_MS : undefined,
       );
     },
     [
@@ -285,6 +359,7 @@ export const useBoundaryClockStart = ({
       keyboardCarrySheetHeight,
       keyboardGate,
       keyboardHoldSheet,
+      keyboardStays,
       sourceSafeAreaTop,
       morphProgress,
       morphStartedGeneration,

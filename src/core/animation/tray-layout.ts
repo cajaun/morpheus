@@ -15,7 +15,10 @@ import {
 import { withTrayLayoutProgress } from "./with-tray-layout-progress";
 import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
 import {
+  endTrayKeyboardJourney,
   holdsTrayHeightForKeyboard,
+  startTrayKeyboardJourney,
+  turnTrayKeyboardJourney,
   withTrayKeyboardHold,
 } from "./with-tray-keyboard-hold";
 
@@ -80,18 +83,45 @@ export const createTrayLayoutTransition = ({
     }
 
     const hold = keyboardGate?.hold;
-    const unsettled = hold ? hold.offset.value + hold.compensation.value : 0;
+    const armedTarget =
+      keyboardGate?.armedGeneration.value === transitionGeneration
+        ? keyboardGate.armedTarget.value
+        : null;
+    const takesKeyboard = holdsTrayHeightForKeyboard(
+      keyboardGate,
+      transitionGeneration,
+    );
+    const turns =
+      hold !== undefined &&
+      hold.reportsFrames &&
+      !takesKeyboard &&
+      hold.journey.unfinished.value === 1;
+    const unsettled = !hold
+      ? 0
+      : turns
+        ? turnTrayKeyboardJourney(
+            hold,
+            armedTarget ?? hold.journey.heading.value,
+          ).shift
+        : hold.offset.value + hold.compensation.value;
     // cutting an earlier step short, its offset goes into the frame this one starts from, so nothing on screen moves
     const currentOriginY = values.currentOriginY + unsettled;
     const holdsHeight =
       Math.abs(values.targetOriginY - currentOriginY) >= 0.5 &&
       Math.abs(values.targetWidth - values.currentWidth) < 0.5 &&
-      holdsTrayHeightForKeyboard(keyboardGate, transitionGeneration);
+      takesKeyboard;
+    // back to the height it came from, the way back is the offset's alone
+    const turnsInPlace =
+      turns && Math.abs(values.targetOriginY - currentOriginY) < 0.5;
     const previousOffset = hold?.offset.value ?? 0;
     // the sheet stands on its bottom edge, so its top edge moves by all of the change
     const nextOffset = previousOffset + values.targetOriginY - currentOriginY;
 
-    if (hold && Math.abs(unsettled) >= 0.001) {
+    if (hold && turns) {
+      hold.frameTop.value = -1;
+      hold.journey.holdsFrame.value = 0;
+      scheduleOnRN(hold.onTurned, previousOffset, hold.contentOffset.value);
+    } else if (hold && Math.abs(unsettled) >= 0.001) {
       hold.compensation.value = -previousOffset;
       hold.contentCompensation.value = -hold.contentOffset.value;
 
@@ -108,6 +138,12 @@ export const createTrayLayoutTransition = ({
     if (hold && holdsHeight) {
       // the layout animation keeps this frame, not a boundary
       hold.frameTop.value = -1;
+      startTrayKeyboardJourney(
+        hold,
+        keyboardGate.armedTarget.value,
+        nextOffset,
+        hold.contentOffset.value,
+      );
       hold.offset.value = nextOffset;
     }
 
@@ -177,12 +213,23 @@ export const createTrayLayoutTransition = ({
               keyboardGate,
             ) as unknown as AnimationObject)
           : candidateAnimation;
+        // nothing in the frame moves on the way back in place, so the transition's progress reads the keyboard itself
         const progressAnimation = isGeometryClock
           ? withTrayLayoutProgress(
-              curveAnimation as unknown as number,
+              (turnsInPlace && keyboardDriven
+                ? withTrayKeyboardFollow(
+                    withTiming(1, {
+                      duration: MORPH_LAYOUT_DURATION,
+                      easing: Easing.bezier(...SHEET_EASING_POINTS),
+                    }),
+                    0,
+                    1,
+                    keyboardGate,
+                  )
+                : curveAnimation) as unknown as number,
               morphProgress,
-              geometryClock.source,
-              geometryClock.target,
+              turnsInPlace && keyboardDriven ? 0 : geometryClock.source,
+              turnsInPlace && keyboardDriven ? 1 : geometryClock.target,
               transitionGeneration,
               transitionGenerationValue,
             )
@@ -211,7 +258,10 @@ export const createTrayLayoutTransition = ({
             : (progressAnimation as unknown as AnimationObject);
 
         geometryAnimations[candidate.key] =
-          hold && holdsHeight && candidate.key !== "width"
+          hold &&
+          keyboardGate &&
+          (holdsHeight || (turnsInPlace && keyboardDriven)) &&
+          candidate.key !== "width"
             ? (withTrayKeyboardHold(
                 startedAnimation as unknown as number,
                 candidate.key === "originY"
@@ -227,6 +277,7 @@ export const createTrayLayoutTransition = ({
                       "worklet";
                       // the layout takes the distance over in the frame the offset gives it back
                       hold.compensation.value = -hold.offset.value;
+                      endTrayKeyboardJourney(hold);
                       scheduleOnRN(
                         hold.onSettled,
                         hold.offset.value,
@@ -238,6 +289,7 @@ export const createTrayLayoutTransition = ({
                   ? () => {
                       "worklet";
                       hold.offset.value = previousOffset;
+                      endTrayKeyboardJourney(hold);
                       scheduleOnRN(
                         hold.onSettled,
                         previousOffset,

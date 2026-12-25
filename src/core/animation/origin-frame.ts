@@ -1,6 +1,8 @@
 import {
+  EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
   EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT,
   EXPAND_FROM_TRIGGER_COLLAPSED_HORIZONTAL_MARGIN,
+  HORIZONTAL_MARGIN,
   SCREEN_HEIGHT,
   SCREEN_WIDTH,
 } from "../constants";
@@ -64,4 +66,26 @@ export const resolveCollapsedOriginFrame = (
     radius: EXPAND_FROM_TRIGGER_COLLAPSED_HEIGHT / 2,
     measured: false,
   };
+};
+
+// where an open tray's bottom edge rests, its corners are rounder than the trigger's, so on the same edge the trigger would show past them, the tray reaches below a trigger that sits lower than the fixed bottom frame by the inset that frame has, never closer to the screen's edge than a sheet
+export const resolveOriginRestingBottom = (
+  frame: TrayOriginFrame | undefined,
+  bottomAnchor: number,
+) => {
+  "worklet";
+
+  if (frame === undefined || !hasMeasuredOriginFrame(frame)) {
+    return bottomAnchor;
+  }
+
+  const triggerBottom = SCREEN_HEIGHT - frame.y - frame.height;
+
+  return Math.min(
+    bottomAnchor,
+    Math.max(
+      HORIZONTAL_MARGIN,
+      triggerBottom - EXPAND_FROM_TRIGGER_COLLAPSED_BOTTOM_INSET,
+    ),
+  );
 };

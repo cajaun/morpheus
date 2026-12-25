@@ -792,6 +792,32 @@ describe("useTrayFrameStyles", () => {
       );
     });
 
+    it.each([
+      { sits: "on the safe area", triggerBottom: 20, rests: 18 },
+      { sits: "below the safe area", triggerBottom: 14, rests: 12 },
+      { sits: "at the screen's edge", triggerBottom: 0, rests: HORIZONTAL_MARGIN },
+      { sits: "above the safe area", triggerBottom: 60, rests: 20 },
+    ])("reaches past a trigger that sits $sits", ({ triggerBottom, rests }) => {
+      const height = 50;
+      const { trayLayoutStyle, footerContainerStyle } = renderFrameStyles({
+        shouldUseOriginTransition: true,
+        originProgress: 1,
+        originFrame: {
+          x: 24,
+          y: SCREEN_HEIGHT - triggerBottom - height,
+          width: SCREEN_WIDTH - 48,
+          height,
+        },
+      });
+
+      // the sheet and its fixed footer end on the same edge
+      for (const style of [trayLayoutStyle, footerContainerStyle]) {
+        expect(
+          SCREEN_HEIGHT - (style.top as number) - (style.height as number),
+        ).toBeCloseTo(rests);
+      }
+    });
+
     it("ignores a frame with no size", () => {
       const unmeasured = renderFrameStyles({
         shouldUseOriginTransition: true,

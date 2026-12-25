@@ -37,6 +37,8 @@ type Params = {
   // set when the shell rides the keyboard across the boundary
   keyboardCarrySheetHeight?: number;
   keyboardHoldSheet?: TrayKeyboardHoldSheet;
+  // the keyboard is up at both ends of the boundary
+  keyboardStays?: boolean;
   onTransitionStart?: (
     startedAt: number,
     transitionGeneration: number,
@@ -74,6 +76,7 @@ export const useTrayBoundaryMotionState = ({
   keyboardGate,
   keyboardCarrySheetHeight,
   keyboardHoldSheet,
+  keyboardStays,
   onTransitionStart,
   onTransitionComplete,
 }: Params) => {
@@ -291,6 +294,7 @@ export const useTrayBoundaryMotionState = ({
     keyboardCarrySheetHeight,
     safeAreaTop: safeAreaTopInset,
     keyboardHoldSheet,
+    keyboardStays,
     sourceSafeAreaTop,
     destinationSafeAreaTop,
     onTransitionStart,

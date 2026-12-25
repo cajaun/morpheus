@@ -5,7 +5,7 @@ import {
   type AnimationObject,
   type SharedValue,
 } from "react-native-reanimated";
-import { TRAY_KEYBOARD_GATE_MAX_WAIT_MS } from "../transition/keyboard-gate";
+import { TRAY_KEYBOARD_MAX_WAIT_MS } from "../transition/keyboard-gate";
 
 interface TrayKeyboardCloseAnimation
   extends Animation<TrayKeyboardCloseAnimation> {
@@ -66,7 +66,7 @@ export const withTrayKeyboardClose = function <T extends AnimationObject>(
 
           if (
             !keyboardMoving &&
-            now - animation.requestedAt < TRAY_KEYBOARD_GATE_MAX_WAIT_MS
+            now - animation.requestedAt < TRAY_KEYBOARD_MAX_WAIT_MS
           ) {
             return false;
           }

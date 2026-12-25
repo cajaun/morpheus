@@ -8,7 +8,7 @@ import {
 import { logWorklet } from "../logger";
 import {
   recordTrayKeyboardGateOpened,
-  TRAY_KEYBOARD_GATE_MAX_WAIT_MS,
+  TRAY_KEYBOARD_MAX_WAIT_MS,
   isTrayKeyboardGateClosed,
   type TrayKeyboardGate,
 } from "./keyboard-gate";
@@ -71,7 +71,6 @@ export type WithTrayTransitionStart = <T extends AnimatableValue>(
   waitForLayoutStart?: boolean,
   keyboardGate?: TrayKeyboardGate,
   startHoldFrames?: number,
-  keyboardMaxWait?: number,
 ) => T;
 
 // join every participant to one UI-thread clock
@@ -89,7 +88,6 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
   keyboardGate?: TrayKeyboardGate,
   // layout participant UI frames to hold before starting, so native work for new content lands before anything moves
   startHoldFrames = 0,
-  keyboardMaxWait?: number,
 ): Animation<TransitionStartAnimation> {
   "worklet";
 
@@ -102,9 +100,6 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
         typeof nextAnimationInput === "function"
           ? nextAnimationInput()
           : nextAnimationInput;
-
-      // not a default parameter, a worklet's parameters cannot see what its file imports
-      const maxWait = keyboardMaxWait ?? TRAY_KEYBOARD_GATE_MAX_WAIT_MS;
 
       const startInnerAnimation = (
         animation: TransitionStartAnimation,
@@ -119,7 +114,7 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
           isTrayKeyboardGateClosed(keyboardGate, generation);
         const keyboardNotStarted =
           keyboardGateClosed &&
-          now - animation.gateWaitStartedAt < maxWait;
+          now - animation.gateWaitStartedAt < TRAY_KEYBOARD_MAX_WAIT_MS;
 
         if (keyboardGate?.waitStartedAt && keyboardNotStarted) {
           if (keyboardGate.waitStartedAt.value === 0) {
