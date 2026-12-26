@@ -14,7 +14,6 @@ import { describeTrayTransition } from "../diagnostics/tray-transition-diagnosti
 
 import type { TransitionCallbackParams } from "./transition-callback-params";
 
-// lifecycle and timing marks when a layout transition is configured and starts
 export const useLayoutTransitionStartCallbacks = (
   params: TransitionCallbackParams,
 ) => {
@@ -34,7 +33,7 @@ export const useLayoutTransitionStartCallbacks = (
 
   const handleLayoutTransitionConfigured = useCallback(
     (configuredAt: number, callbackGeneration?: number) => {
-      // JS timestamps keep lifecycle telemetry on one clock
+      // js timestamps keep lifecycle telemetry on one clock
       const observedAt = performance.now();
       const activeGeneration =
         activeTransitionGenerationRef.current ??

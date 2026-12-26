@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { FinishAction } from "@/features/how-it-works/kit/actions";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+import { FinishAction } from "@/shared/tray/actions";
+import { Field } from "@/shared/tray/fields";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import { Flag } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON, LISBON } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const TrackStep = () => {
   const { close, next } = useTrayNavigation();
@@ -23,10 +23,9 @@ const TrackStep = () => {
           icon="shippingbox.fill"
           travelled={0.65}
         />
-        <Heading>Where's your parcel?</Heading>
+        <Heading>Find your parcel</Heading>
         <Copy>
-          The number is on your receipt and in the text we sent when we
-          collected it.
+          Look for the number on your receipt or in the text we sent you.
         </Copy>
         <Options>
           <Option icon="number" title="Type the Number" onPress={next} />
@@ -46,9 +45,7 @@ export const KeyboardEntryTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="track">
         <StepHeader title="Track a Parcel" />

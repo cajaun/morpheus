@@ -7,7 +7,7 @@ type AnimatedNumber = RNAnimated.Value | RNAnimated.AnimatedInterpolation<number
 type TrayKeyboardMotion = {
   height: AnimatedNumber;
   progress: AnimatedNumber;
-  // keeps both values where a fully raised keyboard has them, whatever it does next
+  // keeps both values where a fully raised keyboard has them
   hold: (keyboardHeight: number, onHeld: () => void) => void;
   release: () => void;
 };
@@ -16,7 +16,7 @@ const TrayKeyboardMotionContext = createContext<TrayKeyboardMotion | null>(
   null,
 );
 
-// one sheet's view of the keyboard, everything in the sheet moves on these values so all of it can be held at once
+// everything in the sheet moves on these values so all of it can be held at once
 export const TrayKeyboardMotionProvider = ({
   children,
 }: {
@@ -27,9 +27,9 @@ export const TrayKeyboardMotionProvider = ({
   const [heldHeight] = useState(() => new RNAnimated.Value(0));
   const hold = useCallback(
     (keyboardHeight: number, onHeld: () => void) => {
-      // the held values equal the live ones, so switching over moves nothing
+      // the held values equal the live ones so switching over moves nothing
       heldHeight.setValue(-keyboardHeight);
-      // the end callback comes after native applied it, a keyboard dismissed any earlier could move the sheet first
+      // a keyboard dismissed before native applied the hold could move the sheet first
       RNAnimated.timing(held, {
         toValue: 1,
         duration: 0,
@@ -66,7 +66,7 @@ const NOTHING_TO_HOLD = {
   release: () => {},
 };
 
-// the sheet's own values, or the keyboard's outside a sheet
+// the sheet's own values or the keyboard's outside a sheet
 export const useTrayKeyboardMotion = (): TrayKeyboardMotion => {
   const keyboard = useKeyboardAnimation();
   const motion = useContext(TrayKeyboardMotionContext);

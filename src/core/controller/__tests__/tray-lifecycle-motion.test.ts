@@ -9,7 +9,7 @@ import {
 
 describe("resolveOriginClosedTranslateY", () => {
   it("clears the screen for a tray that sits on the safe area with a fixed footer", () => {
-    // the recorded tray: 310pt of content, the fixed 106pt footer, on a 34pt safe area
+    // the recorded tray 310pt of content
     const travel = resolveOriginClosedTranslateY({
       contentHeight: 310,
       originTargetContentHeight: 310,

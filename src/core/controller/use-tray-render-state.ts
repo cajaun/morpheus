@@ -18,7 +18,6 @@ import {
 export { useTrayRenderSnapshot, useTrayRenderSnapshotRegion } from "./tray-render-snapshot-store";
 export type { TrayRenderSnapshotStore } from "./tray-render-snapshot-store";
 
-// a stable rendered payload while transitions consume new props
 export const useTrayRenderState = ({
   prepared = false,
   visible = false,
@@ -76,7 +75,7 @@ export const useTrayRenderState = ({
   const transitionContractRef = useRef(transitionContract);
   transitionContractRef.current = transitionContract;
 
-  // a prepared host uses the incoming payload on its first presentation instead of waiting for a second snapshot
+  // a prepared host presents the incoming payload without waiting for a second snapshot
   const wasPreparedRef = useRef(prepared);
   const preparedActivation =
     visible && wasPreparedRef.current && prepared !== true;
@@ -107,7 +106,7 @@ export const useTrayRenderState = ({
     useState<InternalRenderedTrayState>(initialSnapshot);
   const lastRequestedSnapshotRef = useRef<RenderedTrayState | null>(null);
 
-  // a prepared host keeps its content-free visual tree mounted so activation never remounts the native shell
+  // a prepared host keeps its empty tree mounted so activation never remounts the shell
   const renderedTrayForRender =
     (prepared && !visible) || preparedActivation
       ? initialSnapshot
@@ -115,7 +114,7 @@ export const useTrayRenderState = ({
 
   renderedTrayRef.current = renderedTrayForRender;
 
-  // mark the snapshot after React commits the rendered payload, a passive effect would precede the rendered-commit mark
+  // a passive effect would run before the rendered commit mark
   useProfiledTrayLayoutEffect("useTrayRenderState.markCommittedSnapshot", () => {
     if (!visible || renderedTrayForRender.trayId === undefined) {
       return;
@@ -161,7 +160,7 @@ export const useTrayRenderState = ({
       renderedTrayRef.current = committed;
       snapshotStore.publish(committed);
 
-      // same-mode step changes keep the snapshot out of controller state and update the payload regions, boundary changes update both because geometry and animation policy change together
+      // a boundary updates controller state too because geometry and animation policy change together
       const isSameModeStepCommit =
         current.trayId !== undefined &&
         committed.trayId !== undefined &&
@@ -215,7 +214,7 @@ export const useTrayRenderState = ({
     }
 
     const next = {
-      // committed regions survive native prop gaps, real step changes publish a new snapshot
+      // committed regions survive native prop gaps
       content:
         contentRef.current ??
         (fullScreenRef.current === current.fullScreen

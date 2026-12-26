@@ -5,13 +5,11 @@ import { PressableScale } from "@/shared/ui/pressable-scale";
 
 const HEIGHT = 50;
 
-// the button at the bottom of every demo page, it opens the demo's tray
 export const ExampleTrigger = ({
   label = "Open",
   matchesTray = false,
 }: {
   label?: string;
-  // sets the label like a tray's own button, for a tray that grows out of this one
   matchesTray?: boolean;
 }) => {
   const theme = useDemoTheme();
@@ -29,7 +27,7 @@ export const ExampleTrigger = ({
       <Text
         className={matchesTray ? "font-bold" : "text-2xl"}
         style={[
-          matchesTray ? trayDemoText.Button : { fontFamily: "Sf-bold" },
+          matchesTray ? trayDemoText.Button : { fontWeight: "700" },
           { color: theme.actionForeground },
         ]}
       >

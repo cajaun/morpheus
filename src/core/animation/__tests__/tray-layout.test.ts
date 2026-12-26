@@ -8,10 +8,8 @@ import type {
 import * as Reanimated from "react-native-reanimated";
 import * as TransitionStart from "../../transition-start";
 import * as LayoutProgress from "../with-tray-layout-progress";
-import {
-  createTrayLayoutFollowerTransition,
-  createTrayLayoutTransition,
-} from "../tray-layout";
+import { createTrayLayoutFollowerTransition } from "../tray-layout-follower";
+import { createTrayLayoutTransition } from "../tray-layout";
 
 jest.mock("react-native-reanimated", () => {
   const mockBuildTransition = jest.fn(() => () => ({
@@ -197,15 +195,15 @@ describe("createTrayLayoutFollowerTransition", () => {
     );
     const calls = transitionStartTestState.mockWithTrayTransitionStart.mock.calls;
 
-    // originY and height change, width does not
+    // origin y and height change
     expect(calls).toHaveLength(2);
 
     for (const call of calls) {
       expect(call[5]).toBe(7);
-      // never a layout participant, so it never publishes the layout start or completes the transition
+      // never a layout participant so it never publishes the layout start or completes the transition
       expect(call[6]).toBe("outgoing");
       expect(call[7]).toBeUndefined();
-      // waits for the sheet's layout to start, then runs from the shared clock start
+      // waits for the sheet's layout to start then runs from the shared clock start
       expect(call[8]).toBe(false);
       expect(call[9]).toBe(true);
     }
@@ -233,7 +231,7 @@ describe("createTrayLayoutFollowerTransition", () => {
 });
 
 describe("keyboard step layout", () => {
-  // a gate armed for the step change at generation 7, it puts the keyboard away
+  // a gate armed for the step change at generation 7
   const gate = (armedGeneration: number) => ({
     armedGeneration: shared(armedGeneration),
     startedGeneration: shared(0),
@@ -255,7 +253,7 @@ describe("keyboard step layout", () => {
       keyboardGate: gate(7),
     })(layoutValues);
 
-    // the morph progress reads the keyboard-driven edge, and the clock start still gates it
+    // the morph progress reads the keyboard-driven edge and the clock start still gates it
     expect(animation.animations.originY).toEqual({
       kind: "transition",
       animation: {

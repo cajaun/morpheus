@@ -167,7 +167,7 @@ export const markTrayBoundarySnapshotPublished = (
   setObservedAt(rootTrayId, contract, "snapshotPublishedAt", trayId);
 };
 
-// the rendered snapshot commit boundary, the older export stays for existing callers
+// the older export stays for existing callers
 export const markTrayBoundarySnapshotCommitted =
   markTrayBoundarySnapshotPublished;
 

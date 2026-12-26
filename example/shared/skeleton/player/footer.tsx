@@ -22,7 +22,6 @@ const PART = {
   top: 0,
 } as const;
 
-// the footer that stays while the steps change, it splits in two and rides the keyboard in full screen
 export const Footer = ({
   track,
   position,
@@ -30,7 +29,6 @@ export const Footer = ({
 }: {
   track: Track;
   position: SharedValue<number>;
-  // a growing tray starts as its button, so its footer starts filling it
   expands: boolean;
 }) => {
   const colors = useSkeletonColors();

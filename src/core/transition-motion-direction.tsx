@@ -11,7 +11,7 @@ export type TrayContentMotionDirection = -1 | 1;
 export const FORWARD_CONTENT_MOTION: TrayContentMotionDirection = 1;
 export const BACKWARD_CONTENT_MOTION: TrayContentMotionDirection = -1;
 
-// a fullscreen boundary exit comes from the active transition contract so ordinary reversals keep their direction
+// the active contract decides so ordinary reversals keep their direction
 export const resolveActiveFullScreenBoundaryExit = (
   configuredBoundaryExit: boolean,
   fullScreenChanged: boolean,
@@ -21,7 +21,6 @@ export const resolveActiveFullScreenBoundaryExit = (
   return configuredBoundaryExit && fullScreenChanged;
 };
 
-// content motion direction from the navigation direction
 export const resolveTrayContentMotionDirection = (
   transition: TrayTransitionContract | null | undefined,
 ): TrayContentMotionDirection =>
@@ -29,7 +28,7 @@ export const resolveTrayContentMotionDirection = (
     ? BACKWARD_CONTENT_MOTION
     : FORWARD_CONTENT_MOTION;
 
-// 1 slides toward the next step, -1 back, 0 fades, the later of the two steps decides so going back undoes the way in
+// 1 slides toward the next step and -1 back and 0 fades
 export type TrayContentSlide = -1 | 0 | 1;
 
 export const resolveTrayContentSlide = (
@@ -54,7 +53,6 @@ export const resolveTrayContentSlide = (
   return backward ? -1 : 1;
 };
 
-// scale of content entering a transition
 export const resolveMorphEnteringScale = ({
   scale,
   synchronizedFullScreen,
@@ -75,7 +73,6 @@ export const resolveMorphEnteringScale = ({
     : MORPH_ENTERING_SCALE;
 };
 
-// scale of content leaving a transition
 export const resolveMorphExitingScale = ({
   scale,
   fullScreenBoundaryExit,
@@ -102,7 +99,6 @@ const TrayContentMotionDirectionContext =
 export const TrayContentMotionDirectionProvider =
   TrayContentMotionDirectionContext.Provider;
 
-// one direction value for every content animation participant
 export const useTrayContentMotionDirection = () =>
   useContext(TrayContentMotionDirectionContext);
 

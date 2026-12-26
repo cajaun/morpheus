@@ -12,7 +12,7 @@ import { TrayPresenter } from "../runtime/tray-presenter";
 import { useTrayFocusManager } from "../runtime/use-tray-focus-manager";
 import { useTrayRuntime } from "../runtime/use-tray-runtime";
 
-// the app root owns KeyboardProvider so every keyboard consumer shares one native context and clock
+// the app root owns keyboard provider so every keyboard consumer shares one native context and clock
 export const TrayProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {

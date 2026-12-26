@@ -14,7 +14,7 @@ export const markTrayStepKeyboardIntent = (rootTrayId?: string | null) => {
   }
 };
 
-// a step's input calls focus(), before native focus
+// marks the focus call before native focus
 export const markTrayStepKeyboardFocusRequested = (
   rootTrayId?: string | null,
 ) => {
@@ -29,7 +29,7 @@ export const markTrayStepKeyboardFocusRequested = (
   }
 };
 
-// the keyboard gate's UI-thread timings for the current trace
+// the keyboard gate's ui thread timings for the current trace
 export const markTrayStepKeyboardGate = (
   rootTrayId: string | null | undefined,
   waitStartedAt: number,
@@ -63,7 +63,6 @@ export const markTrayStepKeyboardFocus = (rootTrayId?: string | null) => {
   }
 };
 
-// the native keyboard animation boundary KeyboardStickyView uses
 export const markTrayStepKeyboardWillShow = (rootTrayId?: string | null) => {
   if (!isTrayInstrumentationEnabled() || !rootTrayId) {
     return;

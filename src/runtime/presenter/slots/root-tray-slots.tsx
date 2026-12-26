@@ -43,7 +43,7 @@ export const RootTraySlotsImpl = ({
   const nextAssignmentIdRef = useRef(1);
   const activeSlotIndexRef = useRef<number | null>(activeHost ? 0 : null);
   const pendingPresentedHostRef = useRef<PresentedTray | null>(null);
-  // the last committed active payload, close and root replacement animate it
+  // a close and a root replacement animate the last committed payload
   const lastCommittedActiveHostRef = useRef<PresentedTray | null>(null);
   const slotRefs = useMemo<RootHostSlotRefs>(
     () => ({
@@ -204,7 +204,7 @@ export const RootTraySlotsImpl = ({
     ],
   );
 
-  // advance the close snapshot after the active payload commits, after the slot lifecycle effect
+  // runs after the slot lifecycle effect
   useProfiledTrayLayoutEffect(
     "RootTraySlotsImpl.commitActiveHost",
     () => {

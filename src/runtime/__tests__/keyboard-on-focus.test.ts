@@ -1,4 +1,4 @@
-// a list with a search has a keyboard only once the search is tapped, the steps around it have to know which it is
+// a list with a search has a keyboard only once the search is tapped
 import { describe, expect, it } from "@jest/globals";
 import { resolveKeyboardSheetTransitionIntent } from "../../core/input/keyboard-transition";
 import { createTrayRuntimeStore } from "../store/create-tray-runtime-store";

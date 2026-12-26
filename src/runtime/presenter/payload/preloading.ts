@@ -17,7 +17,7 @@ export const canPreloadStep = (
 ): step is TrayStepDescriptor =>
   step !== undefined && step.options?.preload !== false;
 
-// fixed per registration, a tray with a preloadable step renders keyed layers so the content tree keeps its shape
+// fixed per registration so the content tree keeps its shape
 export const isPreloadCapable = (registration: TrayRegistration) => {
   const cached = preloadCapableBySteps.get(registration.steps);
 
@@ -31,7 +31,7 @@ export const isPreloadCapable = (registration: TrayRegistration) => {
   return capable;
 };
 
-// the next and previous steps stay rendered hidden so moving either way reuses them, opted-out steps mount on the tap
+// opted-out steps mount on the tap
 export const resolvePreloadedSteps = (
   rootTrayId: string,
   registration: TrayRegistration,

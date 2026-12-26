@@ -22,7 +22,6 @@ const FOOTER_BUTTON = {
   inset: SHEET_PADDING,
 };
 
-// a tray over another one, it slides up like any tray or grows out of the footer under it
 export const TrayOver = ({
   over,
   index,
@@ -33,7 +32,6 @@ export const TrayOver = ({
   onTap,
 }: {
   over: NonNullable<SkeletonStep["over"]>;
-  // the step it is open at
   index: number;
   clock: SharedValue<number>;
   position: SharedValue<number>;

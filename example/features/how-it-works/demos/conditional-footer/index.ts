@@ -7,7 +7,7 @@ export const conditionalFooter: Demo = {
   label: "Conditional Footer",
   component: ConditionalFooterTray,
   steps: STEPS,
-  caption: "only the steps that need a footer have one",
+  caption: "the footer shows on the steps that need it",
   details: [
     ["Steps", "4"],
     ["Footer", "Steps 1, 2 and 4"],

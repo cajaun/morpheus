@@ -4,7 +4,7 @@ import { type SharedValue } from "react-native-reanimated";
 export type TrayTransitionStart = {
   generation: number;
   fullScreenChanged: boolean;
-  // true when a shell layout participant opens the content barrier, so content never waits for a layout native never scheduled
+  // content never waits for a layout native never scheduled
   layoutStartRequired?: boolean;
   generationValue: SharedValue<number>;
   fullScreenChangedValue: SharedValue<number>;
@@ -19,7 +19,7 @@ export type TrayTransitionStart = {
 
 export type TrayTransitionParticipant = "incoming" | "outgoing" | "layout";
 
-// startedAt is the shared clock start and joinedAt the participant's first frame, both on the UI frame clock
+// both times are on the ui frame clock
 export type TrayTransitionStartSignal = (
   startedAt: number,
   generation: number,
@@ -31,11 +31,10 @@ export const TrayTransitionStartContext =
 
 export const TrayTransitionStartProvider = TrayTransitionStartContext.Provider;
 
-// the transition clock shared by shell and content participants
 export const useTrayTransitionStart = () =>
   useContext(TrayTransitionStartContext);
 
-// the newest generation across render and UI-thread state
+// the newest generation across render and ui thread state
 export const resolveTrayTransitionGeneration = (
   transitionStart: TrayTransitionStart | null,
 ) => {
@@ -80,7 +79,7 @@ export const resolveTrayTransitionFullScreenChanged = (
   );
 };
 
-// content waits for the shell when the transition has a shell participant, a descriptor alone proves no native animation
+// a descriptor alone proves no native animation so content waits only for a shell participant
 export const shouldWaitForTrayLayoutStart = (
   transitionStart: TrayTransitionStart | null,
   generation: number,

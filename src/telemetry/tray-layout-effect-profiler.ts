@@ -12,7 +12,7 @@ const MAX_RECORDED_EVENTS = 4096;
 
 type TrayLayoutEffectProfileEvent = {
   label: string;
-  // layout effects run in the commit before paint, passive effects after it
+  // layout effects run before paint and passive effects after it
   kind: "layout" | "passive";
   startedAtMs: number;
   durationMs: number;
@@ -45,7 +45,7 @@ if (__DEV__) {
   profileGlobal.__TRAY_LAYOUT_EFFECT_PROFILE__ = profile;
 }
 
-// times one effect body while instrumentation is on, the effect itself runs unchanged
+// times one effect body while instrumentation is on
 const runProfiledEffect = (
   kind: TrayLayoutEffectProfileEvent["kind"],
   label: string,
@@ -82,7 +82,7 @@ const runProfiledEffect = (
   }
 };
 
-// dev-only timing of slow commit effects, records stay in memory, flush via globalThis.__TRAY_LAYOUT_EFFECT_PROFILE__
+// records stay in memory until the global profile function flushes them
 export const useProfiledTrayLayoutEffect = (
   label: string,
   effect: EffectCallback,
@@ -93,18 +93,16 @@ export const useProfiledTrayLayoutEffect = (
   useLayoutEffect(() => runProfiledEffect("layout", label, effect), dependencies);
 };
 
-// the same timing for passive effects, which run after the commit paints
 export const useProfiledTrayEffect = (
   label: string,
   effect: EffectCallback,
   dependencies?: DependencyList,
 ) => {
-  // callers provide the dependency list so each effect keeps its scheduling
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => runProfiledEffect("passive", label, effect), dependencies);
 };
 
-// the effects that ran inside one window of the clock, grouped by label and slowest first, printed after an open so its cost is attributable
+// groups the effects inside one window by label with the slowest first
 export const logTrayEffectsBetween = (
   heading: string,
   startedAtMs: number,

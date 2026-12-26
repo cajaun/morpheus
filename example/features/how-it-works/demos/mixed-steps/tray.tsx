@@ -1,92 +1,63 @@
 import { useState } from "react";
-import { View } from "react-native";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import {
-  Copy,
-  Heading,
-  Note,
-  ScreenTitle,
-} from "@/features/how-it-works/kit/text";
-import { countryOf } from "@/features/how-it-works/parcel/countries";
-import { Flag, FlagBadge, FlagNote } from "@/features/how-it-works/parcel/flag";
-import { ACCRA, KINGSTON } from "@/features/how-it-works/parcel/places";
-import { Route } from "@/features/how-it-works/parcel/route";
+import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
+import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
+import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
+import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Field } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
+import { OnShow } from "@/shared/tray/on-show";
+import { PagesAction } from "@/shared/tray/pages-action";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import {
   FULL_SCREEN,
+  FULL_SCREEN_KEYBOARD,
   KEYBOARD,
+  KEYBOARD_ON_FOCUS,
   useTrayStepOptions,
-  useTrayTheme,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
-import { TimeSlot } from "./time-slot";
-import { WeekDays } from "./week-days";
+} from "@/shared/tray/theme";
+import { BackToBoxAction, BoxBody, SizesAction, SizesBody } from "./box-steps";
+import {
+  type Box,
+  BOXES,
+  type Destination,
+  DESTINATIONS,
+  RECIPIENTS,
+} from "./choices";
+import { DetailsPages, REVIEW_PAGE } from "./details-pages";
 
-// Accra is five hours ahead of Kingston all year
-const TIMES = [
-  ["8:00 AM", "9:30 AM"],
-  ["11:00 AM", "12:30 PM"],
-  ["2:00 PM", "3:30 PM"],
-  ["5:00 PM", "6:30 PM"],
-] as const;
-
-const IN_KINGSTON: Record<(typeof TIMES)[number][number], string> = {
-  "8:00 AM": "3:00 AM",
-  "9:30 AM": "4:30 AM",
-  "11:00 AM": "6:00 AM",
-  "12:30 PM": "7:30 AM",
-  "2:00 PM": "9:00 AM",
-  "3:30 PM": "10:30 AM",
-  "5:00 PM": "noon",
-  "6:30 PM": "1:30 PM",
-};
+const MESSAGE_PAGE = 0;
 
 export const MixedStepsTray = () => {
-  const theme = useTrayTheme();
-  const [days, setDays] = useState<number[]>([0, 2, 4]);
-  const [time, setTime] = useState<keyof typeof IN_KINGSTON>("9:30 AM");
-  const [name, setName] = useState("");
-  const summary =
-    days.length === 0 || days.length === 7
-      ? "Any day"
-      : `${days.length} ${days.length === 1 ? "day" : "days"} to choose from`;
-
-  const toggle = (day: number) =>
-    setDays((current) =>
-      current.includes(day)
-        ? current.filter((item) => item !== day)
-        : [...current, day],
-    );
+  const [destination, setDestination] = useState<Destination>("gh");
+  const [box, setBox] = useState<Box>(BOXES[0]);
+  const [typedName, setTypedName] = useState("");
+  const [address, setAddress] = useState("");
+  const [message, setMessage] = useState("");
+  const [label, setLabel] = useState("");
+  const [detailsPage, setDetailsPage] = useState(MESSAGE_PAGE);
+  const recipient = RECIPIENTS[destination];
+  const { days, price } = countryOf(destination);
+  const name = typedName.trim() || recipient.name;
+  const typesOnPage = detailsPage === MESSAGE_PAGE;
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
-      <Tray.Step key="days">
-        <StepHeader title="Delivery" />
+      <Tray.Step key="destination">
+        <StepHeader title="New Parcel" />
         <Tray.Body>
           <Tray.Section>
-            <FlagBadge code="gh" icon="house.fill" />
-            <Heading>Which days is Kofi home?</Heading>
-            <Copy>
-              Pick as many as you like. The courier in Accra takes the first one
-              that works.
-            </Copy>
-            <View style={{ paddingTop: 6 }}>
-              <WeekDays
-                days={days}
-                onToggle={toggle}
-                color={theme.action}
-                onColor={theme.onAction}
-                restColor={theme.surface}
-              />
-            </View>
+            <CountryOptions
+              codes={DESTINATIONS}
+              selected={destination}
+              onSelect={setDestination}
+            />
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>
@@ -94,78 +65,136 @@ export const MixedStepsTray = () => {
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="time">
-        <StepHeader title="From What Time?" back />
+      <Tray.Step key="box">
+        <StepHeader title="Pick a Box" back right={<SizesAction />} />
+        <BoxBody destination={destination} box={box} onSelect={setBox} />
+        <Tray.Footer>
+          <Action label="Continue" />
+        </Tray.Footer>
+      </Tray.Step>
+
+      <Tray.Step
+        key="recipient"
+        options={{ ...KEYBOARD, keyboardType: "default" }}
+      >
+        <StepHeader title="Recipient" back />
         <Tray.Body>
-          <Tray.Section style={{ gap: 10 }}>
-            {TIMES.map((row) => (
-              <View key={row[0]} style={{ flexDirection: "row", gap: 10 }}>
-                {row.map((item) => (
-                  <TimeSlot
-                    key={item}
-                    time={item}
-                    selected={item === time}
-                    onPress={() => setTime(item)}
-                  />
-                ))}
-              </View>
-            ))}
-            <FlagNote code="gh">
-              {time} in Accra is {IN_KINGSTON[time]} in Kingston.
-            </FlagNote>
-          </Tray.Section>
-        </Tray.Body>
-        <Tray.Footer>
-          <Action label="See the Details" />
-        </Tray.Footer>
-      </Tray.Step>
-
-      <Tray.Step key="details" options={FULL_SCREEN}>
-        <ScreenHeader />
-        <Tray.Body style={{ flex: 1 }}>
           <Tray.Section>
-            <ScreenTitle title="Your Delivery">
-              Kofi gets a text an hour before the courier is at the door.
-            </ScreenTitle>
-            <Route from={KINGSTON} to={ACCRA} />
-            <WeekDays
-              days={days}
-              color={theme.action}
-              onColor={theme.onAction}
-              restColor={theme.surface}
+            <Field
+              autoCapitalize="words"
+              autoFocus
+              lead={<Flag code={destination} size={26} />}
+              onChangeText={setTypedName}
+              placeholder={recipient.name}
+              value={typedName}
             />
-            <Group>
-              <Row label="Days" value={summary} />
-              <Row label="In Accra" value={`From ${time}`} />
-              <Row label="In Kingston" value={`From ${IN_KINGSTON[time]}`} />
-              <Row label="To pay" value={`$${countryOf("gh").price}`} />
-            </Group>
+            <Note>The courier checks it against their ID.</Note>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>
-          <Action label="Looks Good" />
+          <Action label="Continue" />
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="name" options={KEYBOARD}>
+      <Tray.Step
+        key="address"
+        options={{ ...KEYBOARD, keyboardType: "default" }}
+      >
+        <StepHeader title="Address" back />
+        <Tray.Body>
+          <Tray.Section>
+            <OnShow run={() => setDetailsPage(MESSAGE_PAGE)} />
+            <Field
+              autoCapitalize="words"
+              autoFocus
+              lead={<Flag code={destination} size={26} />}
+              multiline
+              onChangeText={setAddress}
+              placeholder={recipient.address}
+              value={address}
+            />
+            <Note>The courier calls when they reach the gate.</Note>
+          </Tray.Section>
+        </Tray.Body>
+        <Tray.Footer>
+          <Action label="Continue" />
+        </Tray.Footer>
+      </Tray.Step>
+
+      <Tray.Step
+        key="details"
+        options={{
+          ...(typesOnPage
+            ? FULL_SCREEN_KEYBOARD
+            : { ...FULL_SCREEN, ...KEYBOARD_ON_FOCUS }),
+          keyboardType: "default",
+        }}
+      >
+        <ScreenHeader progress right={<CountryInfo code={destination} />} />
+        <DetailsPages
+          destination={destination}
+          box={box}
+          name={name}
+          message={message}
+          onMessage={setMessage}
+          firstPage={detailsPage}
+        />
+        <Tray.Footer>
+          <PagesAction
+            labels={["Continue", "Looks Good"]}
+            inputPages={[MESSAGE_PAGE]}
+            onAdvance={() => setDetailsPage(REVIEW_PAGE)}
+          />
+        </Tray.Footer>
+      </Tray.Step>
+
+      <Tray.Step key="label" options={{ ...KEYBOARD, keyboardType: "default" }}>
         <StepHeader title="Name This Parcel" back />
         <Tray.Body>
           <Tray.Section>
             <Field
               autoCapitalize="sentences"
               autoFocus
-              lead={<Flag code="gh" size={26} />}
-              onChangeText={setName}
-              placeholder="Birthday box for Kofi"
-              value={name}
+              lead={<Flag code={destination} size={26} />}
+              onChangeText={setLabel}
+              placeholder="Birthday box"
+              value={label}
             />
-            <Note>Only you see it. It helps when you send more than one.</Note>
+            <Note>You see this name in your list of parcels.</Note>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>
-          <FinishAction
-            label={name.trim() ? "Save and Book" : "Skip and Book"}
-          />
+          <Action label="Book It" />
+        </Tray.Footer>
+      </Tray.Step>
+
+      <Tray.Step key="booked">
+        <StepHeader title="You're Booked" />
+        <Tray.Body>
+          <Tray.Section>
+            <FlagBadge code={destination} icon="checkmark" />
+            <Heading>See you tomorrow</Heading>
+            <Copy>
+              The courier comes between 9 AM and noon. Have the box taped shut
+              by then.
+            </Copy>
+            <Group>
+              <Row label="Parcel" value={label.trim() || "Birthday box"} />
+              <Row label="At the door" value={`In ${inDays(days)}`} />
+              <Row label="Total" value={`$${price + box.extra}`} strong />
+            </Group>
+          </Tray.Section>
+        </Tray.Body>
+        <Tray.Footer>
+          <FinishAction label="Done" />
+        </Tray.Footer>
+      </Tray.Step>
+
+      <Tray.Step key="sizes">
+        <StepHeader title="Box Sizes" back="box" />
+        <SizesBody destination={destination} />
+        <Tray.Footer>
+          <BackToBoxAction />
         </Tray.Footer>
       </Tray.Step>
     </Tray.Root>

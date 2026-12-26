@@ -1,10 +1,10 @@
 import { View } from "react-native";
-import * as Haptics from "expo-haptics";
 import {
   interpolate,
   type SharedValue,
   useDerivedValue,
 } from "react-native-reanimated";
+import { tick } from "@/shared/tray/haptics";
 import { PressableScale } from "@/shared/ui/pressable-scale";
 import { CleavePill } from "./cleave-pill";
 import { BUTTON_HEIGHT, BUTTON_WIDTH, COLLAPSED_RATIO, GAP } from "./metrics";
@@ -42,7 +42,6 @@ export const CleaveButtonView = ({
   };
   const isLastStep = totalSteps > 0 && step >= totalSteps - 1;
 
-  // the row is laid out once at its rest width, a live width moves both edges about the center
   const rowWidth = useDerivedValue(() =>
     widthValue ? widthValue.get() : restWidth,
   );
@@ -52,7 +51,6 @@ export const CleaveButtonView = ({
     Math.round(rowWidth.get() * COLLAPSED_RATIO),
   );
 
-  // the primary holds the right edge and gives up its left
   const primaryLeft = useDerivedValue(
     () =>
       rowRight.get() -
@@ -66,9 +64,9 @@ export const CleaveButtonView = ({
     () => rowRight.get() - collapsedWidth.get() - GAP,
   );
 
-  const handlePrimaryPress = async () => {
+  const handlePrimaryPress = () => {
     if (haptics) {
-      await Haptics.selectionAsync();
+      tick();
     }
 
     if (isLastStep && onFinish) {
@@ -79,9 +77,9 @@ export const CleaveButtonView = ({
     primary.onPress?.();
   };
 
-  const handleSecondaryPress = async () => {
+  const handleSecondaryPress = () => {
     if (haptics) {
-      await Haptics.selectionAsync();
+      tick();
     }
 
     secondary.onPress?.();
@@ -91,7 +89,6 @@ export const CleaveButtonView = ({
 
   return (
     <View style={{ width: restWidth, height }}>
-      {/* the secondary sits beneath the primary and is uncovered as it shrinks */}
       <View
         pointerEvents={split ? "auto" : "none"}
         style={{
@@ -123,7 +120,6 @@ export const CleaveButtonView = ({
           right: 0,
           height,
           overflow: "visible",
-          // the tap area changes once per step to free the secondary half
           width: split ? restCollapsedWidth : restWidth,
         }}
       >

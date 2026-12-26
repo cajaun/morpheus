@@ -19,7 +19,6 @@ export type PressableScaleProps = {
 
 const ANIMATION_DURATION = 250;
 
-// press-in starts on the touch-down frame, a quick tap releases in under 100 ms so a delayed press-in never shows
 const PRESS_IN_DURATION = 120;
 
 const TAP_MAX_DISTANCE = 8;

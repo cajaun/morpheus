@@ -3,7 +3,6 @@ import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { TrayKeyboardSticky } from "../keyboard-sticky";
 
-// page chrome slots apart from page content children
 export const TrayPagesHeaderSlot: React.FC<{
   children: React.ReactNode;
   shell?: boolean;
@@ -13,7 +12,7 @@ export const TrayPagesHeaderSlot: React.FC<{
 
 TrayPagesHeaderSlot.displayName = "TrayPagesHeader";
 
-// footer content with its authored styling, above the keyboard on a fullscreen keyboard step
+// sits above the keyboard on a fullscreen keyboard step
 export const TrayPagesFooterSlot: React.FC<{
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -39,7 +38,6 @@ export const TrayPagesFooterSlot: React.FC<{
 
 TrayPagesFooterSlot.displayName = "TrayPagesFooter";
 
-// identify typed page slots while parsing arbitrary children
 export const isElementOfType = <T,>(
   child: React.ReactNode,
   component: React.ComponentType<T>,

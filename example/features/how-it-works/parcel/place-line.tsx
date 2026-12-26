@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Note } from "@/features/how-it-works/kit/text";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { Note } from "@/shared/tray/text";
+import { useTrayTheme } from "@/shared/tray/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 import type { CountryCode } from "./countries";
 import { Flag } from "./flag";
 
-// a flag and two lines beside it, with a price or a number at the end
 export const PlaceLine = ({
   code,
   title,

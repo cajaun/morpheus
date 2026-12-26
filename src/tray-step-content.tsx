@@ -1,8 +1,8 @@
 export {
   resolveSettledTitleStartWidth,
   resolveTitleAnchor,
-  TrayHeaderTransitionRow,
-} from "./step-content/header-transition-row";
+} from "./step-content/header-title-motion";
+export { TrayHeaderTransitionRow } from "./step-content/header-transition-row";
 export {
   TrayRevealedStepContent,
   TrayStepContent,

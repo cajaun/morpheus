@@ -54,7 +54,7 @@ export const PresentedTrayRegion = ({
   const notifyRef = useRef(notifyContentCommitted);
   notifyRef.current = notifyContentCommitted;
 
-  // new step content mounts in this commit, so the sheet measures it before the frame
+  // new step content mounts in this commit so the sheet measures it before the frame
   useProfiledTrayLayoutEffect("core/presenter/regions/presented-tray-region#1", () => {
     if (region === "content" && payload.content != null) {
       // report the generation of the payload this region rendered

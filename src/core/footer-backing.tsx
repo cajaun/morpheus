@@ -9,7 +9,7 @@ import { TrayFooterFade } from "./footer-backdrop";
 
 type AnimatedStyle = React.ComponentProps<typeof Animated.View>["style"];
 
-// a zero-height anchor on the sheet's bottom edge, drawn inside the sheet so the sheet's own rounded edge clips what hangs from it, its frame follows the sheet's layout animation so it holds that edge while the sheet resizes
+// drawn inside the sheet so its rounded edge clips what hangs from this zero height anchor
 export const TraySheetBottomAnchor = ({
   style,
   children,
@@ -33,7 +33,7 @@ export const TraySheetBottomAnchor = ({
   );
 };
 
-// the fixed footer's backing, solid from its controls' top edge to its bottom with a fade above, so content passing behind the footer is covered without a second rounded edge over the sheet's
+// covers content behind the footer without a second rounded edge over the sheet's
 export const TrayFixedFooterBacking = ({
   color,
   frameStyle,

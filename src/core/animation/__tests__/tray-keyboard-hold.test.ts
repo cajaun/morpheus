@@ -1,15 +1,10 @@
-// plays a keyboard step frame by frame, the keyboard's part as iOS moves it and the frame as the layout animation gives it, and checks where the sheet's edges are on screen
+// plays a keyboard step frame by frame
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { AnimationObject, SharedValue } from "react-native-reanimated";
 import type { TrayKeyboardGate } from "../../transition/keyboard-gate";
-import {
-  createTrayLayoutFollowerTransition,
-  createTrayLayoutTransition,
-} from "../tray-layout";
-import {
-  endTrayKeyboardJourney,
-  isTrayKeyboardHoldSettled,
-} from "../with-tray-keyboard-hold";
+import { createTrayLayoutFollowerTransition } from "../tray-layout-follower";
+import { createTrayLayoutTransition } from "../tray-layout";
+import { endTrayKeyboardJourney, isTrayKeyboardHoldSettled } from "../tray-keyboard-journey";
 
 const mockCalls: (() => void)[] = [];
 
@@ -62,19 +57,17 @@ const shared = (value: number) => ({ value }) as SharedValue<number>;
 const travel = (ms: number) =>
   ms <= 0 ? 0 : 1 - (1 + 0.02324 * ms) * Math.exp(-0.02324 * ms);
 
-// Android reports the keyboard's position every frame and weighs both ends by it, iOS plays the way to the new end by itself
+// android reports the keyboard's position every frame and weighs both ends by it
 const createSheet = (height: number, keyboardUp: boolean, android = false) => {
   let frame = { originY: SCREEN - height, height };
   let anchorY = height;
   let animations: Record<string, AnimationObject<number>> = {};
   let anchor = null as AnimationObject<number> | null;
   let now = 1000;
-  // what iOS shows, the keyboard may turn around on its way
   let shown = keyboardUp ? 1 : 0;
   let move = { from: shown, to: shown, at: 0 };
-  // native offsets, up and down
   const native = { up: 0, down: 0 };
-  // iOS plays the offset from where it was to its value at the keyboard's end, only that end still moves it afterwards
+  // ios plays the offset from where it was to its value at the keyboard's end
   const nativeEnd = () => (move.to === 1 ? native.up : native.down);
   let offsetFrom = 0;
   const nativeShown = () =>
@@ -233,7 +226,7 @@ const createSheet = (height: number, keyboardUp: boolean, android = false) => {
       }
     }
 
-    // Reanimated ends a layout animation without drawing its last frame
+    // reanimated ends a layout animation without drawing its last frame
     if (Object.keys(animations).length > 0) {
       frame = next;
     }
@@ -259,7 +252,7 @@ const createSheet = (height: number, keyboardUp: boolean, android = false) => {
       now,
       top,
       edge,
-      // the clip draws the edge, so the sheet only has to reach it
+      // the clip draws the edge so the sheet only has to reach it
       reach: top + frame.height - edge,
       footer: top + anchorY - offset - edge,
       shown,
@@ -314,7 +307,6 @@ describe.each([
 
     expect(worstWay(frames.map(({ top }) => top))).toBeLessThan(0.01);
     frames.forEach(({ top, edge, shown, reach, footer }) => {
-      // both edges on one curve, whatever that curve is
       const done = up ? shown : 1 - shown;
       expect(edge - top).toBeCloseTo(from + (to - from) * done, 3);
       expect(reach).toBeGreaterThan(-0.5);
@@ -343,7 +335,6 @@ describe.each([
     expect(early.settled).toBe(false);
 
     if (!android) {
-      // the dip in the recordings, Android's layout clock already ends with the keyboard
       expect(early.by).toBeGreaterThan(0.25);
     }
 

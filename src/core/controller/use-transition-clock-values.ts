@@ -2,7 +2,6 @@ import { useSharedValue } from "react-native-reanimated";
 import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 import type { TrayTransitionContract } from "../../runtime/types";
 
-// shared values of the transition clock every participant syncs on
 export const useTransitionClockValues = (
   transitionContract: TrayTransitionContract | null | undefined,
 ) => {
@@ -21,7 +20,6 @@ export const useTransitionClockValues = (
   useProfiledTrayLayoutEffect(
     "useTrayController.syncTransitionValues",
     () => {
-      // exiting content reads the current transition descriptor
       transitionGenerationValue.value = transitionContract?.generation ?? 0;
       fullScreenChangedValue.value = transitionContract?.fullScreenChanged
         ? 1

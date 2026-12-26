@@ -2,7 +2,7 @@ import { logTrayEffectsBetween } from "../tray-layout-effect-profiler";
 
 export type TrayProfilerPhase = "mount" | "update" | "nested-update";
 
-// profiler samples keep their own timestamps, lifecycle marks use the JS clock
+// lifecycle marks use the js clock and profiler samples keep their own
 export type TrayStepReactRender = {
   phase: TrayProfilerPhase;
   actualDurationMs: number;
@@ -35,9 +35,9 @@ export type TrayStepTimingTrace = {
   snapshotReactRender?: TrayStepReactRenderSample;
   incomingReactRenderCount: number;
   snapshotReactRenderCount: number;
-  // React render time before the animation started
+  // react render time before the animation started
   blockingReactRenderMs: number;
-  // React commits during the animation
+  // react commits during the animation
   reactCommitsDuringLayout: number;
   keyboardIntentAt?: number;
   keyboardFocusRequestedAt?: number;
@@ -71,11 +71,11 @@ export type TrayStepTimingSummary = {
   blockingReactRenderMs: number;
   reactCommitsDuringLayout: number;
   keyboardIntentToFocusMs?: number;
-  // time from the step commit to the input's focus() call
+  // time from the step commit to the input's focus call
   renderedCommitToFocusRequestMs?: number;
-  // time from focus() to the input's onFocus event
+  // time from focus to the input's on focus event
   focusRequestToFocusMs?: number;
-  // what let a keyboard step's sheet start, gate timestamps use the UI clock so they stay out of the JS spans
+  // gate timestamps use the ui clock so they stay out of the js spans
   keyboardGateOpenedBy?:
     | "keyboard-start"
     | "keyboard-progress"
@@ -91,7 +91,7 @@ export const tracesByRootTrayId = new Map<string, TrayStepTimingTrace>();
 
 export const rootTrayIdByPresentedTrayId = new Map<string, string>();
 
-// generation of each root's last finished or replaced trace, a late mark from it cannot attach to the next trace
+// a late mark from a finished trace cannot attach to the next one
 export const retiredGenerationByRootTrayId = new Map<string, number>();
 
 export const retireTrace = (trace: TrayStepTimingTrace) => {
@@ -105,7 +105,6 @@ export const retireTrace = (trace: TrayStepTimingTrace) => {
   );
 };
 
-// one clock source for every step timing mark
 export const now = () => globalThis.performance?.now?.() ?? Date.now();
 
 export const round = (value: number) => Number(value.toFixed(2));
@@ -124,7 +123,7 @@ export const toRenderSummary = (
       }
     : undefined;
 
-// a mark attaches to the request that owns it, a later generation never mutates an older trace
+// a later generation never changes an older trace
 export const getTrace = (rootTrayId: string, transitionGeneration?: number) => {
   const trace = tracesByRootTrayId.get(rootTrayId);
 
@@ -169,7 +168,6 @@ export const setTraceTrayId = (trace: TrayStepTimingTrace, trayId: string) => {
   return true;
 };
 
-// keep the latest step timing summaries
 export const writeSummary = (summary: TrayStepTimingSummary) => {
   const timingGlobal = globalThis as typeof globalThis & {
     __TRAY_STEP_TIMINGS__?: TrayStepTimingSummary[];
@@ -270,7 +268,7 @@ export const tryFinishTrace = (rootTrayId: string) => {
   rootTrayIdByPresentedTrayId.delete(trace.trayId);
 
   console.log("[TrayStepPerf]", JSON.stringify(summary));
-  // the effects that ran between the request and the first frame of motion, the same breakdown opens print
+  // the effects that ran between the request and the first frame of motion
   logTrayEffectsBetween(
     `step "${trace.trayId}" generation=${trace.transitionGeneration} request->layoutStart`,
     trace.requestedAt,

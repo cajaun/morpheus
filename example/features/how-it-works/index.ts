@@ -27,7 +27,6 @@ import { scrollableForm } from "./demos/scrollable-form";
 import { scrollableList } from "./demos/scrollable-list";
 import { searchableList } from "./demos/searchable-list";
 
-// one tab each, a new demo needs a folder in demos and a line in the group it is about
 export const howItWorks: readonly DemoGroup[] = [
   {
     id: "footer",

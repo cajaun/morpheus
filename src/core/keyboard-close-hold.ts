@@ -1,12 +1,12 @@
-// a tray that gave up height to the keyboard closes at the size it has, it is held where it is before the keyboard is dismissed, so the keyboard leaves without giving the height back
+// a tray is held before the keyboard leaves so it closes at the size the keyboard gave it
 export type TrayKeyboardCloseHold = {
   // whether the keyboard covers part of the tray right now
   holds: () => boolean;
-  // holds the tray, then dismisses the keyboard, answers how far above its resting place the tray's top edge is
+  // returns how far above its resting place the tray's top edge is
   hold: () => number;
 };
 
-// the hold of each mounted tray, keyed by its root id
+// keyed by root tray id
 const holds = new Map<string, TrayKeyboardCloseHold>();
 
 export const registerTrayKeyboardCloseHold = (
@@ -22,7 +22,7 @@ export const registerTrayKeyboardCloseHold = (
   };
 };
 
-// a close that finds this true leaves the keyboard to holdTrayOnKeyboard
+// a close that finds this true leaves the dismissal to the hold
 export const isTrayHeldOnKeyboardClose = (trayId: string | null | undefined) =>
   trayId != null && holds.get(trayId)?.holds() === true;
 

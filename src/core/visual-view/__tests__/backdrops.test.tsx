@@ -1,4 +1,4 @@
-// the backdrop's dim while a tray opens, closes, or grows out of its trigger
+// the backdrop's dim while a tray opens
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
@@ -44,7 +44,7 @@ const renderBackdrop = (originProgress: number, progress: number) => {
 
 describe("tray backdrop", () => {
   it("dims with the tray's position when no trigger expansion is running", () => {
-    // origin progress rests at 1, so one backdrop serves every tray without a remount
+    // origin progress rests at 1 so one backdrop serves every tray without a remount
     expect(renderBackdrop(1, 0.4)).toBeCloseTo(0.4, 5);
   });
 
@@ -53,7 +53,7 @@ describe("tray backdrop", () => {
   });
 
   it("stays clear once a collapsed tray resets its expansion to rest", () => {
-    // closed position with origin progress reset to 1 is no dim, not a flash
+    // closed position with origin progress reset to 1 is no dim
     expect(renderBackdrop(1, 0)).toBe(0);
   });
 });

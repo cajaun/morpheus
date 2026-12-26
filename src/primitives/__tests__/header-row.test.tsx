@@ -5,7 +5,7 @@ import TestRenderer, { act } from "react-test-renderer";
 import { TrayHeaderRow } from "../header";
 import { TrayHeaderTransitionProvider } from "../header-transition-context";
 
-// animated header participants stay on Reanimated, static containers are plain native views kept unflattened
+// animated header participants stay on reanimated
 describe("TrayHeaderRow transition structure", () => {
   it("keeps animated layers animated and static containers as unflattened views", () => {
     let renderer: TestRenderer.ReactTestRenderer;
@@ -54,9 +54,8 @@ describe("TrayHeaderRow transition structure", () => {
 
     // title and action groups run the synchronized enter and exit motion
     expect(transitionLayers.length).toBe(2);
-    // the title layer and the two transition layers mount through Reanimated, static containers do not
+    // the title layer and the two transition layers mount through reanimated
     expect(reanimatedViews.length).toBe(3);
-    // row, title viewport and both control slots stay real native views
     expect(staticContainers.length).toBeGreaterThanOrEqual(4);
     // the row and the title layer report layout for title centering
     expect(rowWithLayout.length).toBeGreaterThanOrEqual(1);

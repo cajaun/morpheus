@@ -8,6 +8,5 @@ const TrayBackgroundScaleContext =
 export const TrayBackgroundScaleProvider =
   TrayBackgroundScaleContext.Provider;
 
-// the background scale fullscreen trays control
 export const useTrayBackgroundScale = () =>
   useContext(TrayBackgroundScaleContext);

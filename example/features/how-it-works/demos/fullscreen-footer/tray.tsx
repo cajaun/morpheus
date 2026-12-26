@@ -1,16 +1,16 @@
 import { useState } from "react";
 import type { SFSymbol } from "expo-symbols";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option } from "@/features/how-it-works/kit/option";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { ScreenList } from "@/features/how-it-works/kit/screen-list";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option } from "@/shared/tray/option";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { ScreenList } from "@/shared/tray/screen-list";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const CONTENTS: readonly { name: string; icon: SFSymbol }[] = [
   { name: "Clothes", icon: "tshirt" },
@@ -41,9 +41,7 @@ export const FullScreenFooterTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Customs" />
@@ -52,8 +50,8 @@ export const FullScreenFooterTray = () => {
             <FlagBadge code="ca" icon="doc.text.fill" />
             <Heading>Tell them what's inside</Heading>
             <Copy>
-              Anything that crosses a border needs a short list. We'll fill in
-              the form for you, so there's no paperwork.
+              Customs asks for a short list of what you pack. We fill in the
+              form for you.
             </Copy>
           </Tray.Section>
         </Tray.Body>
@@ -65,8 +63,8 @@ export const FullScreenFooterTray = () => {
       <Tray.Step key="contents" options={FULL_SCREEN}>
         <ScreenHeader />
         <ScreenList
-          title="What's in the box?"
-          detail="Pick everything that fits. You can change it until we collect it."
+          title="Pick the contents"
+          detail="Tap what you packed. You can change it until we collect it."
           gap={4}
           hasFooter
         >

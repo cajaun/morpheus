@@ -1,4 +1,4 @@
-// the per-open effect breakdown printed after each [TrayPerf] line
+// the per-open effect breakdown printed after each [tray perf] line
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";

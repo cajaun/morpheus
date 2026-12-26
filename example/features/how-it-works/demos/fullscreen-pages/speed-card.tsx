@@ -1,12 +1,9 @@
 import { Text, View } from "react-native";
-import * as Haptics from "expo-haptics";
-import {
-  SelectBackground,
-  SelectTick,
-} from "@/features/how-it-works/kit/selection";
-import { Note } from "@/features/how-it-works/kit/text";
+import { SelectBackground, SelectTick } from "@/shared/tray/selection";
+import { Note } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { tick } from "@/shared/tray/haptics";
+import { useTrayTheme } from "@/shared/tray/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 import { PressableScale } from "@/shared/ui/pressable-scale";
 import { SPEEDS } from "./pricing";
@@ -25,7 +22,7 @@ export const SpeedCard = ({
   return (
     <PressableScale
       onPress={() => {
-        void Haptics.selectionAsync();
+        tick();
         onPress();
       }}
       style={{ alignItems: "center", flex: 1, gap: 6 }}

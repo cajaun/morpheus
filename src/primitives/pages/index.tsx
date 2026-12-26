@@ -27,14 +27,13 @@ export { isTrayPageInRenderWindow } from "./model";
 
 type TrayPagesProps = {
   children: React.ReactNode;
-  // fade by default, slide moves pages a full width side by side
+  // slide moves pages a full width side by side
   contentTransition?: TrayContentTransition;
   initialPage?: number;
   style?: StyleProp<ViewStyle>;
   className?: string;
 };
 
-// page parsing, registration and animated page rendering
 const TrayPagesRoot: React.FC<TrayPagesProps> = ({
   children,
   initialPage = 0,
@@ -46,7 +45,7 @@ const TrayPagesRoot: React.FC<TrayPagesProps> = ({
   const totalPages = parsed.pages.length;
   const trayId = useTrayScope();
   const stepLayer = useTrayStepLayer();
-  // pages in a preloading tray belong to their layer's step, so a hidden step skips re-rendering on every step change
+  // a hidden step's pages belong to its own layer so they skip each step change
   const layerStepKey =
     trayId && stepLayer?.startsWith(`${trayId}-`)
       ? stepLayer.slice(trayId.length + 1)
@@ -66,7 +65,7 @@ const TrayPagesRoot: React.FC<TrayPagesProps> = ({
 
     return state.registry[trayId]?.steps[stepIndex]?.key ?? null;
   });
-  // pages read the imperative runtime commands, a full snapshot subscription would re-render the pages subtree on every shell write
+  // subscribing to a full snapshot would render the pages on each shell write
   const { registerTrayPages, requestPageTransition } = useTrayHostActions();
   const runtime = useTrayRuntimeStore();
   const pager = useTrayPagesTransition({

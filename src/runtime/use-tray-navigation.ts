@@ -1,230 +1,10 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { markTrayStepRequested } from "../telemetry/tray-step-timing";
 import { clampTrayStepIndex } from "./tray-step-index";
-import {
-  useTrayHostSelector,
-  useTrayRuntimeStore,
-  useTrayScope,
-} from "./tray-store-context";
-import type {
-  TrayHostStateValue,
-  TrayPagesRegistration,
-  TrayRegistration,
-  TrayStackEntry,
-} from "./types";
+import { useTrayRuntimeStore, useTrayScope } from "./tray-store-context";
+import { resolveTrayNavigationSnapshot } from "./tray-navigation-snapshot";
 
-type TrayNavigationSnapshot = {
-  registration: TrayRegistration | undefined;
-  activeTrayId: string | null;
-  stackEntry: TrayStackEntry | undefined;
-  parentPageControls: TrayPagesRegistration | null;
-  total: number;
-  isActive: boolean;
-  index: number;
-  activeStep: TrayRegistration["steps"][number] | undefined;
-  pageControls: TrayPagesRegistration | null;
-};
-
-// one stable navigation view per consumer so unrelated runtime writes skip extra subscriptions and selector runs
-const areTrayNavigationSnapshotsEquivalent = (
-  previous: TrayNavigationSnapshot,
-  next: TrayNavigationSnapshot,
-) =>
-  previous.registration === next.registration &&
-  previous.activeTrayId === next.activeTrayId &&
-  previous.parentPageControls === next.parentPageControls &&
-  previous.total === next.total &&
-  previous.isActive === next.isActive &&
-  previous.index === next.index &&
-  previous.activeStep === next.activeStep &&
-  previous.pageControls === next.pageControls;
-
-const createTrayNavigationSelector = (trayId: string) => {
-  let previousState: TrayHostStateValue | null = null;
-  let previousSnapshot: TrayNavigationSnapshot | null = null;
-
-  return (state: TrayHostStateValue) => {
-    if (state === previousState && previousSnapshot !== null) {
-      return previousSnapshot;
-    }
-
-    const nextSnapshot = resolveTrayNavigationSnapshot(state, trayId);
-
-    if (
-      previousSnapshot !== null &&
-      areTrayNavigationSnapshotsEquivalent(previousSnapshot, nextSnapshot)
-    ) {
-      previousState = state;
-      return previousSnapshot;
-    }
-
-    previousState = state;
-    previousSnapshot = nextSnapshot;
-    return nextSnapshot;
-  };
-};
-
-// action-only consumers read state at press time so a stable callback never captures stale step state
-const resolveTrayNavigationSnapshot = (
-  state: TrayHostStateValue,
-  trayId: string,
-): TrayNavigationSnapshot => {
-  const registration = state.registry[trayId];
-  const activeTrayId = state.activeTrayId;
-  const stackEntry = state.stack.find((entry) => entry.trayId === trayId);
-  const parentTrayId = stackEntry?.parentTrayId;
-  let parentPageControls: TrayPagesRegistration | null = null;
-
-  if (parentTrayId) {
-    const parentEntry = state.stack.find(
-      (entry) => entry.trayId === parentTrayId,
-    );
-    const parentRegistration = state.registry[parentTrayId];
-    const parentStep = parentRegistration?.steps[parentEntry?.index ?? 0];
-    const pages = parentRegistration?.pages;
-
-    if (
-      parentStep &&
-      pages?.stepKey === parentStep.key &&
-      !pages.hasFooter
-    ) {
-      parentPageControls = pages;
-    }
-  }
-
-  const total = registration?.steps.length ?? 0;
-  const isActive = activeTrayId === trayId;
-  const index = stackEntry
-    ? clampTrayStepIndex(stackEntry.index, total)
-    : 0;
-  const activeStep = registration?.steps[index];
-  const pageControls =
-    activeStep &&
-    registration?.pages?.stepKey === activeStep.key &&
-    !registration.pages.hasFooter
-      ? registration.pages
-      : null;
-
-  return {
-    registration,
-    activeTrayId,
-    stackEntry,
-    parentPageControls,
-    total,
-    isActive,
-    index,
-    activeStep,
-    pageControls,
-  };
-};
-
-export type TrayNavigationState = {
-  trayId: string;
-  isActive: boolean;
-  index: number;
-  total: number;
-  canGoNext: boolean;
-  canGoBack: boolean;
-  pageIndex: number | undefined;
-};
-
-const toTrayNavigationState = (
-  trayId: string,
-  snapshot: TrayNavigationSnapshot,
-): TrayNavigationState => {
-  const { pageControls, index, total, isActive } = snapshot;
-
-  return {
-    trayId,
-    isActive,
-    index,
-    total,
-    // page controls win so page navigation keeps the shell step stable
-    canGoNext: pageControls ? pageControls.canGoNext : index < total - 1,
-    canGoBack: pageControls ? pageControls.canGoBack : index > 0,
-    pageIndex: pageControls?.pageIndex,
-  };
-};
-
-const areTrayNavigationStatesEqual = (
-  previous: TrayNavigationState,
-  next: TrayNavigationState,
-) =>
-  previous.trayId === next.trayId &&
-  previous.isActive === next.isActive &&
-  previous.index === next.index &&
-  previous.total === next.total &&
-  previous.canGoNext === next.canGoNext &&
-  previous.canGoBack === next.canGoBack &&
-  previous.pageIndex === next.pageIndex;
-
-const selectWholeNavigationState = (state: TrayNavigationState) => state;
-
-// subscribe to navigation state with an optional selector, components that only navigate use useTrayNavigation()
-export function useTrayNavigationState(): TrayNavigationState;
-export function useTrayNavigationState<T>(
-  selector: (state: TrayNavigationState) => T,
-  isEqual?: (previous: T, next: T) => boolean,
-): T;
-export function useTrayNavigationState<T>(
-  selector?: (state: TrayNavigationState) => T,
-  isEqual?: (previous: T, next: T) => boolean,
-) {
-  const trayId = useTrayScope();
-
-  if (!trayId) {
-    throw new Error("Must be used within Tray.Root scope");
-  }
-
-  // keep the latest selector without changing the store selector identity
-  const selectorRef = useRef(selector);
-  const isEqualRef = useRef(isEqual);
-  selectorRef.current = selector;
-  isEqualRef.current = isEqual;
-
-  const storeSelector = useMemo(() => {
-    const selectNavigation = createTrayNavigationSelector(trayId);
-    let previousSnapshot: TrayNavigationSnapshot | null = null;
-    let previousState: TrayNavigationState | null = null;
-    let hasOutput = false;
-    let previousOutput: unknown;
-
-    return (state: TrayHostStateValue) => {
-      const snapshot = selectNavigation(state);
-
-      if (snapshot !== previousSnapshot || previousState === null) {
-        const nextState = toTrayNavigationState(trayId, snapshot);
-
-        previousState =
-          previousState !== null &&
-          areTrayNavigationStatesEqual(previousState, nextState)
-            ? previousState
-            : nextState;
-        previousSnapshot = snapshot;
-      }
-
-      const select = (selectorRef.current ??
-        selectWholeNavigationState) as (value: TrayNavigationState) => unknown;
-      const output = select(previousState);
-      const equal = (isEqualRef.current ?? Object.is) as (
-        a: unknown,
-        b: unknown,
-      ) => boolean;
-
-      if (hasOutput && equal(previousOutput, output)) {
-        return previousOutput;
-      }
-
-      hasOutput = true;
-      previousOutput = output;
-      return output;
-    };
-  }, [trayId]);
-
-  return useTrayHostSelector(storeSelector) as T | TrayNavigationState;
-}
-
-// navigation commands for the nearest tray, they subscribe to nothing and read the runtime snapshot at press time
+// commands subscribe to nothing and read the runtime at press time
 export const useTrayNavigation = () => {
   const trayId = useTrayScope();
   const store = useTrayRuntimeStore();
@@ -234,6 +14,7 @@ export const useTrayNavigation = () => {
     requestCloseActiveTray,
     nextStep,
     previousStep,
+    goToStep,
   } = store.actions;
 
   if (!trayId) {
@@ -319,6 +100,23 @@ export const useTrayNavigation = () => {
     previousStep();
   }, [previousStep, store, trayId]);
 
+  // leaves any pages of the current step behind
+  const goTo = useCallback(
+    (stepKey: string) => {
+      const { isActive, activeStep, registration } =
+        resolveTrayNavigationSnapshot(store.getState(), trayId);
+      const isAnotherStep =
+        activeStep?.key !== stepKey &&
+        registration?.steps.some(({ key }) => key === stepKey);
+
+      if (isActive && isAnotherStep) {
+        markTrayStepRequested(trayId);
+        goToStep(stepKey);
+      }
+    },
+    [goToStep, store, trayId],
+  );
+
   return useMemo(
     () => ({
       trayId,
@@ -328,18 +126,11 @@ export const useTrayNavigation = () => {
       requestClose,
       next,
       back,
+      goTo,
     }),
-    [
-      back,
-      close,
-      closeAndNextParentPage,
-      next,
-      open,
-      requestClose,
-      trayId,
-    ],
+    [back, close, closeAndNextParentPage, goTo, next, open, requestClose, trayId],
   );
 };
 
-// @deprecated since 3.0.0, useTrayNavigation is actions-only and replaces this hook
+// @deprecated use tray navigation is actions only and replaces this hook
 export const useTrayNavigationActions = useTrayNavigation;

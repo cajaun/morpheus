@@ -84,7 +84,6 @@ export const resolvePresenterTransitionScope = ({
   };
 };
 
-// registry state to the payload the shell presenter consumes
 export const createPresentedTray = ({
   entry,
   registration,
@@ -177,7 +176,7 @@ export const createPresentedTray = ({
     transition: registration.transition,
     containerStyle: stepOptions.style,
     className: stepOptions.className,
-    // the tray surface owns the shell background, footer styling is opt-in so the footer layer never forms a second surface
+    // footer styling is opt-in so the footer layer never forms a second surface
     footerStyle: stepOptions.footerStyle,
     stackIndex,
     visible: true,

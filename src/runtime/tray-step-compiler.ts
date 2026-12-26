@@ -31,7 +31,7 @@ const flattenChildren = (children: React.ReactNode): React.ReactNode[] => {
   return flattened;
 };
 
-// declarative steps compile, triggers stay in the rendered tree
+// steps compile while triggers stay in the rendered tree
 const isTrayStepElement = (
   child: React.ReactNode,
 ): child is React.ReactElement<TrayStepProps> =>
@@ -51,7 +51,7 @@ const compileStep = (
   const allChildren = flattenChildren(step.props.children).filter(
     (child) => child != null && typeof child !== "boolean",
   );
-  // a Tray.Footer anywhere in the step is the step's own footer
+  // a tray footer anywhere in the step is the step's own footer
   const footers = allChildren.filter(isTrayFooterElement);
   const authoredChildren = allChildren.filter(
     (child) => !isTrayFooterElement(child),

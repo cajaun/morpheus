@@ -27,7 +27,7 @@ type TraySectionProps = {
   withAction?: boolean;
   maxHeight?: number | `${number}%`;
   maxHeightRatio?: number;
-  // the color scrolled content dissolves into at the top edge, the step's footer color by default
+  // defaults to the step's footer color
   fadeColor?: ColorValue;
   // the scroll view of a scrollable section
   scrollRef?: React.Ref<ScrollView>;
@@ -38,7 +38,6 @@ type TraySectionProps = {
   contentClassName?: string;
 };
 
-// section height accepts several authoring styles and resolves to one layout unit
 const resolveHeight = (
   maxHeight?: number | `${number}%`,
   maxHeightRatio?: number,
@@ -48,13 +47,12 @@ const resolveHeight = (
     return SCREEN_HEIGHT * maxHeightRatio;
   }
 
-  // the fallback accepts ratios, pixels and percent strings
+  // the fallback accepts ratios and pixels and percent strings
   if (maxHeight !== undefined) {
     if (typeof maxHeight === "number") {
       // values at or below one are screen ratios
       if (maxHeight <= 1) return SCREEN_HEIGHT * maxHeight;
 
-      // larger numbers are pixel caps
       return maxHeight;
     }
 
@@ -67,7 +65,7 @@ const resolveHeight = (
   return undefined;
 };
 
-// the authored padding under a list's last row, before the room it needs to clear the footer
+// the last row still needs room to clear the footer
 const resolvePaddingBottom = (
   style: StyleProp<ViewStyle>,
   withAction: boolean,
@@ -83,7 +81,6 @@ const resolvePaddingBottom = (
       : 0;
 };
 
-// one primitive for static and scrollable sections keeps step markup uniform
 export const TraySection: React.FC<TraySectionProps> = ({
   children,
   scrollable = false,
@@ -102,7 +99,7 @@ export const TraySection: React.FC<TraySectionProps> = ({
   const height = resolveHeight(maxHeight, maxHeightRatio);
   const { hasFooter, fullScreen, footerStyle } = useTrayStepOptions();
   const footerColor = StyleSheet.flatten(footerStyle)?.backgroundColor;
-  // a sheet's footer dissolves content into its color, so a list scrolls on beneath it
+  // a sheet's footer dissolves content into its color so a list scrolls on beneath it
   const runsUnderFooter = hasFooter && !fullScreen && footerColor != null;
   const sectionChildren = withAction ? React.Children.toArray(children) : [];
   const actionChild = sectionChildren[sectionChildren.length - 1];
@@ -128,7 +125,7 @@ export const TraySection: React.FC<TraySectionProps> = ({
 
   if (scrollable) {
     return (
-      // without an authored height a sheet grows with its content until the tray's own limit, then the section scrolls
+      // a sheet without an authored height grows to the tray's limit before the section scrolls
       <View
         style={[
           height !== undefined
@@ -212,11 +209,11 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   actionSlotWithPreviousContent: {
-    // the base section gap is 16pt, 12pt more reaches the footer's 28pt action gap
+    // the base gap is 16pt and 12pt more reaches the footer's 28pt action gap
     marginTop: TRAY_SECTION_ACTION_GAP - TRAY_ITEM_GAP,
   },
   actionSlotWithoutPreviousContent: {
-    // the base section top padding is 24pt, 4pt more reaches the footer's 28pt action inset
+    // the base padding is 24pt and 4pt more reaches the footer's 28pt action inset
     marginTop: TRAY_SECTION_ACTION_GAP - TRAY_SECTION_PADDING_TOP,
   },
   scrollView: {

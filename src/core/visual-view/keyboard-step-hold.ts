@@ -1,4 +1,4 @@
-// a sheet step that brings up or puts away the keyboard changes the sheet's height on the keyboard's own animation, the sheet is laid out once at the taller of its two heights and a native-driven offset slides it behind its raised bottom edge, so the top and the bottom move on one curve, iOS plays them inside the keyboard's animation and Android as it reports the keyboard's position
+// the sheet lays out at the taller height and a native offset slides it on the keyboard's curve
 import { createContext, useCallback, useMemo, useRef, useState } from "react";
 import {
   Animated as RNAnimated,
@@ -23,14 +23,14 @@ import type {
 
 // the web has no keyboard to follow
 export const TRAY_KEYBOARD_HOLDS_LAYOUT = Platform.OS !== "web";
-// iOS gives the keyboard's end as it starts, Android its position on every frame
+// android reports the keyboard's position on each frame
 const REPORTS_KEYBOARD_FRAMES = Platform.OS === "android";
 
 type TrayClipGlideRef = {
   current: { value: RNAnimated.Value; to: number } | null;
 };
 
-// the fit region's side of a step that keeps the keyboard, see tray-keyboard-room
+// the fit region's side of a step that keeps the keyboard
 type TrayKeyboardRoomHandlers = {
   shifted: (room: number, change: number, back: number) => void;
   landed: () => void;
@@ -41,17 +41,17 @@ export type TrayKeyboardStepHold = {
   // how far the sheet is offset with the keyboard up and with it down
   up: RNAnimated.Value;
   down: RNAnimated.Value;
-  // the same distance taken back once the layout has it, so a sheet at rest is offset by nothing
+  // the same distance taken back once the layout has it so a sheet at rest is offset by nothing
   compensation: SharedValue<number>;
-  // the content's own offset inside the sheet, taken back by the safe area style
+  // the safe area style takes the content's own offset back
   contentUp: RNAnimated.Value;
   contentDown: RNAnimated.Value;
   // the sheet reaches past its bottom edge right now
   moving: boolean;
   layout?: TrayKeyboardLayoutHold;
-  // the clip that glides along with the shell, see keyboard-fit
+  // the clip that glides along with the shell
   clipGlideRef?: TrayClipGlideRef;
-  // the step whose sheet brings its room along, 0 for any other
+  // 0 for any step that brings no room along
   roomStepRef?: { current: number };
   roomHandlersRef?: { current: TrayKeyboardRoomHandlers | null };
 };
@@ -71,7 +71,7 @@ export const useTrayKeyboardStepHold = (
   const [contentUp] = useState(() => new RNAnimated.Value(0));
   const [contentDown] = useState(() => new RNAnimated.Value(0));
   const [tick] = useState(() => new RNAnimated.Value(0));
-  // a new object every time, so landing always renders
+  // a new object every time so landing always renders
   const [landed, setLanded] = useState({ generation: 0 });
   const stepGenerationRef = useRef(stepGeneration);
   stepGenerationRef.current = stepGeneration;
@@ -80,14 +80,14 @@ export const useTrayKeyboardStepHold = (
   const inFlightRef = useRef<
     "sheet" | "boundary" | "turned" | null
   >(null);
-  // what to start once native has the changed values, and the values it has not answered for yet
+  // waits for native to have the changed values
   const waitingRef = useRef<(() => void)[]>([]);
   const unansweredRef = useRef(new Set<RNAnimated.Value>());
   const aimRef = useRef(0);
   const clipGlideRef = useRef<{ value: RNAnimated.Value; to: number } | null>(
     null,
   );
-  // the end a native clock is on its way to, and the landing that waits for it
+  // the end a native clock is on its way to and the landing that waits for it
   const glideRef = useRef<{
     offset: number;
     contentOffset: number;
@@ -161,7 +161,7 @@ export const useTrayKeyboardStepHold = (
     };
   }, [contentDown, contentUp, down, startWaiting, up]);
 
-  // offsets the end the keyboard is heading for, which weighs nothing where it is now, so this moves nothing by itself, then starts the keyboard
+  // the end the keyboard is heading for weighs nothing now so this moves nothing by itself
   const aim = useCallback(
     (
       keyboardTarget: number,
@@ -176,11 +176,11 @@ export const useTrayKeyboardStepHold = (
         inFlightRef.current = nextContent === undefined ? "sheet" : "boundary";
       }
 
-      // laying out twice in one step aims twice, and the first keyboard request still counts
+      // laying out twice in one step aims twice and the first keyboard request still counts
       waitingRef.current.push(start);
 
       if (next === undefined && inFlightRef.current === "turned") {
-        // the keyboard is partway and both ends weigh something, they stay until it lands
+        // both ends weigh something while the keyboard is partway so they stay until it lands
         startWaiting();
         return;
       }
@@ -199,7 +199,7 @@ export const useTrayKeyboardStepHold = (
         return;
       }
 
-      // the values reach the main thread by a longer way than the keyboard's request, so the request waits for native to answer, setting a value also tells the listeners at once and that is not the answer
+      // the keyboard request waits for native to answer because the values take a longer way
       changed.forEach(([value, target]) => {
         unansweredRef.current.delete(value);
         value.setValue(target);
@@ -224,7 +224,7 @@ export const useTrayKeyboardStepHold = (
     [contentDown, contentUp, down, startWaiting, tick, up],
   );
 
-  // the layout has the new height, both ends rest on the same offset so a keyboard moving on its own changes nothing
+  // both ends rest on the same offset so a keyboard moving on its own changes nothing
   const settle = useCallback(
     (settledOffset: number, settledContentOffset: number) => {
       const glide = glideRef.current;
@@ -234,7 +234,7 @@ export const useTrayKeyboardStepHold = (
         glide.offset === settledOffset &&
         glide.contentOffset === settledContentOffset
       ) {
-        // the native clock may have a frame or two to go, the layout and the offset add up the same either way
+        // the layout and the offset add up the same while the native clock runs out
         glide.landed = true;
         return;
       }
@@ -252,7 +252,7 @@ export const useTrayKeyboardStepHold = (
     [contentDown, contentUp, down, up],
   );
 
-  // plays the offset on a native clock, for a fullscreen boundary with a keyboard that does not move
+  // for a fullscreen boundary with a keyboard that does not move
   const glide = useCallback(
     (nextOffset: number, nextContentOffset: number, onStarted: () => void) => {
       const next = {
@@ -305,7 +305,7 @@ export const useTrayKeyboardStepHold = (
     inFlightRef.current = "turned";
   }, []);
 
-  // a boundary that goes without native, its clip has nowhere to go
+  // a boundary that goes without native has nowhere to take its clip
   const passed = useCallback(() => {
     clipGlideRef.current?.value.setValue(clipGlideRef.current.to);
 
@@ -322,7 +322,7 @@ export const useTrayKeyboardStepHold = (
     }
   }, []);
 
-  // a fullscreen boundary takes the sheet's frame over in the middle of a sheet step, one boundary turning another around takes its offset along itself
+  // a fullscreen boundary takes the sheet's frame over in the middle of a sheet step
   const finish = useCallback(() => {
     if (inFlightRef.current !== "sheet") {
       return;

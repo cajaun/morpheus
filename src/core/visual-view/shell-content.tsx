@@ -75,7 +75,7 @@ export const TrayVisualShellContent = React.memo(
             visible={visible}
           />
         ) : null}
-        {/* one backdrop for every tray, origin progress rests at 1 outside a trigger expansion, so swapping backdrops never remounts one from a stale open position */}
+        {/* one backdrop for each tray so a swap never remounts it from a stale open position */}
         <TrayOriginTransitionBackdrop
           isRendered={renderedTrayId !== undefined}
           originProgress={surfaceProps.originProgress}

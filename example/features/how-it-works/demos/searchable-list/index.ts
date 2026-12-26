@@ -11,6 +11,6 @@ export const searchableList: Demo = {
   details: [
     ["Steps", "3"],
     ["Scrolls", "Step 2"],
-    ["Keyboard", "When you search"],
+    ["Keyboard", "On a tap"],
   ],
 };

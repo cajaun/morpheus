@@ -33,7 +33,6 @@ type Params = {
   visible: boolean;
 };
 
-// transition diagnostics keep lifecycle traces beside their state owners
 export const useTrayTransitionDiagnostics = ({
   fullScreen,
   isEnteringFullScreen,
@@ -101,7 +100,7 @@ export const useTrayTransitionDiagnostics = ({
   );
 
   useProfiledTrayEffect("core/controller/use-tray-transition-diagnostics#1", () => {
-    // the payload reads shared values on the UI thread, so build it when the log is written
+    // the payload reads shared values on the ui thread so build it when the log is written
     if (!visible || !isTrayDebugLoggingEnabled()) {
       return;
     }

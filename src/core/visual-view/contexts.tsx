@@ -1,9 +1,7 @@
 import React, { useMemo } from "react";
 import Animated, { type SharedValue } from "react-native-reanimated";
-import {
-  createTrayLayoutFollowerTransition,
-  createTrayLayoutTransition,
-} from "../animation/tray-layout";
+import { createTrayLayoutFollowerTransition } from "../animation/tray-layout-follower";
+import { createTrayLayoutTransition } from "../animation/tray-layout";
 import {
   type TrayKeyboardGate,
   type TrayTransitionStart,
@@ -41,7 +39,7 @@ export const TrayKeyboardStickyContext = React.createContext(false);
 // whether the current step is putting the keyboard away
 export const TrayKeyboardLeavingContext = React.createContext(false);
 
-// whether a fullscreen step's footer follows the keyboard, null outside a keyboard-capable tray
+// null outside a keyboard-capable tray
 export const TrayFullScreenKeyboardContext = React.createContext<
   boolean | null
 >(null);
@@ -50,13 +48,13 @@ export const TrayFullScreenKeyboardContext = React.createContext<
 export type TrayKeyboardBoundary = {
   // the shell rides the keyboard across it
   carries: boolean;
-  // the keyboard is up at both ends, so nothing of its own brings the shell to the height a sheet has above it
+  // nothing brings the shell to a sheet's height when the keyboard is up at both ends
   stays: boolean;
   // the shell is still between fullscreen and a sheet
   moving: boolean;
-  // the height the sheet is heading for, known before it gets there
+  // known before the sheet gets there
   sheetHeight: number | null;
-  // the mode at either end, the same one twice at rest
+  // the same mode twice at rest
   fromFullScreen: boolean;
   toFullScreen: boolean;
 };
@@ -79,11 +77,11 @@ export const NO_KEYBOARD_BOUNDARY_FULL_SCREEN: TrayKeyboardBoundary = {
 export const TrayKeyboardBoundaryContext =
   React.createContext<TrayKeyboardBoundary>(NO_KEYBOARD_BOUNDARY);
 
-// present under a keyboard-capable tray, the sheet layout waits on it for keyboard steps
+// the sheet layout waits on it for keyboard steps
 export const TrayKeyboardGateContext =
   React.createContext<TrayKeyboardGate | null>(null);
 
-// per-step transition values reach the few leaves that read them through context, so memoized surfaces in between skip with timing unchanged
+// per-step values reach their readers through context so memoized surfaces in between skip
 export type TrayShellTransitionValue = {
   contentMotionDirection: ReturnType<typeof resolveTrayContentMotionDirection>;
   contentSlide: TrayContentSlide;
@@ -98,7 +96,7 @@ export type TrayShellTransitionValue = {
 export const TrayShellTransitionContext =
   React.createContext<TrayShellTransitionValue | null>(null);
 
-// sheet-only frame values, the height lock and the step's sheet class, delivered past the memoized surface
+// sheet-only frame values pass the memoized surface through context
 export type TraySheetFrameValue = {
   presentationFrameStyle: React.ComponentProps<typeof Animated.View>["style"];
   renderedClassName?: string;
@@ -127,10 +125,10 @@ export const TraySheetFrameProvider = ({
 // the sheet view reads the layout config and flag from context so a change re-renders that view alone
 export const TraySheetLayoutAnimationContext = React.createContext(false);
 
-// the sheet's drag, opening and closing offset
+// carries the drag and the opening and closing offset
 export const TrayDragOffsetContext =
   React.createContext<SharedValue<number> | null>(null);
 
-// height of the fixed footer, read when the sheet limits its content height
+// read when the sheet limits its content height
 export const TrayFixedFooterHeightContext =
   React.createContext<SharedValue<number> | null>(null);

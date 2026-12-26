@@ -50,7 +50,6 @@ const HeaderRow = ({
   left: ReactNode;
   right: ReactNode;
   children: ReactNode;
-  // the title starts at the left edge when there is no button on that side
   start?: boolean;
 }) => (
   <View
@@ -87,7 +86,6 @@ const PageMarks = ({ index, count }: NonNullable<SkeletonStep["page"]>) => {
   );
 };
 
-// a fullscreen page's buttons sit 28 from the edge, 4 further out than its content
 const ScreenHeader = ({ frame }: { frame: Frame }) => (
   <View
     style={{
@@ -122,7 +120,6 @@ const SheetHeader = ({ frame, title }: { frame: Frame; title: number }) => {
   );
 };
 
-// one step laid out like the tray it stands for, it reports the height it came to and where its tap lands
 export const StepFrame = ({
   frame,
   clock,

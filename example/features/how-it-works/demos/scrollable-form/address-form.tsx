@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { KeyboardTypeOptions, TextInputProps } from "react-native";
 import { Tray, type TrayTextInputRef } from "react-native-morpheus";
-import { Field } from "@/features/how-it-works/kit/fields";
+import { Field } from "@/shared/tray/fields";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 
 const FIELDS = [
@@ -27,7 +27,6 @@ export type AddressKey = (typeof FIELDS)[number]["key"];
 
 export type Address = Record<AddressKey, string>;
 
-// the return key walks down the form, each field scrolls into view as it takes the keyboard
 export const AddressForm = ({
   address,
   onChange,
@@ -62,7 +61,6 @@ export const AddressForm = ({
               onSubmitEditing={() => inputs.current[index + 1]?.focus()}
               placeholder={field.placeholder}
               returnKeyType={isLast ? "done" : "next"}
-              // the keyboard stays up on the way to the next field
               submitBehavior={isLast ? "blurAndSubmit" : "submit"}
               value={address[field.key]}
             />

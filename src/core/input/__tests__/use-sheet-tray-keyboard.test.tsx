@@ -23,7 +23,7 @@ const Probe = (props: Params) => {
   return null;
 };
 
-// start on a keyboard-aware sheet step, then commit a sheet step change
+// start on a keyboard-aware sheet step then commit a sheet step change
 const changeStep = (next: Partial<Params>) => {
   const base: Params = {
     visible: true,

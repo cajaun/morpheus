@@ -225,7 +225,7 @@ describe("Tray", () => {
     expect(measure).toHaveBeenCalled();
     expect(mockContentLayoutHandler).not.toHaveBeenCalled();
 
-    // Fabric answers synchronously and the result flows through the onLayout path
+    // fabric answers synchronously and the result flows through the on layout path
     const callback = measure.mock.calls[0]![0] as (
       x: number,
       y: number,

@@ -4,10 +4,8 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useDrawing } from "../player/drawing-context";
 import { DRAG_DISTANCE, dragAt } from "../player/timing";
 
-// a picked row reaches past the text on both sides
 const BLEED = 14;
 
-// runs past the step's edge and moves with the drag
 export const ScrollArea = ({
   children,
   gap = 0,

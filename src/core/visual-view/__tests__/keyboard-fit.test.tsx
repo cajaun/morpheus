@@ -1,4 +1,4 @@
-// the numbers of a reference recording, a full-height tray on an 844pt screen and a 294pt keyboard
+// the numbers of a reference recording
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import React, { useContext } from "react";
 import TestRenderer, { act } from "react-test-renderer";
@@ -130,7 +130,6 @@ describe("tall sheet with the keyboard", () => {
     expect(seen.overlap).toBe(0);
 
     act(() => mockListeners.keyboardWillShow!({ height: KEYBOARD }));
-    // lifted 292, risen 24
     expect(seen.overlap).toBe(292 - 24);
 
     act(() => mockListeners.keyboardWillHide!({ height: 0 }));
@@ -242,7 +241,6 @@ describe("tall sheet with the keyboard", () => {
 
     it("waits for the sheet's own layout, whose room moves nothing", () => {
       const { hold, seen } = start();
-      // lifted 292, room for 24
       expect(seen.offset!()).toBeCloseTo(268);
 
       hold.roomStepRef!.current = 2;

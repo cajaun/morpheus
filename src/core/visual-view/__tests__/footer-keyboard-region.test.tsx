@@ -10,7 +10,6 @@ import {
   TrayStepOptionsProvider,
 } from "../../../runtime/tray-store-context";
 
-// a keyboard fully up, 300 points tall
 jest.mock("react-native-keyboard-controller", () => {
   const { Animated } = jest.requireActual("react-native") as typeof import("react-native");
   const height = new Animated.Value(-300);
@@ -68,7 +67,6 @@ describe("Tray.KeyboardSticky", () => {
 
   it("follows the keyboard on a fullscreen keyboard step only", () => {
     expect(offsets(sticky(true, true))).toEqual([-298]);
-    // a sheet moves as a whole, moving the control too would lift it twice
     expect(offsets(sticky(false, true))).toEqual([]);
     expect(offsets(sticky(true, false))).toEqual([]);
   });

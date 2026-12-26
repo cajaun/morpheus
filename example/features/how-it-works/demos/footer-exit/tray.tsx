@@ -1,17 +1,16 @@
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KINGSTON, TORONTO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-// the last step's rows are its buttons, so it has no footer
 const HandoverStep = () => {
   const { close } = useTrayNavigation();
 
@@ -42,13 +41,10 @@ const HandoverStep = () => {
   );
 };
 
-// the first two steps share a footer, it leaves with the second one's content as the tray gets short again
 export const FooterExitTray = () => {
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="arrived">
         <StepHeader title="It's Here" />
@@ -57,8 +53,8 @@ export const FooterExitTray = () => {
             <FlagBadge code="jm" icon="checkmark" />
             <Heading>Jordan sent you a parcel</Heading>
             <Copy>
-              It landed in Kingston this morning and it's already through
-              customs. There's nothing left to pay.
+              It landed in Kingston this morning and cleared customs. You have
+              nothing left to pay.
             </Copy>
           </Tray.Section>
         </Tray.Body>

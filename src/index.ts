@@ -17,7 +17,6 @@ import { TrayNested } from "./runtime/tray-nested";
 import { TrayRoot } from "./runtime/tray-root";
 import { TrayStep } from "./runtime/tray-step";
 
-// one export surface for screens
 export { TrayProvider } from "./core/tray-provider";
 export { useTrayOriginProgress } from "./core/tray-origin-progress";
 export { useTrayFooterWidth } from "./core/tray-footer-width";
@@ -52,7 +51,7 @@ export type { TrayTextInputRef } from "./primitives/text-input";
 export type { TrayRootProps } from "./runtime/tray-root";
 export { useOptionalTrayPages, useTrayPages } from "./pages-context";
 
-// typed by reference to each component so published types stay portable across React Native versions
+// typed by reference to each component so published types stay portable across react native versions
 type TrayNamespace = {
   Root: typeof TrayRoot;
   Nested: typeof TrayNested;
@@ -72,7 +71,6 @@ type TrayNamespace = {
   Step: typeof TrayStep;
 };
 
-// the namespace mirrors how tray authors think about a tray
 export const Tray: TrayNamespace = {
   Root: TrayRoot,
   Nested: TrayNested,

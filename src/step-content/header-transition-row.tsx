@@ -25,53 +25,12 @@ import {
 import { type TrayStepContentProps } from "./types";
 import { TrayStepContent } from "./step-content";
 import { useProfiledTrayEffect } from "../telemetry/tray-layout-effect-profiler";
-
-// the title's slide starts from the width on screen when a transition starts, a restart uses the previous frame's width so the title slides instead of jumping
-export const resolveSettledTitleStartWidth = (
-  progress: number,
-  previousProgress: number | null,
-  startWidth: number,
-  width: number,
-  previousWidth: number = width,
-) => {
-  "worklet";
-
-  const transitionRestarted =
-    previousProgress !== null && progress < previousProgress;
-
-  if (transitionRestarted) {
-    return previousWidth;
-  }
-
-  return progress >= 1 ? width : startWidth;
-};
-
-export const resolveCenteredTitleOffset = (
-  rowWidth: number,
-  titleWidth: number,
-) => {
-  "worklet";
-
-  return Math.max(0, (rowWidth - titleWidth) / 2);
-};
-
-// "center" lets layout center the title, a number is the left edge the slide is measured from
-export type TrayTitleAnchor = "center" | number;
-
-// a header that mounts centered needs no measured shift, one landing as the keyboard starts would be animated by iOS
-// its first title change pins the layer where layout had it, so the slide starts from the same place
-export const resolveTitleAnchor = ({
-  anchor,
-  titleChanged,
-  centered,
-  layoutOffset,
-}: {
-  anchor: TrayTitleAnchor;
-  titleChanged: boolean;
-  centered: boolean;
-  layoutOffset: number;
-}): TrayTitleAnchor =>
-  anchor === "center" && (titleChanged || !centered) ? layoutOffset : anchor;
+import {
+  type TrayTitleAnchor,
+  resolveTitleAnchor,
+  resolveCenteredTitleOffset,
+  resolveSettledTitleStartWidth,
+} from "./header-title-motion";
 
 export type TrayHeaderTransitionRowProps = {
   title: React.ReactNode;
@@ -109,7 +68,7 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   });
 
   if (nextAnchor !== anchor) {
-    // derived state, pinned in the commit that brings the new title
+    // pinned in the commit that brings the new title
     setAnchor(nextAnchor);
   }
 
@@ -117,9 +76,13 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   const rightIdentity = resolveHeaderActionIdentity(right);
   const actionTransitionKey = `${left == null ? "none" : (leftIdentity ?? "left")}:${right == null ? "none" : (rightIdentity ?? "right")}`;
 
-  useProfiledTrayEffect("step-content/header-transition-row#1", () => {
-    previousLeftVisibleRef.current = centered;
-  }, [centered]);
+  useProfiledTrayEffect(
+    "step-content/header-transition-row#1",
+    () => {
+      previousLeftVisibleRef.current = centered;
+    },
+    [centered],
+  );
 
   // keep the slide's source width equal to the on-screen width when a transition settles or restarts
   useAnimatedReaction(
@@ -184,7 +147,7 @@ export const TrayHeaderTransitionRowImpl: React.FC<
     titleWidth.value = nextWidth;
   };
 
-  // the title layer and the step content layers animate, static rows are plain Views with collapsable={false}
+  // static rows stay plain views because only the title and content layers animate
   return (
     <View
       collapsable={false}
@@ -245,7 +208,7 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   );
 };
 
-// one animated participant reading its own per-step transition so the row skips re-rendering a hidden header's animated view
+// reads its own transition so the row skips renders for a hidden header
 export const TrayHeaderTransitionLayer = ({
   stepKey,
   transition: fallbackTransition,
@@ -290,7 +253,7 @@ export const areTrayHeaderTransitionRowPropsEqual = (
   previous.right === next.right &&
   previous.style === next.style &&
   previous.className === next.className &&
-  // the row uses the step key, its layers read the flags so a flag change skips the animated title
+  // the layers read the flags so a flag change skips the animated title
   previous.transition.stepKey === next.transition.stepKey;
 
 // keep the participant mounted when the shell recreates actions with unchanged inputs

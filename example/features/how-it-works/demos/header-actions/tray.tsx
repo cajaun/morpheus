@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Perk } from "@/features/how-it-works/kit/perk";
-import {
-  HeaderAction,
-  StepHeader,
-} from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Perk } from "@/shared/tray/perk";
+import { HeaderAction, StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import {
   type CountryCode,
   countryOf,
@@ -15,12 +12,11 @@ import {
 } from "@/features/how-it-works/parcel/countries";
 import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const DESTINATIONS = ["ca", "gb", "gh", "br"] as const;
 
-// what each weight adds to the country's price
 const WEIGHTS = [
   ["Up to 5 kg", 0],
   ["Up to 10 kg", 10],
@@ -49,11 +45,12 @@ const CountryStep = ({
   );
 };
 
-// the right button steps on to the rules, back from there returns to the prices
 const RulesAction = () => {
   const { next } = useTrayNavigation();
 
-  return <HeaderAction icon="info" label="What can't go" onPress={next} />;
+  return (
+    <HeaderAction icon="info" label="Items we can't send" onPress={next} />
+  );
 };
 
 const BackAction = () => {
@@ -62,16 +59,13 @@ const BackAction = () => {
   return <Action label="Got It" onPress={back} />;
 };
 
-// the header holds back on the left and an action of the step's own on the right
 export const HeaderActionsTray = () => {
   const [country, setCountry] = useState<CountryCode>("ca");
   const { days, name, price } = countryOf(country);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="country">
         <StepHeader title="Price Guide" />
@@ -98,7 +92,7 @@ export const HeaderActionsTray = () => {
       </Tray.Step>
 
       <Tray.Step key="rules">
-        <StepHeader title="What Can't Go" back />
+        <StepHeader title="Not Allowed" back />
         <Tray.Body>
           <Tray.Section>
             <FlagBadge code={country} icon="xmark" />

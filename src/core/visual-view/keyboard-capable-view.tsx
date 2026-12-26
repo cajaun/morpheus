@@ -24,7 +24,7 @@ import {
   resolveKeyboardDismissTiming,
   resolveKeyboardSheetTransitionIntent,
 } from "../input/keyboard-transition";
-import { endTrayKeyboardJourney } from "../animation/with-tray-keyboard-hold";
+import { endTrayKeyboardJourney } from "../animation/tray-keyboard-journey";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
 import {
   TrayFullScreenKeyboardContext,
@@ -90,7 +90,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
     const holdGeneration = layoutHold.generation;
     // generation of a step that puts the keyboard away and has not dismissed it yet
     const pendingKeyboardDismissRef = useRef(0);
-    // a step that brings up the keyboard with its sheet, across the fullscreen boundary or from sheet to sheet, and the field waiting for that sheet
+    // the field waits for the sheet of the step that brings its keyboard up
     const carryGenerationRef = useRef(0);
     const holdsEnteringLayout =
       TRAY_KEYBOARD_HOLDS_LAYOUT &&
@@ -259,7 +259,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       [crossesFullScreen, finishStepHold],
     );
 
-    // arm on the step commit, the sheet layout starts frames later so the gate is armed before any check
+    // arm on the commit because the sheet layout starts frames later
     useProfiledTrayLayoutEffect("core/visual-view/keyboard-capable-view#2", () => {
       if (
         keyboardGateGeneration <= 0 ||
@@ -268,7 +268,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
         return;
       }
 
-      // the shell's layout participant exists exactly when sheet layout animation is on, see shell.tsx, a boundary always has its own clock
+      // a boundary always has its own clock
       const dismissTiming = resolveKeyboardDismissTiming({
         leavesKeyboard: keyboardGateTarget === 0,
         layoutParticipant: boundaryLeavesKeyboard || props.state.layoutEnabled,
@@ -334,7 +334,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       [gateInstrumented, reportKeyboardGate],
     );
 
-    // the keyboard start runs on the UI thread on the frame it moves, the frame sheet and content start on too
+    // the start runs on the ui thread on the frame the keyboard moves
     useGenericKeyboardHandler(
       {
         onStart: (event) => {

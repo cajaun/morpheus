@@ -3,7 +3,7 @@ import {
   TRAY_KEYBOARD_CURVE_FREQUENCY,
 } from "../constants";
 
-// a critically damped spring's travel after `seconds`
+// a critically damped spring's travel after seconds
 const springTravel = (seconds: number) => {
   "worklet";
 
@@ -12,7 +12,7 @@ const springTravel = (seconds: number) => {
   return 1 - (1 + phase) * Math.exp(-phase);
 };
 
-// the iOS keyboard's curve as a timing easing, scaled to land exactly on 1 at the end of its duration
+// the ios keyboard curve scaled to land on 1 at the end of its duration
 export const trayKeyboardEasing = (progress: number) => {
   "worklet";
 

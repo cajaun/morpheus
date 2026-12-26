@@ -4,6 +4,6 @@ import {
   TRAY_MAX_HEIGHT_TOP_GAP,
 } from "./constants";
 
-// the tallest a sheet gets, content past it scrolls
+// content past this height scrolls
 export const resolveMaxSheetHeight = (safeAreaTop: number) =>
   SCREEN_HEIGHT - HORIZONTAL_MARGIN - safeAreaTop - TRAY_MAX_HEIGHT_TOP_GAP;

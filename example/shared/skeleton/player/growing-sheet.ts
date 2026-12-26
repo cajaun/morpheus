@@ -1,9 +1,7 @@
 import { SHEET_MARGIN, SHEET_RADIUS } from "../metrics";
 
-// a button's place on the phone
 export type ButtonFrame = { height: number; inset: number; bottom: number };
 
-// a sheet's frame while it opens, sliding up from below or growing from a button
 export const openingSheet = (
   openness: number,
   height: number,
@@ -31,7 +29,6 @@ export const openingSheet = (
     bottom: between(button.bottom, SHEET_MARGIN),
     height: between(button.height, height),
     left: between(button.inset, SHEET_MARGIN),
-    // the button itself stands in for it while closed
     opacity: openness > 0 ? 1 : 0,
     right: between(button.inset, SHEET_MARGIN),
     transform: [{ translateY: 0 }],

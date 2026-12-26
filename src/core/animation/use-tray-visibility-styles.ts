@@ -31,7 +31,6 @@ const ZERO_CONTENT_PADDING_STYLE = {
   paddingTop: 0,
 };
 
-// surface content and footer visibility follow shell progress
 export const useTrayVisibilityStyles = ({
   originFrame,
   originProgress,
@@ -51,7 +50,7 @@ export const useTrayVisibilityStyles = ({
     [originProgress, shouldUseOriginTransition, surfaceOpacity],
   );
 
-  // one width for the footer row, the frame below lays the content out at it and useTrayFooterWidth hands it to the footer
+  // the footer content and the public width hook share this one width
   const footerContentWidth = useDerivedValue(() => {
     const sheetContentWidth =
       SCREEN_WIDTH -
@@ -64,14 +63,13 @@ export const useTrayVisibilityStyles = ({
     }
 
     const measuredOrigin = resolveCollapsedOriginFrame(originFrame?.value, 0);
-    // a measured trigger is the row's collapsed width, a footer origin without one starts on the sheet grid
+    // a measured trigger is the collapsed width while an unmeasured one starts on the sheet grid
     const collapsedWidth = measuredOrigin.measured
       ? measuredOrigin.width
       : transition?.origin === "fullScreenFooter"
         ? sheetContentWidth
         : measuredOrigin.width;
 
-    // footer content narrows from the trigger width to the sheet grid
     return interpolate(originProgress.value, [0, 1], [
       collapsedWidth,
       sheetContentWidth,

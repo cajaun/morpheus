@@ -1,25 +1,22 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { SearchField } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { SearchField } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
 import {
   LIST_CONTENT_STYLE,
   LIST_STYLE,
   ListRow,
   useTopOnSearch,
-} from "@/features/how-it-works/kit/list";
-import { Perk } from "@/features/how-it-works/kit/perk";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+} from "@/shared/tray/list";
+import { Perk } from "@/shared/tray/perk";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
-import {
-  KEYBOARD_ON_FOCUS,
-  useTrayStepOptions,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD_ON_FOCUS, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const CITIES = [
   ["Amsterdam", "Netherlands", "nl"],
@@ -106,16 +103,13 @@ const CityList = ({
   );
 };
 
-// the list gets shorter while the keyboard is up and the footer stays above it
 export const SearchableListTray = () => {
   const [city, setCity] = useState("Kingston");
   const [, countryName, country] = CITIES.find(([name]) => name === city)!;
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Drop-off" />

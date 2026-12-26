@@ -12,7 +12,6 @@ import type { useTrayPresentationState } from "./use-tray-presentation-state";
 
 type GeometryRefs = ReturnType<typeof useTrayGeometryOwnership>["refs"];
 
-// sheet content heights while a fullscreen boundary is entered or left
 export const useContentHeightCallbacks = ({
   activeTransitionRef,
   renderedFullScreenRef,
@@ -56,7 +55,7 @@ export const useContentHeightCallbacks = ({
   visible: boolean | undefined;
   fullScreen: boolean | undefined;
   presentationFullScreen: boolean;
-  // the tallest the whole sheet gets, footer included
+  // the limit includes the footer
   maxSheetHeight: number;
 }) => {
   const handleSheetContentHeightMeasured = useCallback(
@@ -123,7 +122,6 @@ export const useContentHeightCallbacks = ({
               ),
         );
 
-        // sheet mode trusts the measured content and the footer policy
         log("RESOLVE CONTENT HEIGHT", {
           trayId,
           measuredHeight,

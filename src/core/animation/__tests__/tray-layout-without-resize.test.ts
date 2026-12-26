@@ -1,7 +1,7 @@
-// a sheet step change at an unchanged height still starts, syncs and completes
+// a sheet step change at an unchanged height still starts
 import { describe, expect, it, jest } from "@jest/globals";
 import type { AnimationObject, SharedValue } from "react-native-reanimated";
-import { startTrayLayoutWithoutResize } from "../tray-layout";
+import { startTrayLayoutWithoutResize } from "../tray-layout-without-resize";
 
 jest.mock("react-native-reanimated", () => ({
   Easing: { bezier: jest.fn(() => () => 0) },

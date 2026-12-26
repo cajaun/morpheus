@@ -1,14 +1,10 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import {
-  LIST_CONTENT_STYLE,
-  LIST_STYLE,
-  ListRow,
-} from "@/features/how-it-works/kit/list";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { LIST_CONTENT_STYLE, LIST_STYLE, ListRow } from "@/shared/tray/list";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import {
   COUNTRIES,
   type CountryCode,
@@ -16,8 +12,8 @@ import {
 } from "@/features/how-it-works/parcel/countries";
 import { Flag, FlagStack } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const StartStep = () => {
   const { close, next } = useTrayNavigation();
@@ -28,8 +24,7 @@ const StartStep = () => {
         <FlagStack codes={["ca", "gb", "us", "br", "jp"]} />
         <Heading>See prices side by side</Heading>
         <Copy>
-          Sending to more than one place? Pick them all and we'll price them
-          together.
+          Pick the countries you send to and we'll price them together.
         </Copy>
         <Options>
           <Option
@@ -50,11 +45,9 @@ const StartStep = () => {
   );
 };
 
-// the list runs on under the footer and fades into it, the prices after it are as tall as what was picked
 export const MultiSelectListTray = () => {
   const [selected, setSelected] = useState<CountryCode[]>(["ca", "gb"]);
 
-  // nothing picked shows them all
   const priced = COUNTRIES.filter(
     ({ code }) => selected.length === 0 || selected.includes(code),
   );
@@ -68,9 +61,7 @@ export const MultiSelectListTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="start">
         <StepHeader title="Prices" />

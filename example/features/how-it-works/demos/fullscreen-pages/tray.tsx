@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row, SwitchRow } from "@/features/how-it-works/kit/group";
-import { PagesAction } from "@/features/how-it-works/kit/pages-action";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row, SwitchRow } from "@/shared/tray/group";
+import { PagesAction } from "@/shared/tray/pages-action";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import { KINGSTON, TORONTO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { PriceInfo } from "./price-info";
 import { EXTRA_KILOGRAM, INCLUDED, SPEEDS } from "./pricing";
 import { SpeedCard } from "./speed-card";
@@ -29,9 +29,7 @@ export const FullScreenPagesTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Book a Parcel" />
@@ -40,8 +38,8 @@ export const FullScreenPagesTray = () => {
             <Route from={KINGSTON} to={TORONTO} />
             <Heading>Three questions to go</Heading>
             <Copy>
-              How fast, how heavy, and when to tell you. You can change any of
-              it until we collect your parcel.
+              Pick a speed and tell us the weight. You can change both until we
+              collect your parcel.
             </Copy>
           </Tray.Section>
         </Tray.Body>
@@ -56,8 +54,8 @@ export const FullScreenPagesTray = () => {
           <Tray.Page className="flex-1">
             <Tray.Body style={{ flex: 1 }}>
               <Tray.Section>
-                <ScreenTitle title="How fast?">
-                  Both are tracked the whole way and covered up to $100.
+                <ScreenTitle title="Pick a speed">
+                  We track both the whole way and cover them up to $100.
                 </ScreenTitle>
                 <View style={{ flexDirection: "row", gap: 12 }}>
                   {SPEEDS.map((item) => (
@@ -76,7 +74,7 @@ export const FullScreenPagesTray = () => {
           <Tray.Page className="flex-1">
             <Tray.Body style={{ flex: 1 }}>
               <Tray.Section>
-                <ScreenTitle title="How heavy?">
+                <ScreenTitle title="Set the weight">
                   A close guess is fine. We weigh it again at your door.
                 </ScreenTitle>
                 <WeightPicker weight={weight} onChange={setWeight} />

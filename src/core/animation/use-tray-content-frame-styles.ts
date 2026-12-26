@@ -18,12 +18,11 @@ import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   type TrayFrameStyleParams,
 } from "./frame-style-params";
-import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
+import { resolveTrayKeyboardHeldTop } from "./tray-keyboard-journey";
 
-// a trigger-origin sheet lays its content out once at the sheet width, the morphing shell is a centered window over it
+// content lays out once at the sheet width while the morphing shell is a window over it
 const ORIGIN_CONTENT_WIDTH = SCREEN_WIDTH - HORIZONTAL_MARGIN * 2;
 
-// content, viewport and header frames across sheet steps and fullscreen boundaries
 export const useTrayContentFrameStyles = (
   params: TrayFrameStyleParams,
   {
@@ -65,7 +64,7 @@ export const useTrayContentFrameStyles = (
         : surfaceOpacity.value;
 
     if (!fullScreenBoundaryTransition) {
-      // text never rewraps while the shell narrows or widens, so the measured height holds at every frame of the morph
+      // text never rewraps as the shell narrows so the measured height holds through the morph
       const pinsOriginWidth = shouldUseOriginTransition && !fullScreen;
 
       // a complete neutral sheet frame makes recycled native views release boundary position and width
@@ -198,7 +197,7 @@ export const useTrayContentFrameStyles = (
         sourceContentHeight !== undefined && sourceContentHeight > 0
           ? sourceContentHeight
           : undefined,
-      // the fullscreen source keeps its flex viewport until the target sheet commits, then the target measures its intrinsic height without clipping the outgoing content
+      // the source keeps its flex viewport until the target commits so outgoing content is never clipped
       targetSheetMeasurementPending:
         targetSheetMeasurementPending && !fullScreen,
     });

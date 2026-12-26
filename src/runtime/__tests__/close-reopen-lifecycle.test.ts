@@ -1,4 +1,4 @@
-// a close cut short by a reopen still ends in the ledger, the reopen marks it interrupted
+// a close cut short by a reopen still ends in the ledger
 import { describe, expect, it } from "@jest/globals";
 import { createTrayRuntimeStore } from "../store/create-tray-runtime-store";
 

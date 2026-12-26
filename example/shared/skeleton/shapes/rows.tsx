@@ -3,7 +3,6 @@ import { useSkeletonColors } from "../colors";
 import { Card, Divider, Dot, Inline } from "./blocks";
 import { Bar } from "./text";
 
-// a row to pick or a card that leads somewhere, a picked one shows its tick
 export const Choice = ({
   title,
   detail,
@@ -13,7 +12,6 @@ export const Choice = ({
 }: {
   title: number;
   detail?: number;
-  // the size of its icon or flag
   lead?: number;
   leadWidth?: number;
   selected?: boolean;
@@ -47,7 +45,6 @@ export const Choice = ({
   );
 };
 
-// a card of labels and their values
 export const ValueRows = ({
   rows,
 }: {
@@ -72,7 +69,6 @@ export const ValueRows = ({
   </Card>
 );
 
-// an icon and a line with nothing around them
 export const Bullet = ({ width }: { width: number }) => (
   <Inline gap={14}>
     <View style={{ height: 28, justifyContent: "center", width: 32 }}>
@@ -82,7 +78,6 @@ export const Bullet = ({ width }: { width: number }) => (
   </Inline>
 );
 
-// one line of a long list
 export const ListLine = ({
   title,
   detail,

@@ -1,17 +1,16 @@
 import { useState } from "react";
-import * as Haptics from "expo-haptics";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action } from "@/features/how-it-works/kit/actions";
-import { CodeField } from "@/features/how-it-works/kit/code-field/code-field";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+import { Action } from "@/shared/tray/actions";
+import { CodeField } from "@/shared/tray/code-field/code-field";
+import { Field } from "@/shared/tray/fields";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import { Flag, FlagNote } from "@/features/how-it-works/parcel/flag";
 import { NotificationCard } from "@/features/how-it-works/parcel/notification-card";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { buzzError } from "@/shared/tray/haptics";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-// the code in the notification on the first step
 const CODE = "482160";
 
 const ConfirmAction = ({
@@ -26,7 +25,6 @@ const ConfirmAction = ({
   return <Action label="Confirm" onPress={code === CODE ? close : onReject} />;
 };
 
-// the keyboard stays up between the two typing steps
 export const KeyboardHandoffTray = () => {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -34,7 +32,7 @@ export const KeyboardHandoffTray = () => {
   const [rejected, setRejected] = useState(false);
 
   const reject = () => {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    buzzError();
     setCode("");
     setRejected(true);
     setRejections((count) => count + 1);
@@ -42,9 +40,7 @@ export const KeyboardHandoffTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Delivery Code" />
@@ -57,7 +53,7 @@ export const KeyboardHandoffTray = () => {
               body="Give the courier 482 160"
               time="now"
             />
-            <Heading>Only you can take it</Heading>
+            <Heading>The courier knows it's you</Heading>
             <Copy>
               We text you a code when the courier arrives. They ask for it
               before they hand anything over.
@@ -83,7 +79,7 @@ export const KeyboardHandoffTray = () => {
               placeholder="(876) 555-0142"
               value={phone}
             />
-            <Note>The courier can call it, but never sees it.</Note>
+            <Note>We hide it when the courier calls you.</Note>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

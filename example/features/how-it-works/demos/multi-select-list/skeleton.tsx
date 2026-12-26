@@ -13,7 +13,6 @@ import {
   Tap,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 66,
@@ -21,7 +20,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <FlagStackShape count={5} />
         <Heading width={212} />
-        <Lines widths={[290, 292, 80]} />
+        <Lines widths={[303, 223]} />
         <Stack gap={10}>
           <Choice title={116} detail={172} />
           <Tap>

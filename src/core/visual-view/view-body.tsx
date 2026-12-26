@@ -11,7 +11,7 @@ import { TrayVisualShell } from "./shell";
 
 export const NOOP_TRAY_CLOSE = () => {};
 
-// keyboard and interaction changes reach their consumers without rerunning the shell's animation policy
+// keyboard changes reach their consumers without rerunning the shell's animation policy
 export const TrayVisualViewBody = React.memo(
   ({ keyboardStickyEnabled, ...props }: TrayVisualViewBodyProps) => {
     const {

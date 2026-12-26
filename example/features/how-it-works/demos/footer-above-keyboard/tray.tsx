@@ -4,19 +4,19 @@ import {
   useTrayNavigation,
   useTrayNavigationState,
 } from "react-native-morpheus";
-import { Action } from "@/features/how-it-works/kit/actions";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Note } from "@/features/how-it-works/kit/text";
+import { Action } from "@/shared/tray/actions";
+import { Field } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Note } from "@/shared/tray/text";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
 import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const LABELS = [
   "Continue",
@@ -36,7 +36,6 @@ type Destination = keyof typeof PEOPLE;
 
 const DESTINATIONS = ["ca", "gb", "jp"] as const;
 
-// express halves the days and adds a flat price
 const EXPRESS_PRICE = 17;
 
 const speedsTo = (country: Destination) => {
@@ -53,7 +52,6 @@ const speedsTo = (country: Destination) => {
   ] as const;
 };
 
-// one footer on the root, it rides up and down with the keyboard between steps
 const BookingFooter = () => {
   const { close, next } = useTrayNavigation();
   const { index, total } = useTrayNavigationState();
@@ -81,12 +79,10 @@ export const FooterAboveKeyboardTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()} footer={FOOTER}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="country">
-        <StepHeader title="Where To?" />
+        <StepHeader title="Destination" />
         <Tray.Body>
           <Tray.Section>
             <CountryOptions
@@ -99,7 +95,7 @@ export const FooterAboveKeyboardTray = () => {
       </Tray.Step>
 
       <Tray.Step key="speed">
-        <StepHeader title="How Fast?" back />
+        <StepHeader title="Speed" back />
         <Tray.Body>
           <Tray.Section>
             <Options>
@@ -119,7 +115,7 @@ export const FooterAboveKeyboardTray = () => {
       </Tray.Step>
 
       <Tray.Step key="name" options={{ ...KEYBOARD, keyboardType: "default" }}>
-        <StepHeader title="Who's It For?" back />
+        <StepHeader title="Recipient" back />
         <Tray.Body>
           <Tray.Section>
             <Field

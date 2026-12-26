@@ -1,12 +1,11 @@
 import { Text, View } from "react-native";
 import { type SFSymbol, SymbolView } from "expo-symbols";
-import { Note } from "@/features/how-it-works/kit/text";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { Note } from "@/shared/tray/text";
+import { useTrayTheme } from "@/shared/tray/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 import type { CountryCode } from "./countries";
 import { Flag } from "./flag";
 
-// a notification the way the lock screen shows it
 export const NotificationCard = ({
   icon,
   country,
@@ -15,7 +14,6 @@ export const NotificationCard = ({
   time,
 }: {
   icon: SFSymbol;
-  // its flag stands in for the icon
   country?: CountryCode;
   title: string;
   body: string;

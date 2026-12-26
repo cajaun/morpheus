@@ -78,7 +78,7 @@ export const resolveTrayAnimationContract = ({
     ? transition
     : null,
   isFirstRender: previousIndex === undefined,
-  // the established visual policy holds while the transition also carries the navigation edge
+  // the visual policy holds while the transition also carries the navigation edge
   fullScreenBoundaryExit: hasAdjacentFullScreenBoundary(
     registration,
     endpoint.stepIndex,

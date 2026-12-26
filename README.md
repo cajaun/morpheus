@@ -1,11 +1,11 @@
 # Morpheus
 
-A morphing, multi-step tray for React Native and Expo. Morpheus supports sheet-to-sheet transitions, fullscreen flows, nested trays, keyboard-aware steps, tray pages, shared headers and footers, trigger-origin expansion, and explicit transition lifecycle contracts.
+Morpheus is a tray library for React Native and Expo. You write the steps, and Morpheus moves one tray between them. You can grow a tray into a full page, bring up the keyboard with it or open a second tray on top.
 
 ## Installation
 
 ```sh
-npm install react-native-morpheus \
+npx expo install react-native-morpheus \
   expo-haptics \
   react-native-gesture-handler \
   react-native-keyboard-controller \
@@ -14,29 +14,24 @@ npm install react-native-morpheus \
   react-native-worklets
 ```
 
-Morpheus treats React, React Native, and the native integration libraries above as peer dependencies. Follow each native dependency's installation instructions for your React Native or Expo version.
-
-### Requirements
-
-Morpheus 3.0 requires React 19.2 or newer, which means React Native 0.83 or
-newer (Expo SDK 55 or newer). Older setups can stay on Morpheus 2.x.
+Your app owns these peer dependencies. Follow the setup steps each one gives for your React Native or Expo version.
 
 | Package | Minimum |
 | --- | --- |
 | `react` | 19.2.0 |
-| `react-native` | 0.83.0 (New Architecture) |
+| `react-native` | 0.83.0 with the New Architecture |
 | `react-native-reanimated` | 4.2.0 |
 | `react-native-worklets` | 0.7.0 |
-| `react-native-gesture-handler` | 2.30.0 (3.x supported) |
+| `react-native-gesture-handler` | 2.30.0 |
 | `react-native-keyboard-controller` | 1.20.0 |
 | `react-native-safe-area-context` | 5.6.0 |
 | `expo-haptics` | 55.0.0 |
 
-On Expo, `npx expo install` picks versions that match your SDK.
+Expo SDK 55 is the first SDK that meets these versions. Use Morpheus 2.x on an older one.
 
 ## App setup
 
-Place `TrayProvider` inside the gesture-handler and keyboard providers. The presenter is mounted once by `TrayProvider`; individual trays only register their steps and render a trigger.
+Put `TrayProvider` inside the gesture handler and keyboard providers. You need one provider for the whole app.
 
 ```tsx
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -54,304 +49,196 @@ export function App() {
 }
 ```
 
-Ensure Reanimated and Worklets are configured for the versions used by your application.
+## Your first tray
 
-## Basic tray
+`Tray.Root` holds a trigger and the steps. You move between steps with `useTrayNavigation`.
 
 ```tsx
 import { Text } from "react-native";
-import {
-  Tray,
-  useTrayNavigation,
-  useTrayNavigationState,
-} from "react-native-morpheus";
+import { Tray, useTrayNavigation } from "react-native-morpheus";
 
-function TrayFooter() {
-  const { next, close } = useTrayNavigation();
-  const isLastStep = useTrayNavigationState(
-    (state) => state.index >= state.total - 1,
-  );
-
-  return (
-    <Tray.Footer>
-      <Tray.PrimaryButton
-        onPress={isLastStep ? close : next}
-        style={{ backgroundColor: "#9896FF" }}
-      >
-        <Text
-          style={{
-            color: "white",
-            fontSize: 23,
-            lineHeight: 28,
-            fontWeight: "700",
-          }}
-        >
-          Continue
-        </Text>
-      </Tray.PrimaryButton>
-    </Tray.Footer>
-  );
-}
-
-function BackAction() {
-  const { back } = useTrayNavigation();
-
-  return (
-    <Tray.HeaderButton onPress={back}>
-      <Text style={{ color: "#787878", fontSize: 28, lineHeight: 28 }}>
-        ‹
-      </Text>
-    </Tray.HeaderButton>
-  );
-}
-
-function StepHeader({
-  title,
-  canGoBack = false,
-}: {
-  title: string;
-  canGoBack?: boolean;
-}) {
-  const { close } = useTrayNavigation();
+function StepHeader({ title, back = false }: { title: string; back?: boolean }) {
+  const navigation = useTrayNavigation();
 
   return (
     <Tray.Header withSeparator>
       <Tray.HeaderRow
-        left={canGoBack ? <BackAction /> : undefined}
+        left={
+          back ? (
+            <Tray.HeaderButton onPress={navigation.back}>
+              <Text>‹</Text>
+            </Tray.HeaderButton>
+          ) : undefined
+        }
         right={
-          canGoBack ? undefined : (
-            <Tray.HeaderButton onPress={close}>
-              <Text style={{ color: "#787878", fontSize: 24 }}>×</Text>
+          back ? undefined : (
+            <Tray.HeaderButton onPress={navigation.close}>
+              <Text>×</Text>
             </Tray.HeaderButton>
           )
         }
       >
-        <Text
-          style={{
-            fontSize: 25,
-            lineHeight: 30,
-            letterSpacing: 0.2,
-            fontWeight: "600",
-          }}
-        >
-          {title}
-        </Text>
+        <Text style={{ fontSize: 25, fontWeight: "600" }}>{title}</Text>
       </Tray.HeaderRow>
     </Tray.Header>
   );
 }
 
-export function ProfileTray() {
+function Button({ label, onPress }: { label: string; onPress?: () => void }) {
+  const { next } = useTrayNavigation();
+
   return (
-    <Tray.Root footer={<TrayFooter />}>
+    <Tray.PrimaryButton
+      onPress={onPress ?? next}
+      style={{ backgroundColor: "black" }}
+    >
+      <Text style={{ color: "white", fontSize: 21 }}>{label}</Text>
+    </Tray.PrimaryButton>
+  );
+}
+
+function DoneButton() {
+  const { close } = useTrayNavigation();
+
+  return <Button label="Done" onPress={close} />;
+}
+
+export function ParcelTray() {
+  return (
+    <Tray.Root>
       <Tray.Trigger>
-        <Text>Open profile</Text>
+        <Text>Send a parcel</Text>
       </Tray.Trigger>
 
-      <Tray.Step>
-        <StepHeader title="Content One" />
+      <Tray.Step key="send">
+        <StepHeader title="Send a Parcel" />
         <Tray.Body>
           <Tray.Section>
-            <Text style={{ fontSize: 23, lineHeight: 28, fontWeight: "700" }}>
-              This is a test title
-            </Text>
-            <Text style={{ fontSize: 23, lineHeight: 28 }}>
-              This is some example test that spans over multiple lines bla bla
-              bla test test test many words. This is a new sentence and we'll
-              see how that fares too.
-            </Text>
+            <Text>We collect it from your door tomorrow.</Text>
           </Tray.Section>
         </Tray.Body>
+        <Tray.Footer>
+          <Button label="Continue" />
+        </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step>
-        <StepHeader title="Content Two" canGoBack />
+      <Tray.Step key="booked">
+        <StepHeader title="You're Booked" back />
         <Tray.Body>
           <Tray.Section>
-            <Text style={{ fontSize: 23, lineHeight: 28, fontWeight: "700" }}>
-              Different heading
-            </Text>
-            <Text style={{ fontSize: 23, lineHeight: 28 }}>
-              Here's a lot more text. Lorem ipsum dolor amet. Lorem ipsum dolor
-              amet. Lorem ipsum dolor amet. Lorem ipsum dolor amet. Lorem
-              ipsum dolor amet. Lorem ipsum dolor amet.
-            </Text>
-            <Text style={{ fontSize: 23, lineHeight: 28 }}>
-              This is some example test that spans over multiple lines bla bla
-              bla test test test many words. This is a new sentence and we'll
-              see how that fares too.
-            </Text>
+            <Text>The courier comes between 9 AM and noon.</Text>
           </Tray.Section>
         </Tray.Body>
-      </Tray.Step>
-
-      <Tray.Step>
-        <StepHeader title="Content Three" canGoBack />
-        <Tray.Body>
-          <Tray.Section>
-            <Text style={{ fontSize: 23, lineHeight: 28, fontWeight: "700" }}>
-              Another heading
-            </Text>
-            <Text style={{ fontSize: 23, lineHeight: 28 }}>
-              Lorem ipsum dolor amet. Lorem ipsum dolor amet. Lorem ipsum dolor
-              amet. Lorem ipsum dolor amet. Lorem ipsum dolor amet.
-            </Text>
-            <Text style={{ fontSize: 23, lineHeight: 28 }}>
-              This is some example test that spans over multiple lines bla bla
-              bla test test test many words. This is a new sentence and we'll
-              see how that fares too.
-            </Text>
-          </Tray.Section>
-        </Tray.Body>
+        <Tray.Footer>
+          <DoneButton />
+        </Tray.Footer>
       </Tray.Step>
     </Tray.Root>
   );
 }
 ```
 
-## Step footers
+## Navigation
 
-Each step can declare its own footer by placing a `Tray.Footer` directly inside
-`Tray.Step`, after the step's content. The footer stays pinned to the bottom of
-the sheet, and the sheet reserves room for it.
+`useTrayNavigation` returns `next`, `back`, `goTo`, `close`, `requestClose`, `open` and `closeAndNextParentPage`. `goTo("sizes")` jumps to the step with that key in one move. The hook holds no state, so a component that calls it skips the render on a step change.
 
-```tsx
-<Tray.Root>
-  <Tray.Step>
-    <StepHeader title="Details" />
-    <DetailsBody />
-    <Tray.Footer>
-      <ContinueButton label="Continue" />
-    </Tray.Footer>
-  </Tray.Step>
-
-  <Tray.Step>
-    <StepHeader title="Review" canGoBack />
-    <ReviewBody />
-    <Tray.Footer>
-      <ContinueButton label="Done" />
-    </Tray.Footer>
-  </Tray.Step>
-
-  <Tray.Step>
-    <StepHeader title="All set" canGoBack />
-    <DoneBody />
-  </Tray.Step>
-</Tray.Root>
-```
-
-- **Consecutive footers stay on screen.** When two neighbouring steps both have a
-  footer, the footer stays in place and one step's contents crossfade into the
-  next's, so a button can change color or label. A root footer is shared by its
-  steps, so it is never swapped and updates itself.
-- **`id` marks a different footer.** Give a footer an `id` when it should be
-  treated as a new footer: it enters with its step's content and the previous
-  one leaves.
-- **Entering and leaving.** A footer that arrives with a step comes in with that
-  step's content. When the next step has another footer or none, the leaving
-  footer goes with its step's content too. `exit="inPlace"` fades it where it is
-  instead, which is what a fullscreen step's footer does by default.
-- **Root footer.** A `footer` on `Tray.Root` is the default for every step that
-  doesn't declare its own.
-
-## Tray height
-
-A sheet grows with its content and stops 45pt below the safe area, so it never
-needs a height of its own. Use `<Tray.Section scrollable>` for content that can
-get that long: it shows in full while it fits and scrolls once the tray reaches
-the limit. Scrolled rows fade out at the top edge and under the footer, into the
-step's `footerStyle` background color; set `fadeColor` for another color at the
-top. On a `keyboardAware` step a tray too tall for the space above the keyboard
-rises to 21pt below the safe area and its scrolling section gets shorter, with
-the footer kept above the keyboard. It keeps that height while results come and
-go, and fits its content again once the keyboard closes. Pass a `scrollRef` to
-reach the section's scroll view, for example to go back to the top when a search
-changes its rows. `maxHeight` and `maxHeightRatio` still set a fixed section height. A
-custom list needs `flexShrink: 1`, as does any plain `View` you put around it.
-
-## Slide or crossfade
-
-Steps crossfade by default. Give a step `options={{ contentTransition: "slide" }}`
-to slide it in from the side; going back from it slides the other way. The header
-and footer stay in place. `<Tray.Pages contentTransition="slide">` does the same
-for fullscreen pages. Moving between a sheet and fullscreen always morphs.
-
-## Public API
-
-The `Tray` namespace exposes the authoring primitives:
-
-- `Tray.Root`, `Tray.Nested`, `Tray.Step`, and `Tray.Trigger`
-- `Tray.Header`, `Tray.Body`, `Tray.Section`, `Tray.Footer`, and `Tray.Separator`
-- `Tray.Pages`, `Tray.Page`, and `Tray.Pages.Header`
-- `Tray.TextInput`
-- `Tray.KeyboardSticky`
-
-Each `Tray.Step` contains one content root, may place one header before it, and
-may declare one `Tray.Footer` (see Step footers).
-Root `stepOptions` are inherited by every step and can be overridden by
-that step's `options` prop. `Tray.Root` and `Tray.Nested` no longer accept a
-`steps` prop.
-
-Consumer hooks include `useTrayNavigation`, `useTrayNavigationState`, `useTrayKeyboard`, `useTrayPages`,
-`useOptionalTrayPages`, and `useTrayProgress`. Focused animation hooks include
-`useTrayMorphProgress`, `useTrayOriginProgress`, and `useTrayFooterWidth`.
-Advanced integrations can use `useTrayHost` and `useTrayTransitionLifecycle`.
-
-A tray with `transition={{ open: "expandFromTrigger" }}` grows out of the
-`Tray.Trigger` (or `Tray.Nested`) that opens it: the trigger is measured when
-the tray opens and again when it starts to collapse, so it can sit anywhere and
-have any size, and the collapsed corners are half its height. A tray opened with
-no trigger mounted starts from a fixed frame at the bottom of the screen.
-Inside `Tray.Footer`, `useTrayFooterWidth()` returns `{ width, restWidth }`:
-`width` is the footer row's width as an animated value, moving from the
-trigger's width to `restWidth` as the tray expands, for footer content that
-morphs with the footer.
-
-A step whose field waits for a tap, like a search over a list, takes
-`options={{ keyboardAware: "onFocus" }}`. The tray then knows that no keyboard
-comes with the step, so one that is up leaves as the step opens, and `true` stays
-for steps with an `autoFocus` field.
-
-A step can set the keyboard its fields use with
-`options={{ keyboardType: "email-address" }}`. `Tray.TextInput` fields in the
-step default to it, and a field's own `keyboardType` still wins.
-
-On a fullscreen step, set `keyboardAware: true` to keep the bottom button above
-the keyboard. The tray's footer (`footer` or `Tray.Footer`) and
-`Tray.Pages.Footer` move with the keyboard on their own; wrap any other bottom
-control in `Tray.KeyboardSticky`. The fullscreen page itself never moves or
-resizes, so give long scrolling content its own bottom inset.
-
-`useTrayNavigation` returns navigation commands (`next`, `back`, `close`,
-`requestClose`, `open`, `closeAndNextParentPage`). It subscribes to no state,
-so pressing next or back never re-renders the step being left; commands read
-the latest state when pressed. Use `useTrayNavigationState` only in components
-that render navigation state, and pass a selector so they re-render only when
-that slice changes:
+Read the state with `useTrayNavigationState`. Pass a selector to render only on the part you use.
 
 ```tsx
 const index = useTrayNavigationState((state) => state.index);
 ```
 
-### Preloading neighbouring steps
+## Footers
 
-By default, while a step is on screen Morpheus keeps the next and the previous
-step rendered inside a hidden React `<Activity>`. They render at low priority
-after the current step, take no space, and their effects (data fetching,
-subscriptions) start only once shown. Moving forward or back then reuses the
-rendered step instead of mounting it after the tap; it still animates in on the
-same transition clock as the sheet. This applies to fullscreen steps too.
+Put a `Tray.Footer` inside a step, after its content. Morpheus pins it to the bottom of the tray and leaves room for it.
 
-- Only the two neighbours are kept rendered, so at most two extra steps are in
-  memory.
-- A newly needed neighbour is rendered once the current transition finishes,
-  so preloading never competes with a step change that is starting. Moving
-  again before that mounts the step on the tap, as without preloading.
-- The step you just left is removed (so its exit animation plays) and is
-  rendered hidden again once the transition finishes. Like any remount, it
-  starts with fresh component state.
-- Code that runs during render (not in effects) runs while the step is still
-  hidden. Opt a step out to mount it on the tap instead:
+- **Two neighbouring steps with a footer** share one place on screen. The footer stays put while the label inside it crossfades.
+- **A step without a footer** sends the last one away with the content it came with. Set `exit="inPlace"` to fade it where it sits. Fullscreen footers use `inPlace` unless you set `exit`.
+- **An `id`** marks a different footer. Morpheus brings it in with its own step and sends the old one out.
+- **A `footer` on `Tray.Root`** covers the steps that declare none.
+
+## Height and scrolling
+
+A tray grows with its content and stops 45pt below the safe area. Use `<Tray.Section scrollable>` for content that can pass that limit.
+
+```tsx
+const scrollRef = useRef<ScrollView>(null);
+
+<Tray.Section scrollable scrollRef={scrollRef}>
+  {rows}
+</Tray.Section>
+```
+
+Use `scrollRef` to scroll the section yourself, for example back to the top on a new search. Rows fade at the top edge and under the footer into the `backgroundColor` of the step's `footerStyle`. Set `fadeColor` to change the top one.
+
+You can fix a section's height with `maxHeight` or `maxHeightRatio`. Give your own list `flexShrink: 1`, along with any plain `View` around it.
+
+## Keyboard
+
+Set `keyboardAware` in a step's `options`:
+
+| Value | Use it for |
+| --- | --- |
+| `true` | A step that opens with the keyboard, with an `autoFocus` field |
+| `"onFocus"` | A step that waits for a tap on a field, like a search over a list |
+
+```tsx
+<Tray.Step key="email" options={{ keyboardAware: true, keyboardType: "email-address" }}>
+  <Tray.Body>
+    <Tray.Section>
+      <Tray.TextInput autoFocus placeholder="you@example.com" />
+    </Tray.Section>
+  </Tray.Body>
+</Tray.Step>
+```
+
+Use `Tray.TextInput` for your fields. It takes the step's `keyboardType` unless you set one on the field.
+
+The tray rises with the keyboard and keeps its footer above it. A tray too tall for that space rises to 21pt below the safe area, and its scrollable section gets shorter.
+
+## Fullscreen and pages
+
+Set `fullScreen: true` in a step's `options` to grow the tray into a page. The page holds still when the keyboard comes up, and its footer rises. Wrap any other control you keep at the bottom in `Tray.KeyboardSticky`.
+
+Use `Tray.Pages` for several pages in one fullscreen step. `next` and `back` walk the pages first, then the steps.
+
+```tsx
+<Tray.Step key="details" options={{ fullScreen: true }}>
+  <Tray.Pages contentTransition="slide">
+    <Tray.Page>{/* first page */}</Tray.Page>
+    <Tray.Page>{/* second page */}</Tray.Page>
+  </Tray.Pages>
+</Tray.Step>
+```
+
+Read `pageIndex`, `totalPages` and `progress` from `useTrayPages` to draw your own page marks.
+
+## Slide or crossfade
+
+Steps and pages crossfade. Set `contentTransition: "slide"` in a step's `options` to slide it in from the side, and back out the same way. The header and footer hold still. Morpheus morphs between a tray and a full page with either setting.
+
+## Nested trays
+
+`Tray.Nested` is a trigger and a tray in one. Put it inside a step to open a second tray over the first.
+
+```tsx
+<Tray.Nested>
+  <Tray.Step key="info">{/* second tray */}</Tray.Step>
+  <Text>More info</Text>
+</Tray.Nested>
+```
+
+## Growing out of the trigger
+
+Set `transition={{ open: "expandFromTrigger" }}` on `Tray.Root` or `Tray.Nested` to grow the tray out of its trigger. Morpheus measures the trigger on the way in and again on the way out, so you can put it anywhere on screen.
+
+`useTrayFooterWidth()` returns `{ width, restWidth }` for footer content that grows with it. `width` is an animated value.
+
+## Preloading
+
+Morpheus renders the next and the last step ahead of time inside a hidden React `<Activity>`, so a tap on Continue has no mount to wait for. Effects in a hidden step wait until you open it. Code in the render body runs early.
+
+Opt a step out with `preload: false`:
 
 ```tsx
 <Tray.Step key="checkout" options={{ preload: false }}>
@@ -359,11 +246,46 @@ same transition clock as the sheet. This applies to fullscreen steps too.
 </Tray.Step>
 ```
 
-### Migrating to 3.0
+A step you leave loses its component state. Keep anything you need later above `Tray.Root`.
 
-In 2.x, `useTrayNavigation` also returned `index`, `total`, `isActive`,
-`canGoNext`, `canGoBack` and `pageIndex`, which re-rendered every consumer on
-every step change. In 3.0 those fields moved to `useTrayNavigationState`:
+## API
+
+| Component | Purpose |
+| --- | --- |
+| `Tray.Root`, `Tray.Trigger`, `Tray.Step` | The tray, the button that opens it and its steps |
+| `Tray.Nested` | A tray inside a step |
+| `Tray.Header`, `Tray.HeaderRow`, `Tray.HeaderButton`, `Tray.Separator` | The title and the actions beside it |
+| `Tray.Body`, `Tray.Section` | The content and its padding |
+| `Tray.Footer`, `Tray.PrimaryButton` | The pinned bottom row |
+| `Tray.Pages`, `Tray.Page`, `Tray.Pages.Header`, `Tray.Pages.Footer` | Pages inside a fullscreen step |
+| `Tray.TextInput`, `Tray.KeyboardSticky` | Fields and controls that follow the keyboard |
+
+`stepOptions` on `Tray.Root` applies to all of its steps. A step's own `options` win.
+
+| Hook | Returns |
+| --- | --- |
+| `useTrayNavigation` | The navigation commands |
+| `useTrayNavigationState` | The step and page you are on |
+| `useTrayPages`, `useOptionalTrayPages` | Page state and commands |
+| `useTrayKeyboard` | `dismiss` for the keyboard |
+| `useTrayMorphProgress`, `useTrayOriginProgress`, `useTrayFooterWidth` | Animated values for your own motion |
+| `useTrayProgress` | The morph and origin progress together |
+| `useTrayHost`, `useTrayTransitionLifecycle` | The open stack and the transition in progress |
+
+Import the public layout constants from `react-native-morpheus/constants`.
+
+## Known limits
+
+- We have tested Morpheus on iPhone. The Android code has run in simulated tests and not on a phone.
+- The Android back button neither steps back nor closes a tray.
+- VoiceOver and TalkBack can reach the content behind an open tray.
+- Morpheus has no support for rotation or iPad split view.
+
+## Upgrading
+
+**After 4.0.0:** a footer leaves with its step's content. Add `exit="inPlace"` to a footer to keep the old fade.
+
+**To 3.0:** `useTrayNavigation` returns commands only. Read `index`, `total`, `isActive`, `canGoNext`, `canGoBack` and `pageIndex` from `useTrayNavigationState`.
 
 ```tsx
 // 2.x
@@ -374,42 +296,28 @@ const { next } = useTrayNavigation();
 const { index, total } = useTrayNavigationState();
 ```
 
-`useTrayNavigationActions` remains as a deprecated alias of `useTrayNavigation`.
+`useTrayNavigationActions` still works as a deprecated alias of `useTrayNavigation`.
 
-3.0 also raises the minimum versions: React 19.2+, React Native 0.83+ (Expo
-SDK 55+). See [Requirements](#requirements). Apps on Expo SDK 54 or older, or
-React Native 0.82 or older, should stay on 2.x until they upgrade.
-
-Package-level layout constants that are intentionally public are available from `react-native-morpheus/constants`.
-
-## Repository structure
+## Repository
 
 ```text
-src/                  Publishable package source
-  core/               Tray controller, animation, input, and constants
-  primitives/         Public authoring primitives
-  runtime/            Store, presenter, lifecycle, and contracts
-  telemetry/          Opt-in diagnostics
-example/              Expo development and integration application
-quality/              QA strategy, charters, checklists, and test design
-scripts/              Package verification tooling
-lib/                  Generated JavaScript and declarations (not committed)
+src/
+  core/               The tray's measurement, animation and keyboard motion
+  primitives/         The components you write trays with
+  runtime/            Steps, navigation and transitions
+  step-content/       Motion of the content and the header
+  telemetry/          Diagnostics, off by default
+example/              Demo app
+quality/              Test strategy and checklists
+scripts/              Package checks
 ```
-
-The example application imports from `react-native-morpheus`, not from internal source paths. This keeps local development on the same package boundary consumers use.
-
-## Development
 
 ```sh
 npm install
-npm run start
-npm run lint
+npm run ios        # demo app
 npm run typecheck
 npm run test:ci
-npm run build
-npm run pack:check
+npm run quality    # every check a release needs
 ```
 
-`npm run quality` runs the complete release gate: linting, type checking, coverage tests, package compilation, and tarball-content verification.
-
-The npm build is generated with [React Native Builder Bob](https://oss.callstack.com/react-native-builder-bob/build). Before a public release, replace the current `UNLICENSED` package metadata with the intended license.
+`npm run build` writes `lib/` with [React Native Builder Bob](https://oss.callstack.com/react-native-builder-bob/build).

@@ -1,11 +1,11 @@
-// a worklet runs on the UI thread from its own source with only what it carries along, Jest runs the same code as ordinary JavaScript, so a name that is missing there passes every other test and crashes the app
+// a worklet runs on the ui thread from its own source with only what it carries along
 import { describe, expect, it } from "@jest/globals";
 import * as babel from "@babel/core";
 import fs from "fs";
 import path from "path";
 
 const SOURCE = path.resolve(__dirname, "..");
-// what the UI runtime has of its own
+// what the ui runtime has of its own
 const UI_GLOBALS = new Set([
   "Array",
   "Error",
@@ -81,7 +81,7 @@ const findMissingNames = (code: string) => {
 
 const STYLE_HOOKS = new Set(["useAnimatedStyle", "useDerivedValue"]);
 
-// Reanimated runs a style again only for shared values the style itself carries, one read through a function of the same component never moves it
+// reanimated runs a style again only for shared values the style itself carries
 const findHiddenReads = (code: string, filename: string) => {
   const hidden: string[] = [];
 

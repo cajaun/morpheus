@@ -1,4 +1,4 @@
-// a step between two sheets with the keyboard up, one of them too tall for the space above it, the sheet's layout animation brings its new height and carries the change in what the tall one gives back along on the same clock, native hears of it at any time during the step, its one write moves nothing by itself
+// the sheet's layout clock carries the change in room between two sheets while the keyboard stays up
 import type { SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import {
@@ -12,7 +12,7 @@ import type {
   TrayKeyboardRoomShift,
 } from "../transition/keyboard-gate";
 
-// no software keyboard needs more room than this, a sheet with more space above it never has to give way
+// no software keyboard needs more room than this so a sheet with more never gives way
 export const TRAY_KEYBOARD_MAX_TRAVEL = 400;
 
 type RoomClock = {
@@ -21,7 +21,7 @@ type RoomClock = {
   completedGeneration: SharedValue<number>;
 };
 
-// what the sheet takes back right now, the last value stays once a step has landed, so nothing changes hands
+// the last value stays once a step has landed so nothing changes hands
 export const resolveTrayKeyboardRoomBack = (
   shift: TrayKeyboardRoomShift | undefined,
   clock: RoomClock | undefined,
@@ -50,7 +50,7 @@ export const resolveTrayKeyboardRoomBack = (
   return shift.from.value + (shift.to.value - shift.from.value) * progress;
 };
 
-// called as the sheet's layout animation is set up, before its first frame
+// runs before the first frame of the sheet's layout animation
 export const startTrayKeyboardRoomShift = (
   gate: TrayKeyboardGate | undefined,
   clock: RoomClock,

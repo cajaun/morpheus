@@ -9,10 +9,8 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// the names in the list
 const CONTENTS = [76, 61, 61, 47, 46, 110, 125, 149, 53, 115, 115, 113, 80, 65];
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 92,
@@ -21,7 +19,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <FlagBadgeShape />
         <Heading width={216} />
-        <Lines widths={[271, 278, 228, 101]} />
+        <Lines widths={[270, 317, 38]} />
       </>
     ),
   },
@@ -31,7 +29,7 @@ export const STEPS: readonly SkeletonStep[] = [
     scrolls: true,
     body: (
       <>
-        <ScreenTitle title={[237]} detail={[262, 218]} />
+        <ScreenTitle title={[224]} detail={[320, 140]} />
         <ScrollArea gap={4}>
           {CONTENTS.map((width, index) => (
             <Choice key={index} title={width} selected={index === 0} />

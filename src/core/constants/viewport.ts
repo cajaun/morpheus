@@ -5,7 +5,6 @@ import {
   SCREEN_WIDTH as RUNTIME_SCREEN_WIDTH,
 } from "../../runtime/viewport";
 
-// viewport dimensions snapshotted for tray geometry worklets
 export const SCREEN_HEIGHT = Dimensions.get("window").height;
 export const SCREEN_WIDTH = RUNTIME_SCREEN_WIDTH;
 export const FULL_SCREEN_BACKGROUND_SCALE_WIDTH_OFFSET =
@@ -13,7 +12,7 @@ export const FULL_SCREEN_BACKGROUND_SCALE_WIDTH_OFFSET =
 export const DEFAULT_FULL_SCREEN_BACKGROUND_SCALE =
   RUNTIME_DEFAULT_FULL_SCREEN_BACKGROUND_SCALE;
 
-// plain absolute fill, StyleSheet.absoluteFillObject left React Native's types
+// react native dropped the typed absolute fill object
 export const ABSOLUTE_FILL = {
   position: "absolute",
   left: 0,

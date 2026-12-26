@@ -4,10 +4,10 @@ type MeasureInWindow = (
   callback: (x: number, y: number, width: number, height: number) => void,
 ) => void;
 
-// the host node of each tray's trigger, keyed by the tray it opens
+// keyed by the tray each trigger opens
 const triggers = new Map<string, () => unknown>();
 
-// the trigger a tray expands from and collapses to, the last pressed or mounted one wins, the returned function forgets it if it is still the current one
+// the last pressed or mounted trigger wins
 export const setTrayOriginTrigger = (
   trayId: string,
   getNode: () => unknown,
@@ -21,7 +21,7 @@ export const setTrayOriginTrigger = (
   };
 };
 
-// the trigger's frame in window coordinates, Fabric's measureInWindow answers synchronously from the committed tree, null when there is no trigger, it is unmounted or has no size
+// fabric answers synchronously from the committed tree
 export const measureTrayOriginTrigger = (
   trayId: string | undefined,
 ): TrayOriginFrame | null => {

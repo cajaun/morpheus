@@ -9,7 +9,7 @@ export type ContextualStepOptionsCache = {
   withoutFooter?: ResolvedTrayStepOptions;
 };
 
-// cache resolved options per immutable step descriptor so derivation allocates nothing on unrelated notifications
+// cached per step descriptor so unrelated notifications allocate nothing
 export const contextualStepOptionsCache = new WeakMap<
   TrayStepDefinition,
   ContextualStepOptionsCache

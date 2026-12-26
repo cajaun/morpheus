@@ -1,16 +1,13 @@
 import { Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { Tray } from "react-native-morpheus";
-import { FinishAction } from "@/features/how-it-works/kit/actions";
-import { Pill, Pills } from "@/features/how-it-works/kit/pill";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy } from "@/features/how-it-works/kit/text";
+import { FinishAction } from "@/shared/tray/actions";
+import { Pill, Pills } from "@/shared/tray/pill";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy } from "@/shared/tray/text";
 import { Flag } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
-import {
-  useTrayStepOptions,
-  useTrayTheme,
-} from "@/features/how-it-works/theme";
+import { useTrayStepOptions, useTrayTheme } from "@/shared/tray/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 
 export const PLACES = [
@@ -19,10 +16,9 @@ export const PLACES = [
   "Reception",
   "Neighbour",
   "Garage",
-  "Only to Jordan",
+  "In Jordan's hands",
 ] as const;
 
-// the label the way the courier will read it, its last line opens a tray to change the place
 export const LabelCard = ({
   place,
   onSelect,
@@ -76,8 +72,8 @@ export const LabelCard = ({
                 detail="Toronto, Canada"
               />
               <Copy>
-                Somewhere dry and out of sight works best. The courier takes a
-                photo of it either way.
+                Pick somewhere dry and out of sight. The courier takes a photo
+                of it there.
               </Copy>
               <Pills>
                 {PLACES.map((item) => (

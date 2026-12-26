@@ -12,16 +12,7 @@ import {
   useSkeletonColors,
 } from "@/shared/skeleton";
 
-// the drawings of the parcel pieces, each as tall as the piece itself
-
-export const RouteShape = ({
-  from,
-  to,
-}: {
-  // the widths of the two city names
-  from: number;
-  to: number;
-}) => {
+export const RouteShape = ({ from, to }: { from: number; to: number }) => {
   const colors = useSkeletonColors();
   const line = { backgroundColor: colors.soft, flex: 1, height: 4 };
 
@@ -176,7 +167,6 @@ export const FlagNoteShape = ({ width }: { width: number }) => (
   </Inline>
 );
 
-// a few countries with their prices, one of them picked or the first one tapped
 export const CountryOptionsShape = ({
   names,
   detail,
@@ -208,7 +198,6 @@ export const CountryOptionsShape = ({
   </Stack>
 );
 
-// the names in the country list
 const COUNTRY_NAMES = [
   81, 73, 77, 80, 67, 46, 64, 43, 79, 75, 48, 57, 76, 54, 40, 57, 35, 70, 51,
   52,
@@ -219,7 +208,6 @@ export const CountryRows = ({
   detail,
 }: {
   selected: number;
-  // the width of the line under each name
   detail?: number;
 }) => (
   <>

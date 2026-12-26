@@ -37,7 +37,6 @@ export const TrayGestureRegion = React.memo(
 
 TrayGestureRegion.displayName = "TrayGestureRegion";
 
-// per-step transition values wrap the header and content, the gesture-bound sheet skips renders when its inputs are stable
 export const TrayStepTransitionProviders = ({
   children,
 }: {
@@ -49,7 +48,7 @@ export const TrayStepTransitionProviders = ({
     () =>
       trayTransitionStart
         ? {
-            // transitions with a shell participant complete their generation, others have nothing to wait for
+            // transitions with a shell participant complete their generation
             generation: trayTransitionStart.layoutStartRequired
               ? trayTransitionStart.generation
               : 0,
@@ -97,7 +96,7 @@ export const TraySheetLayoutView = ({
     TraySheetLayoutAnimationContext,
   );
   const presentationFrameStyle = frame?.presentationFrameStyle;
-  // style order container, layout, frame, then container and visibility
+  // frame and visibility come last so they win over container styles
   const style = useMemo(
     () => [leadingStyle, presentationFrameStyle, trailingStyle],
     [leadingStyle, presentationFrameStyle, trailingStyle],
@@ -148,7 +147,7 @@ export const TraySheetSurface = React.memo(
     hasHeader,
     footerBacking,
   }: TraySheetSurfaceProps) => {
-    // presentationFrameStyle and the sheet class come from context between these two halves
+    // the frame style and sheet class come from context between these two halves
     const sheetLeadingStyle = useMemo(
       () => [trayStyles.container, trayLayoutStyle],
       [trayLayoutStyle],
@@ -217,14 +216,14 @@ export const TraySheetSurface = React.memo(
       renderSnapshotStore,
     });
 
-    // the keyboard fit follows the sheet's real height, a boundary animates that height itself and settles before it counts
+    // a boundary animates the height itself so the fit waits for it to settle
     const keyboardSheet = React.useContext(TrayKeyboardSheetContext);
     const settledSheet = !renderedFullScreen && !isFullScreenBoundaryTransition;
     const { moving: boundaryMoving } = React.useContext(
       TrayKeyboardBoundaryContext,
     );
     const settledSheetRef = useRef(settledSheet);
-    // a landed boundary counts from the next layout on, the keyboard already has its height
+    // the keyboard already has its height so a landed boundary counts from the next layout
     settledSheetRef.current = !renderedFullScreen && !boundaryMoving;
     const shellHeightRef = useRef(0);
     const handleSheetLayout = useCallback(
@@ -248,13 +247,13 @@ export const TraySheetSurface = React.memo(
       }
     }, [keyboardSheet, settledSheet]);
 
-    // a stable body element lets React skip it when the layout-animation flag flips twice per step change
+    // a stable body lets react skip it when the layout flag flips twice per step change
     const sheetBody = useMemo(
       () => (
         <Animated.View style={contentStyle}>
           <Animated.View style={contentViewportStyle}>
             <TrayKeyboardFitContent
-              // measure the content snapshot with a host View whose ref has synchronous Fabric measure()
+              // measure the content snapshot with a host view whose ref has synchronous fabric measure
               ref={contentMeasureRef}
               collapsable={false}
               onLayout={handleMeasuredContentLayout}
@@ -288,7 +287,7 @@ export const TraySheetSurface = React.memo(
               </TrayContentCommitContext.Provider>
             </TrayKeyboardFitContent>
           </Animated.View>
-          {/* reserve the fixed footer's space, the footer is absolute and outside content measurement */}
+          {/* the footer is absolute so its space is reserved here */}
           <Animated.View style={footerSpacerStyle} />
           {stepFooterMetrics ? (
             <Animated.View style={stepFooterSpacerStyle} />
@@ -321,7 +320,7 @@ export const TraySheetSurface = React.memo(
             onLayout={handleSheetLayout}
           >
             {sheetBody}
-            {/* footer backings sit above the content and under the footer layers, clipped by the sheet's own edge */}
+            {/* footer backings sit above the content and under the footer layers */}
             {footerBacking ? (
               <TrayStepTransitionProviders>{footerBacking}</TrayStepTransitionProviders>
             ) : null}

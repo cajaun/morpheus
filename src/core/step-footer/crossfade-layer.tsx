@@ -23,7 +23,7 @@ import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-
 
 const FADE_IN_EASING = Easing.bezier(...FOOTER_CROSSFADE_EASING_POINTS);
 
-// a covered footer stays solid until the next one is nearly opaque, fading both at once would let the sheet show through the button
+// fading both at once would let the sheet show through the button
 export const coveredFooterEasing = (time: number) => {
   "worklet";
 
@@ -32,7 +32,7 @@ export const coveredFooterEasing = (time: number) => {
   return time <= start ? 0 : (time - start) / (1 - start);
 };
 
-// one step's footer in the shared footer place, fading in over the last one on the sheet's clock
+// each step's footer fades in over the last one on the sheet's clock
 export const TrayFooterCrossfadeLayer = ({
   covered,
   fadesIn,

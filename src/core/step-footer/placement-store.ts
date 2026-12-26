@@ -10,7 +10,7 @@ export type TrayStepFooterPlacement = "pinned" | "content";
 
 export type TrayStepFooterExitMode = "inPlace" | "withContent";
 
-// a pinned footer handed to the content it leaves with, drawn below that content until the transition completes
+// drawn below the content it leaves with until the transition completes
 export type TrayStepFooterExiting = {
   key: string;
   node: React.ReactNode;
@@ -19,7 +19,7 @@ export type TrayStepFooterExiting = {
   generation: number;
 };
 
-// a footer the next step's footer fades in over, dropped once that transition completes
+// dropped once the footer fading in over it lands
 export type TrayStepFooterCovered = {
   key: string;
   layer: number;
@@ -35,16 +35,15 @@ export type TrayStepFooterState = {
   placement: TrayStepFooterPlacement;
   // the step whose content layer draws an entering footer
   hostTrayId: string | null;
-  // the transition an entering footer comes in with, it pins once that completes
+  // an entering footer pins once this transition completes
   generation: number;
-  // pinned after entering in the content, shown at once without motion
+  // a footer pinned after entering shows at once without motion
   settled: boolean;
-  // how this footer leaves, read from its Tray.Footer exit prop
   exit: TrayStepFooterExitMode;
   exiting: TrayStepFooterExiting | null;
-  // the root footer, one element every step shares
+  // every step shares one root footer element
   shared: boolean;
-  // counts the footers that replaced each other in place, so each one mounts its own layer
+  // counts the footers that replaced each other in place so each one mounts its own layer
   layer: number;
   covered: readonly TrayStepFooterCovered[];
 };
@@ -65,7 +64,7 @@ export const EMPTY_STEP_FOOTER_STATE: TrayStepFooterState = {
   covered: NO_COVERED_FOOTERS,
 };
 
-// a footer leaves with its content unless its exit prop says otherwise, a fullscreen footer sits at the screen's bottom edge away from the content so it fades there
+// a fullscreen footer sits away from its content so it fades where it is
 export const resolveStepFooterExit = (
   node: React.ReactNode,
   fullScreen: boolean,
@@ -95,7 +94,6 @@ export type TrayStepFooterPayload = {
   } | null;
 };
 
-// where a newly committed step draws its footer
 export const resolveStepFooterState = (
   previous: TrayStepFooterState,
   payload: TrayStepFooterPayload,
@@ -112,7 +110,7 @@ export const resolveStepFooterState = (
   };
 
   if (key === previous.key) {
-    // two steps' own footers in one place blend, the shared root footer updates itself
+    // two steps' own footers blend while a shared root footer updates itself
     const crossfades =
       key != null &&
       previous.placement === "pinned" &&
@@ -140,7 +138,7 @@ export const resolveStepFooterState = (
       };
     }
 
-    // the same footer keeps its place, an entering footer keeps entering with this step and settles with this transition
+    // the same footer keeps its place or keeps entering with this step
     return {
       ...previous,
       ...content,
@@ -149,7 +147,7 @@ export const resolveStepFooterState = (
     };
   }
 
-  // a pinned footer that leaves with its content hands its last frame to the outgoing step, an unsettled one already lives there
+  // an unsettled footer already lives in the outgoing step's content
   const exiting: TrayStepFooterExiting | null =
     previous.key != null &&
     previous.exit === "withContent" &&
@@ -171,7 +169,7 @@ export const resolveStepFooterState = (
     key != null &&
     generation > 0 &&
     !payload.isFirstRender &&
-    // fullscreen content is not laid out in a resizing sheet, so fade in place
+    // fullscreen content is not laid out in a resizing sheet so fade in place
     !payload.fullScreen &&
     payload.transitionContract?.fullScreenChanged !== true;
 
@@ -206,15 +204,14 @@ export const areStepFooterStatesEqual = (
 export type TrayStepFooterStore = {
   getSnapshot: () => TrayStepFooterState;
   subscribe: (listener: () => void) => () => void;
-  // place the footer of a committed step
   commit: (payload: TrayStepFooterPayload) => void;
-  // finish removing a footer its own step dropped, called once the pinned layer has rendered its fade
+  // called once the pinned layer has rendered the fade of a footer its step dropped
   finishRemoval: () => void;
   // pin an entering footer and drop an exiting one once their transition completes
   settle: (generation: number) => void;
-  // a finger on the entering footer defers its pin, moving it remounts the button and drops the tap, the returned release pins it if its transition already completed, a step change drops every hold
+  // pinning remounts the button and drops the tap so a finger on it defers the pin
   holdPin: () => () => void;
-  // each step layer's bottom edge in the content region, where an exiting footer sits
+  // each step layer's bottom edge in the content region where an exiting footer sits
   recordContentHeight: (trayId: string, height: number) => void;
   getContentHeight: (trayId: string) => number | undefined;
 };
@@ -225,9 +222,9 @@ export const createStepFooterStore = (): TrayStepFooterStore => {
   const listeners = new Set<() => void>();
   let holds = 0;
   let pendingPin: number | null = null;
-  // the state after a footer its own step dropped, held for one render
+  // held for one render after a step drops its own footer
   let afterRemoval: TrayStepFooterState | null = null;
-  // holds belong to one step change, a release from an earlier one does nothing
+  // a release from an earlier step change does nothing
   let holdEpoch = 0;
   const set = (next: TrayStepFooterState) => {
     if (areStepFooterStatesEqual(state, next)) {
@@ -248,13 +245,13 @@ export const createStepFooterStore = (): TrayStepFooterStore => {
       const next = resolveStepFooterState(state, payload);
 
       if (next.generation !== state.generation) {
-        // a held footer whose step changed never pins from that touch, the new transition settles on its own
+        // a held footer whose step changed settles with the new transition instead
         holds = 0;
         pendingPin = null;
         holdEpoch += 1;
       }
 
-      // no content leaves when a step drops its own footer, and a view exits with the animation it last rendered, so the footer renders its fade before it goes
+      // a view exits with the animation it last rendered so the fade has to render first
       const fadesFirst =
         state.key !== null &&
         next.key !== state.key &&

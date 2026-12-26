@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { Perk } from "@/features/how-it-works/kit/perk";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { Perk } from "@/shared/tray/perk";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON, TORONTO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
 import { Timeline } from "@/features/how-it-works/parcel/timeline";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const SPEEDS = [
   {
@@ -75,9 +75,7 @@ export const NestedTray = () => {
 
   return (
     <Tray.Root stepOptions={stepOptions}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="quote">
         <StepHeader title="Your Quote" />
@@ -125,7 +123,6 @@ export const NestedTray = () => {
               ]}
             />
             <Group>
-              {/* a regular tray of its own that opens over the page */}
               <Tray.Nested stepOptions={stepOptions}>
                 <Tray.Step key="speed">
                   <StepHeader title="Delivery Speed" />

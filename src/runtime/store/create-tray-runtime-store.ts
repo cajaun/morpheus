@@ -101,7 +101,7 @@ export const createTrayRuntimeStore = (
     emitChange();
   };
 
-  // a held step change runs once its boundary completes, a boundary cut short by anything else drops it
+  // a boundary cut short by anything else drops the held step change
   transitions.subscribeSettled?.((generation, phase) => {
     const held = heldNavigation;
 

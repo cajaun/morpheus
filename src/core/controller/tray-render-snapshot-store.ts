@@ -56,11 +56,11 @@ export const createTrayRenderSnapshotStore = (
   };
 };
 
-// the visual subtree receives committed payloads without reconciling the controller's measurement and lifecycle hooks
+// the visual subtree gets committed payloads without reconciling the controller's hooks
 export const useTrayRenderSnapshot = (store: TrayRenderSnapshotStore) =>
   useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
-// subscribe to one payload region so an unchanged header or footer skips reconciling when the body changes
+// one region per subscription so an unchanged header skips a body change
 export const useTrayRenderSnapshotRegion = <T extends keyof RenderedTrayState>(
   store: TrayRenderSnapshotStore,
   region: T,
@@ -77,7 +77,6 @@ export const useTrayRenderSnapshotRegion = <T extends keyof RenderedTrayState>(
   );
 };
 
-// normalize a prop snapshot into the rendered shell shape
 export const toRenderedTrayState = ({
   header,
   content,
@@ -108,7 +107,6 @@ export const toRenderedTrayState = ({
   transitionContract,
 });
 
-// compare shell snapshots before publishing another render
 export const areTrayStatesEqual = (
   current: RenderedTrayState,
   next: RenderedTrayState,
@@ -127,7 +125,7 @@ export const areTrayStatesEqual = (
   current.footerStyle === next.footerStyle &&
   current.transitionContract === next.transitionContract;
 
-// the controller host needs a React commit for topology or configuration changes, region nodes arrive through the snapshot store
+// region nodes arrive through the snapshot store so only topology needs a react commit
 export const areTrayShellPresentationStatesEqual = (
   current: RenderedTrayState,
   next: RenderedTrayState,
@@ -182,7 +180,6 @@ export const commitTraySnapshot = (
   return next;
 };
 
-// fields that describe a rendered shell snapshot in logs
 export const describeTrayState = (state: RenderedTrayState) => ({
   trayId: state.trayId,
   fullScreen: state.fullScreen ?? false,

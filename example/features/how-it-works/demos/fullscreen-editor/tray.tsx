@@ -1,21 +1,18 @@
 import { useState } from "react";
 import type { SFSymbol } from "expo-symbols";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { PageField } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { PagesAction } from "@/features/how-it-works/kit/pages-action";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { PageField } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { PagesAction } from "@/shared/tray/pages-action";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import {
-  FULL_SCREEN_KEYBOARD,
-  useTrayStepOptions,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN_KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const CARDS: readonly { title: string; detail: string; icon: SFSymbol }[] = [
   { title: "Plain", detail: "White card, black ink", icon: "rectangle" },
@@ -25,10 +22,8 @@ const CARDS: readonly { title: string; detail: string; icon: SFSymbol }[] = [
 
 const LABELS = ["Continue", "Continue", "See the Card"] as const;
 
-// the page between the two has nothing to type in
 const INPUT_PAGES = [0, 2];
 
-// the keyboard leaves for the page in the middle, comes back for the last one and goes with it
 export const FullScreenEditorTray = () => {
   const [text, setText] = useState("");
   const [card, setCard] = useState(CARDS[0]!);
@@ -36,9 +31,7 @@ export const FullScreenEditorTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Gift Card" />

@@ -28,7 +28,7 @@ jest.mock("react-native-reanimated", () => {
   };
 });
 
-// the useAnimatedStyle mock returns plain style objects, read as plain records
+// the use animated style mock returns plain style objects
 type FrameStyles = {
   [K in keyof ReturnType<typeof useTrayFrameStyles>]: Record<string, unknown>;
 };
@@ -674,7 +674,7 @@ describe("useTrayFrameStyles", () => {
         originProgress,
       });
 
-      // a fixed centered width means text never rewraps as the shell narrows, so the measured height cannot drift
+      // a fixed centered width means text never rewraps as the shell narrows so the measured height cannot drift
       expect(styles.contentFrameStyle.width).toBe(sheetWidth);
       expect(styles.contentFrameStyle.alignSelf).toBe("center");
     }

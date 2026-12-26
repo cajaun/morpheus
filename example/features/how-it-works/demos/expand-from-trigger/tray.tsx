@@ -1,21 +1,17 @@
 import { View } from "react-native";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { ActionLabel } from "@/features/how-it-works/kit/actions";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { ActionLabel } from "@/shared/tray/actions";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { NotificationCard } from "@/features/how-it-works/parcel/notification-card";
-import {
-  useTrayStepOptions,
-  useTrayTheme,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions, useTrayTheme } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const TRANSITION = {
   open: "expandFromTrigger",
   close: "collapseToTrigger",
 } as const;
 
-// the footer's button and label are the trigger's, so the tray reads as the button growing
 const UpdatesFooter = () => {
   const theme = useTrayTheme();
   const { close } = useTrayNavigation();
@@ -40,9 +36,7 @@ export const ExpandFromTriggerTray = () => (
     footer={FOOTER}
     transition={TRANSITION}
   >
-    <Tray.Trigger haptics="feedback">
-      <ExampleTrigger label="Continue" matchesTray />
-    </Tray.Trigger>
+    <DemoTrigger label="Continue" matchesTray />
 
     <Tray.Step key="updates">
       <StepHeader title="Delivery Updates" />
@@ -66,8 +60,8 @@ export const ExpandFromTriggerTray = () => (
           </View>
           <Heading>Know where your parcel is</Heading>
           <Copy>
-            We'll tell you when it's collected, when it lands and when it's at
-            the door. Nothing else, and never at night.
+            We text you when it lands and when it's at the door. We stay quiet
+            at night.
           </Copy>
         </Tray.Section>
       </Tray.Body>

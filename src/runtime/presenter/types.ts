@@ -25,7 +25,7 @@ export type PresentedTray = {
   header: ReactNode;
   content: ReactNode;
   footer: ReactNode;
-  // footer of the current step for trays with step footer layers, footer above is then null
+  // the fixed footer is null for trays with step footer layers
   stepFooter?: ReactNode;
   stepFooterKey?: string | null;
   // the step shows the root footer rather than its own
@@ -45,9 +45,8 @@ export type PresentedTray = {
   stackIndex: number;
   visible: boolean;
   interactive: boolean;
-  // fixed per registration, content renders as keyed layers a preloaded step reuses
+  // fixed per registration so content keeps its keyed layers
   preloadCapable?: boolean;
-  // steps kept rendered and hidden
   preloadedSteps?: readonly PresentedPreloadedStep[];
 };
 
@@ -56,7 +55,7 @@ export type TrayHostSlot = {
   payload: PresentedTray | null;
   visible: boolean;
   interactive: boolean;
-  // a prepared slot owns a mounted host outside the presented stack, reused by the next root tray
+  // the next root tray reuses the prepared slot's host
   prepared?: boolean;
 };
 

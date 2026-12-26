@@ -9,7 +9,6 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 91,

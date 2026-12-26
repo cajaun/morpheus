@@ -2,7 +2,6 @@ import { useLayoutEffect } from "react";
 import { useTrayHost, useTrayTransitionLifecycle } from "react-native-morpheus";
 import type { SkeletonLoop } from "./use-skeleton-loop";
 
-// holds the drawing while a tray is open and until it has finished closing, so the two never share a frame
 export const HoldWhileTrayIsUp = ({
   play,
   hold,
@@ -21,7 +20,6 @@ export const HoldWhileTrayIsUp = ({
       return hold;
     }
 
-    // the stack empties when a tray starts to close, its transition settles once it is gone
     const unsubscribe = subscribeSettled?.(() => {
       if (getActive() === null) {
         unsubscribe?.();

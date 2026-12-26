@@ -9,10 +9,9 @@ import type { SharedValue } from "react-native-reanimated";
 import type { TrayTransitionContract } from "./tray-transition";
 import type { TrayTransitionLifecycle } from "./tray-transition";
 
-// public compatibility type, transition contracts carry the keyboard ownership decision
+// kept for compatibility because transition contracts carry keyboard ownership
 export type KeyboardTransitionMode = "idle" | "entering" | "exiting";
 
-// runtime contracts apart from the context hook implementation
 export type TrayFullScreenCloseBehavior = "dismiss" | "returnToShell";
 export type TrayFullScreenTransition = "morph" | "slide";
 export type TrayContentTransition = "fade" | "slide";
@@ -27,9 +26,9 @@ export type TrayTransitionOptions = {
 
 export type TrayStepOptions = {
   scale?: boolean;
-  /** how this step's content arrives, fade by default, slide moves it in from the side and going back slides it out again */
+  /** slide moves this step's content in from the side and fade is the default */
   contentTransition?: TrayContentTransition;
-  /** the tray moves with the keyboard on this step, true for one that brings it up as it opens, "onFocus" for one whose field waits for a tap, like a search over a list */
+  /** true brings the keyboard up with the step and on focus waits for a tap on a field */
   keyboardAware?: boolean | "onFocus";
   fullScreen?: boolean;
   shouldScaleBackground?: boolean;
@@ -41,9 +40,9 @@ export type TrayStepOptions = {
   style?: StyleProp<ViewStyle>;
   className?: string;
   footerStyle?: StyleProp<ViewStyle>;
-  /** keep this step rendered hidden while it neighbours the current step so moving to it reuses it, on by default, false mounts it on the tap */
+  /** false mounts this step on the tap instead of rendering it hidden while it is a neighbour */
   preload?: boolean;
-  /** the keyboard Tray.TextInput fields in this step default to, a field's own keyboardType still wins */
+  /** a field's own keyboard type still wins */
   keyboardType?: KeyboardTypeOptions;
 };
 
@@ -56,7 +55,7 @@ export type TrayStepDefinition = {
   key: string;
   header?: React.ReactNode;
   content: React.ReactNode;
-  // a footer inside the step, consecutive footers share one layer unless their ids differ
+  // neighbouring footers share one layer unless their ids differ
   footer?: React.ReactNode;
   footerId?: string;
   options?: TrayStepOptions;
@@ -70,7 +69,7 @@ export type TrayRegistration = {
   pages?: TrayPagesRegistration;
   /** owning tray scope of an internally registered nested tray */
   parentTrayId?: string;
-  /** internal, the nested tray can open but its prepared host waits for the parent's transition */
+  /** the nested tray can open while its prepared host waits for the parent's transition */
   deferHostPreparation?: boolean;
 };
 
@@ -120,7 +119,7 @@ export type TrayHostStateValue = {
   activeIndex: number;
   stack: TrayStackEntry[];
   transitionGeneration: number;
-  // retained descriptor for the presenter, lifecycle activity comes from TrayTransitionLifecycle.getActive()
+  // kept for the presenter while the lifecycle holds the active transition
   lastTransition: TrayTransitionContract | null;
 };
 
@@ -137,6 +136,7 @@ export type TrayHostActionsValue = {
   requestCloseActiveTray: () => void;
   nextStep: () => void;
   previousStep: () => void;
+  goToStep: (stepKey: string) => void;
   requestPageTransition: (
     trayId: string,
     stepKey: string,

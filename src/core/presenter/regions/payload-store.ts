@@ -83,7 +83,7 @@ export const arePresentedTrayRegionPayloadsEquivalent = (
   }
 
   if (region === "footer") {
-    // a footer shared across steps reads the runtime store, so new step ids or bodies skip rebuilding its wrapper
+    // a shared footer reads the store itself so a new step skips rebuilding its wrapper
     return previous.footer === next.footer;
   }
 

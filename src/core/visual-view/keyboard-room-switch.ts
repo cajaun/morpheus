@@ -1,8 +1,8 @@
-// how much of the keyboard's lift a tall sheet gives back, and the same distance taken back again, both on one native value for the reason in keyboard-lift-switch
+// packs the room and the offset that takes it back in one native value
 import { createContext, useState } from "react";
 import { Animated as RNAnimated } from "react-native";
 
-// the room is what is left over by this, more than a sheet's room can change by
+// the offset is counted in steps of this and the room is the remainder
 const ROOMS = 2048;
 const NO_CHANGE = ROOMS / 2;
 

@@ -1,4 +1,3 @@
-// every country the demos send to, what the lightest parcel costs in dollars and how many days it takes
 const LIST = [
   ["ar", "Argentina", 34, 6],
   ["au", "Australia", 42, 8],
@@ -48,7 +47,6 @@ export const countryOf = (code: CountryCode) =>
 export const inDays = (days: number) =>
   `${days} ${days === 1 ? "day" : "days"}`;
 
-// what a phone number there starts with
 export const DIAL_CODES: Record<CountryCode, string> = {
   ar: "+54",
   au: "+61",
@@ -83,7 +81,6 @@ export const DIAL_CODES: Record<CountryCode, string> = {
   us: "+1",
 };
 
-// circle-flags by HatScripts, MIT
 export const FLAGS: Record<CountryCode, number> = {
   ar: require("@/assets/flags/ar.png"),
   au: require("@/assets/flags/au.png"),

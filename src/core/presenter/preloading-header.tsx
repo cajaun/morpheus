@@ -18,7 +18,7 @@ import {
 } from "./preloading-layers";
 import { type PreloadingContentCurrentStep } from "./preloading-layers-types";
 
-// sheet steps share one header and fullscreen steps another, so the other mode's header is preloaded per neighbour step
+// preload the other mode's header because sheet and fullscreen steps each share one
 export const resolveTrayHeaderLayerKey = (fullScreen: boolean) =>
   fullScreen ? "fullscreen-header" : "fixed-header";
 
@@ -45,7 +45,7 @@ export const resolveRenderedPreloadedHeaders = (
 
     if (
       step.header == null ||
-      // same mode as the current step, it shares the current header
+      // a step in the same mode shares the current header
       layerKey === currentLayerKey ||
       (left !== null &&
         key === left.trayId &&
@@ -124,14 +124,14 @@ export const TrayPreloadingHeader = ({
   preloaded: readonly PresentedPreloadedStep[];
 }) => {
   const currentLayerKey = resolveTrayHeaderLayerKey(current.fullScreen);
-  // the step this header mode was entered at, later steps of the same mode keep that header instance
+  // later steps of the same mode keep the header instance this step entered with
   const [entered, setEntered] = useState({
     layerKey: currentLayerKey,
     trayId: current.trayId,
   });
 
   if (entered.layerKey !== currentLayerKey) {
-    // derived state, crossed into the other header mode at this step
+    // derived state for the step that crossed into the other header mode
     setEntered({ layerKey: currentLayerKey, trayId: current.trayId });
   }
 

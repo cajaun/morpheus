@@ -21,7 +21,7 @@ type WithTrayKeyboardClose = <T extends AnimatableValue>(
   keyboardProgress: SharedValue<number>,
 ) => T;
 
-// holds a closing tray until the keyboard it dismissed starts down, so the two leave on one frame, a keyboard that never moves cannot hold it for long
+// holds a closing tray until the keyboard it dismissed starts down so the two leave on one frame
 export const withTrayKeyboardClose = function <T extends AnimationObject>(
   nextAnimationInput: T | (() => T),
   keyboardProgress: SharedValue<number>,

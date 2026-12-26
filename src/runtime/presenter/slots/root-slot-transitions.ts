@@ -22,7 +22,6 @@ const resolveClosingPayload = (
     ? refs.lastCommittedActiveHostRef.current
     : slotPayload;
 
-// next slot pair when the active host opens, changes, switches root or closes
 export const resolveRootHostSlots = (
   current: Slots,
   {
@@ -98,7 +97,7 @@ export const resolveRootHostSlots = (
     const targetSlotIndex = currentActiveSlotIndex ?? 0;
     const targetSlot = next[targetSlotIndex];
 
-    // same-root changes render from activeHost, the slot state covers topology and close boundaries
+    // slot state only covers topology and close boundaries for the same root
     const canKeepSameRootHostInRender =
       currentActiveSlotIndex !== null &&
       targetSlot.visible === true &&

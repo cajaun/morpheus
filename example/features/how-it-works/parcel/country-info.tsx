@@ -1,16 +1,12 @@
 import { Tray } from "react-native-morpheus";
-import { FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import {
-  HeaderIcon,
-  StepHeader,
-} from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
+import { FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { HeaderIcon, StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
+import { useTrayStepOptions } from "@/shared/tray/theme";
 import { type CountryCode, countryOf, DIAL_CODES, inDays } from "./countries";
 import { FlagBadge } from "./flag";
 
-// the info button of a page, it opens a tray about the country the parcel goes to
 export const CountryInfo = ({ code }: { code: CountryCode }) => {
   const { days, name, price } = countryOf(code);
 

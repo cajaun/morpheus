@@ -10,7 +10,6 @@ import { useContentLayoutHandler } from "./use-content-layout-handler";
 import { useVisibleFooterLayoutHandler } from "./use-visible-footer-layout-handler";
 import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
 
-// body and footer measurements that resolve shell geometry
 export const useTrayMeasurements = ({
   contentHeight,
   footerHeight,
@@ -35,7 +34,7 @@ export const useTrayMeasurements = ({
 }: TrayMeasurementParams) => {
   const [layoutEnabled, setLayoutEnabled] = useState(false);
   const [isReadyToOpen, setIsReadyToOpen] = useState(false);
-  // readiness arrivals live in refs and publish one React update once all open geometry is ready
+  // readiness arrivals live in refs and publish one react update once all open geometry is ready
   const footerMeasuredRef = useRef(false);
   const contentMeasuredRef = useRef(false);
   const pendingOpenRef = useRef(false);
@@ -88,7 +87,7 @@ export const useTrayMeasurements = ({
     measuredFooterHeight.value = 0;
     footerHeight.value = 0;
 
-    // an open waiting on this footer has nothing left to wait for, readiness is no footer or a measured one
+    // an open is ready with no footer or a measured one
     if (!footerMeasuredRef.current) {
       footerMeasuredRef.current = true;
       syncOpenReadiness();
@@ -96,7 +95,7 @@ export const useTrayMeasurements = ({
   }, [footerHeight, measuredFooterHeight, renderedFooter, syncOpenReadiness]);
 
   useProfiledTrayEffect("core/controller/use-tray-measurements#2", () => {
-    // the payload reads shared values on the UI thread, so build it when the log is written
+    // the payload reads shared values on the ui thread so build it when the log is written
     if (!isTrayDebugLoggingEnabled()) {
       return;
     }
@@ -137,7 +136,7 @@ export const useTrayMeasurements = ({
   ]);
 
   const beginOpenMeasurement = useCallback(
-    // a footer whose open geometry is fixed, like a tray growing out of its trigger, is never waited for, its later layout still updates the measured height
+    // a footer with fixed open geometry is never waited for
     (hasFooter: boolean, footerGeometryFixed = false) => {
       // zeroed measurements keep the open from animating from a previous step's geometry
       latestMeasuredContentHeightRef.current = 0;
@@ -185,7 +184,7 @@ export const useTrayMeasurements = ({
   }, []);
 
   const completePendingOpen = useCallback(() => {
-    // pending open ends before the UI spring starts so later layouts can animate
+    // pending open ends before the ui spring starts so later layouts can animate
     pendingOpenRef.current = false;
     syncOpenReadiness();
   }, [syncOpenReadiness]);

@@ -13,7 +13,6 @@ import {
   useSkeletonColors,
 } from "@/shared/skeleton";
 
-// two groups of three boxes, the first one outlined
 const CodeShape = () => {
   const colors = useSkeletonColors();
   const group = (from: number) => (
@@ -46,7 +45,6 @@ const CodeShape = () => {
   );
 };
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 143,
@@ -54,7 +52,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <NotificationShape title={146} body={164} />
-        <Heading width={184} />
+        <Heading width={249} />
         <Lines widths={[254, 258, 279]} />
       </>
     ),
@@ -67,7 +65,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <Field width={132} lead={26} />
-        <Lines widths={[275]} size="small" />
+        <Lines widths={[259]} size="small" />
       </>
     ),
   },

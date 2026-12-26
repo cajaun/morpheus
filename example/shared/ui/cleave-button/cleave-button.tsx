@@ -14,7 +14,6 @@ const isSharedValue = (
 ): value is SharedValue<number> =>
   typeof value === "object" && value !== null && "value" in value;
 
-// one primary that splits to uncover a secondary beneath it, Continue and Cancel by default
 export const CleaveButton: React.FC<CleaveButtonProps> = (props) => {
   const split = resolveSplit(props);
 
@@ -39,7 +38,6 @@ const resolveSplit = ({
   return step > 0 && !isLastStep;
 };
 
-// a step change sets where the split starts and ends and the tray morph carries it
 const CleaveButtonFromMorph = (
   props: CleaveButtonProps & { split: boolean },
 ) => {
@@ -70,12 +68,10 @@ const CleaveButtonFromMorph = (
   return <CleaveButtonView {...props} progress={progress} />;
 };
 
-// an outside clock carries the split while the button is split, a button that never splits stays whole
 const CleaveButtonFromProgress = (
   props: CleaveButtonProps & { split: boolean },
 ) => {
   const { split, splitProgress } = props;
-  // which kind of clock it is is settled on the JS thread, the worklet only reads it
   const source = isSharedValue(splitProgress) ? splitProgress : null;
   const fixed = typeof splitProgress === "number" ? splitProgress : 1;
   const progress = useDerivedValue(() => {

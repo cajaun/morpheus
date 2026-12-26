@@ -11,10 +11,8 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// the text in each field
 const FIELDS = [76, 147, 85, 32, 75, 116, 270];
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 135,
@@ -23,7 +21,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <FlagBadgeShape />
         <Heading width={261} />
-        <Lines widths={[276, 240]} />
+        <Lines widths={[302, 240]} />
       </>
     ),
   },

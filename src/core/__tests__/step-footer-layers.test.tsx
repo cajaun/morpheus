@@ -15,7 +15,6 @@ jest.mock("react-native-reanimated", () => ({
   useAnimatedStyle: (updater: () => object) => updater(),
 }));
 
-// motion is covered on device, these tests check placement and metrics
 jest.mock("../../tray-step-content", () => ({
   TrayRevealedStepContent: ({ children }: { children: React.ReactNode }) =>
     children,
@@ -151,7 +150,7 @@ describe("step footer rendering", () => {
     expect(store.getSnapshot().placement).toBe("pinned");
   });
 
-  // moving the footer remounts its button, a tap that began on the in-content copy would never end on it
+  // moving the footer remounts its button
   it("keeps the returning footer where the finger is until the touch ends", () => {
     const store = createStepFooterStore();
     const metrics = createMetrics();
@@ -185,7 +184,7 @@ describe("step footer rendering", () => {
     expect(renderer.root.findAllByType(Text)).toHaveLength(1);
   });
 
-  // Gesture Handler cancels React Native's touches when a gesture activates on touch down, the finger is still on the button
+  // gesture handler cancels react native's touches when a gesture activates on touch down
   it("keeps holding when a gesture handler cancels the touch, until a touch ends", () => {
     const store = createStepFooterStore();
     const metrics = createMetrics();
@@ -327,7 +326,7 @@ describe("step footer backing", () => {
     expect(flat(fill!.props.style)).toMatchObject({
       position: "absolute",
       bottom: 0,
-      // solid from the controls' top edge, the top padding above holds the fade
+      // solid from the controls' top edge
       height: 120 - TRAY_FOOTER_PADDING_TOP,
     });
 
@@ -338,7 +337,7 @@ describe("step footer backing", () => {
     expect(fade).toBeDefined();
     expect(flat(fade!.props.style)).toMatchObject({
       position: "absolute",
-      // directly above the solid backing, filling the top padding
+      // directly above the solid backing
       bottom: "100%",
       experimental_backgroundImage: resolveFooterFadeImage("#FFFFFF"),
     });
@@ -393,7 +392,7 @@ describe("footer backing height", () => {
   });
 
   it("fades from the backing color at no opacity to the backing color", () => {
-    // never through another color, so the fade cannot darken mid-way
+    // never through another color so the fade cannot darken mid-way
     expect(resolveFooterFadeImage("#FFFFFF")).toBe(
       "linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1))",
     );

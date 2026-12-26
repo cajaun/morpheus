@@ -4,7 +4,6 @@ import type {
   TrayStepOptions,
 } from "./types";
 
-// normalized step configuration the presenter reads
 export const DEFAULT_TRAY_STEP_OPTIONS: ResolvedTrayStepOptions = {
   hasFooter: false,
   scale: true,
@@ -23,7 +22,6 @@ export const DEFAULT_TRAY_STEP_OPTIONS: ResolvedTrayStepOptions = {
   preload: true,
 };
 
-// merge optional author settings with the runtime defaults
 export const resolveTrayStepOptions = (
   options?: TrayStepOptions,
 ): ResolvedTrayStepOptions => {

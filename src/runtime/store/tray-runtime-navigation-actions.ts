@@ -22,6 +22,7 @@ type NavigationActions = Pick<
   | "requestCloseActiveTray"
   | "nextStep"
   | "previousStep"
+  | "goToStep"
   | "requestPageTransition"
 >;
 
@@ -51,7 +52,7 @@ const shouldAnticipateKeyboard = (
   );
 };
 
-// the in-flight fullscreen boundary a step change to targetIndex would cut off, a step that changes mode again reverses the boundary from its live frame instead
+// a step that changes mode again reverses the boundary from its live frame instead
 const resolveBlockingBoundary = (
   transitions: TrayRuntimeActionContext["transitions"],
   state: TrayHostStateValue,
@@ -102,7 +103,7 @@ export const createTrayRuntimeNavigationActions = (
   const isKeyboardVisible = () =>
     getDependencies().isKeyboardVisible?.() ?? false;
 
-  // one shell clock drives a boundary, so a same-mode step change waits for it rather than snapping it to its end
+  // a same-mode step change waits for the boundary rather than snapping it to its end
   const holdForBoundary = (targetIndex: number, run: () => void) => {
     const state = getState();
     const generation = resolveBlockingBoundary(transitions, state, targetIndex);
@@ -116,11 +117,59 @@ export const createTrayRuntimeNavigationActions = (
     return true;
   };
 
-  // a tray held on the keyboard dismisses it once it is held, see keyboard-close-hold
+  // a tray held on the keyboard dismisses it once it is held
   const dismissKeyboardForClose = (trayId: string | null) => {
     if (!isTrayHeldOnKeyboardClose(trayId)) {
       void getDependencies().dismissFocusedInputs(trayId);
     }
+  };
+
+  const activeStep = () => {
+    const state = getState();
+    const entry = state.stack[state.stack.length - 1];
+    const steps = (entry && state.registry[entry.trayId]?.steps) ?? [];
+
+    return { index: entry?.index ?? 0, steps, total: steps.length };
+  };
+
+  // one contract per move so a jump over several steps still starts from the step on screen
+  const moveToStep = (targetIndex: number, retry: () => void) => {
+    if (holdForBoundary(targetIndex, retry)) {
+      return;
+    }
+
+    dropHeldNavigation();
+
+    const state = getState();
+
+    if (shouldAnticipateKeyboard(state, targetIndex)) {
+      markTrayStepKeyboardIntent(state.stack[state.stack.length - 1]?.trayId);
+      getDependencies().anticipateKeyboard();
+    }
+
+    setState((current) => {
+      const activeStackIndex = current.stack.length - 1;
+      const currentEntry = current.stack[activeStackIndex];
+
+      if (!currentEntry || targetIndex === currentEntry.index) {
+        return current;
+      }
+
+      return withTrayTransition(
+        current,
+        withActiveTrayFromStack({
+          ...current,
+          stack: current.stack.map((entry, index) =>
+            index === activeStackIndex
+              ? { ...entry, index: targetIndex }
+              : entry,
+          ),
+        }),
+        targetIndex > currentEntry.index ? "nextStep" : "previousStep",
+        allocateTransitionGeneration(),
+        isKeyboardVisible(),
+      );
+    });
   };
 
   const actions: NavigationActions = {
@@ -261,91 +310,18 @@ export const createTrayRuntimeNavigationActions = (
     });
   },
   nextStep: () => {
-    const state = getState();
-    const activeEntry = state.stack[state.stack.length - 1];
-    const activeTray = activeEntry
-      ? state.registry[activeEntry.trayId]
-      : undefined;
-    const total = activeTray?.steps.length ?? 0;
-    const nextIndex = clampTrayStepIndex(
-      (activeEntry?.index ?? 0) + 1,
-      total,
-    );
-
-    if (holdForBoundary(nextIndex, () => actions.nextStep())) {
-      return;
-    }
-
-    dropHeldNavigation();
-
-    if (shouldAnticipateKeyboard(state, nextIndex)) {
-      markTrayStepKeyboardIntent(activeEntry?.trayId);
-      getDependencies().anticipateKeyboard();
-    }
-
-    setState((current) => {
-      const activeStackIndex = current.stack.length - 1;
-      const currentEntry = current.stack[activeStackIndex];
-
-      if (!currentEntry || nextIndex === currentEntry.index) {
-        return current;
-      }
-
-      const nextStack = current.stack.map((entry, index) =>
-        index === activeStackIndex ? { ...entry, index: nextIndex } : entry,
-      );
-
-      return withTrayTransition(
-        current,
-        withActiveTrayFromStack({
-          ...current,
-          stack: nextStack,
-        }),
-        "nextStep",
-        allocateTransitionGeneration(),
-        isKeyboardVisible(),
-      );
-    });
+    const { index, total } = activeStep();
+    moveToStep(clampTrayStepIndex(index + 1, total), actions.nextStep);
   },
   previousStep: () => {
-    const state = getState();
-    const activeEntry = state.stack[state.stack.length - 1];
-    const nextIndex = Math.max((activeEntry?.index ?? 0) - 1, 0);
+    moveToStep(Math.max(activeStep().index - 1, 0), actions.previousStep);
+  },
+  goToStep: (stepKey: string) => {
+    const target = activeStep().steps.findIndex(({ key }) => key === stepKey);
 
-    if (holdForBoundary(nextIndex, () => actions.previousStep())) {
-      return;
+    if (target >= 0) {
+      moveToStep(target, () => actions.goToStep(stepKey));
     }
-
-    dropHeldNavigation();
-
-    if (shouldAnticipateKeyboard(state, nextIndex)) {
-      markTrayStepKeyboardIntent(activeEntry?.trayId);
-      getDependencies().anticipateKeyboard();
-    }
-
-    setState((current) => {
-      const activeStackIndex = current.stack.length - 1;
-      const currentEntry = current.stack[activeStackIndex];
-
-      if (!currentEntry || nextIndex === currentEntry.index) {
-        return current;
-      }
-
-      const nextStack = current.stack.map((entry, index) =>
-        index === activeStackIndex ? { ...entry, index: nextIndex } : entry,
-      );
-
-      return withTrayTransition(
-        current,
-        withActiveTrayFromStack({
-          ...current,
-          stack: nextStack,
-        }),
-        "previousStep",
-        allocateTransitionGeneration(),
-        isKeyboardVisible(),
-      );
-    });
   },
   requestPageTransition: (
     trayId,

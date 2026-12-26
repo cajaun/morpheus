@@ -13,14 +13,13 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
-    title: 180,
+    title: 117,
     body: <CountryOptionsShape names={[64, 134, 54]} detail={123} />,
   },
   {
-    title: 123,
+    title: 106,
     back: true,
     body: (
       <Stack gap={10}>

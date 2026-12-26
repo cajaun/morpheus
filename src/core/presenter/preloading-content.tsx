@@ -22,7 +22,7 @@ import { type PreloadingContentCurrentStep } from "./preloading-layers-types";
 export { resolveTrayHeaderLayerKey, resolveTrayHeaderInstanceKey, resolveRenderedPreloadedHeaders, TrayPreloadingHeader } from "./preloading-header";
 export type { PreloadingContentCurrentStep } from "./preloading-layers-types";
 
-// the step being left stays out of the hidden set until its transition completes so its exiting animation runs, generation 0 holds it out until the next step change
+// the step being left stays visible until its transition completes so its exit runs
 export const resolveRenderedPreloadedSteps = (
   preloaded: readonly PresentedPreloadedStep[],
   currentTrayId: string,
@@ -39,7 +39,7 @@ export const resolveRenderedPreloadedSteps = (
       ),
   );
 
-// a sheet at its height limit hands its content less room, so scroll views inside shrink to fit
+// a sheet at its height limit hands its content less room so scroll views inside shrink to fit
 export const SHEET_CONTENT_LAYER_STYLE = { flexShrink: 1 } as const;
 
 const renderLayer = (
@@ -52,7 +52,7 @@ const renderLayer = (
   skipEntering: boolean,
   onLayout?: (event: LayoutChangeEvent) => void,
 ) => (
-  // layers share element types and step keys so a hidden layer becomes the current one, the animated wrapper sits outside the Activity
+  // layers share element types and step keys so a hidden layer becomes the current one
   <TrayRevealedStepContent
     key={trayId}
     stepKey={trayId}
@@ -74,7 +74,7 @@ const renderLayer = (
         </TrayStepOptionsProvider>
       </TrayStepLayerProvider>
     </Activity>
-    {/* an entering footer renders with its step's content, see step-footer.tsx */}
+    {/* an entering footer renders with its step's content */}
     <TrayStepOptionsProvider value={stepOptions}>
       <TrayContentFooterSlot trayId={trayId} />
     </TrayStepOptionsProvider>
@@ -123,7 +123,7 @@ export const TrayPreloadingContent = ({
         false,
       ),
     ),
-    // a footer leaving with the outgoing layer, positioned below that layer's content
+    // the leaving footer sits below the outgoing content
     <TrayExitingFooterSlot
       key="step-footer-exiting"
       fullScreenBoundaryExit={current.fullScreenBoundaryExit}

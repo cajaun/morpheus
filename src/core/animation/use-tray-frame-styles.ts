@@ -13,7 +13,7 @@ import {
   resolveCollapsedOriginFrame,
   resolveOriginRestingBottom,
 } from "./origin-frame";
-import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
+import { resolveTrayKeyboardHeldTop } from "./tray-keyboard-journey";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   type TrayFrameStyleParams as Params,
@@ -28,7 +28,6 @@ import {
   resolveBoundaryShellStyle,
 } from "./frame-style-math";
 
-// shell frame styles coordinated with measurement and transition ownership
 export const useTrayFrameStyles = (params: Params) => {
   const {
     bottom,
@@ -115,7 +114,7 @@ export const useTrayFrameStyles = (params: Params) => {
               (fullScreenBoundarySourceFullScreen ?? !fullScreen)
                 ? SCREEN_WIDTH
                 : SCREEN_WIDTH - HORIZONTAL_MARGIN * 2,
-            // the incoming flex tree stays at the source height until the UI boundary frame publishes
+            // the incoming flex tree stays at the source height until the ui boundary frame publishes
             height:
               (fullScreenBoundarySourceFullScreen ?? !fullScreen)
                 ? SCREEN_HEIGHT
@@ -162,7 +161,7 @@ export const useTrayFrameStyles = (params: Params) => {
   );
 
   const footerSpacerStyle = useAnimatedStyle(() => ({
-    // the absolute footer takes no layout space, so the body reserves its measured height
+    // the absolute footer takes no layout space so the body reserves its measured height
     height: hasFooter.value
       ? shouldUseOriginTransition
         ? EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT
@@ -261,17 +260,16 @@ export const useTrayFrameStyles = (params: Params) => {
       });
       const heldTop = resolveTrayKeyboardHeldTop(keyboardHold);
 
-      // the shell moves natively with the keyboard, it is laid out tall enough for both ends and cut along its bottom edge, see keyboard-step-hold
+      // a natively moved shell is laid out tall enough for both ends and cut along its bottom edge
       return heldTop === null
         ? shellStyle
         : { ...shellStyle, top: heldTop, height: SCREEN_HEIGHT };
     }
 
     if (shouldUseOriginTransition && targetTop !== undefined) {
-      // trigger expansion interpolates left, width, top, height and radius together
       const progress = originProgress.value;
       const targetWidth = SCREEN_WIDTH - targetLeft - targetRight;
-      // the measured trigger, or the fixed bottom frame when nothing was measured
+      // the measured trigger or the fixed bottom frame when nothing was measured
       const collapsed = resolveCollapsedOriginFrame(
         originFrame?.value,
         originBottomAnchor + collapsedBottomInset,

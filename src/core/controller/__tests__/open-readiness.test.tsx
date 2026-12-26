@@ -1,4 +1,4 @@
-// opening waits only for geometry that will exist, a footer removed mid-open is no longer waited for
+// opening waits only for geometry that will exist
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
@@ -35,7 +35,6 @@ describe("open readiness", () => {
       measurements.actions.commitContentHeight(320, "root-one");
     });
 
-    // content is known, the footer has not laid out yet
     expect(measurements.state.isReadyToOpen).toBe(false);
 
     act(() => {
@@ -92,7 +91,7 @@ describe("open readiness", () => {
       TestRenderer.create(<Probe />);
     });
     act(() => {
-      // the footer's open geometry is fixed, so its layout is never waited for
+      // the footer's open geometry is fixed so its layout is never waited for
       measurements.actions.beginOpenMeasurement(true, true);
     });
 

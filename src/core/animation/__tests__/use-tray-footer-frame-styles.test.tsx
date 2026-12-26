@@ -71,7 +71,7 @@ describe("useTrayFooterFrameStyles origin expansion", () => {
         footerContainerStyle.paddingTop -
         controlsHeight;
 
-      // the space under the controls is the bottom padding, never leftover frame growth
+      // the space under the controls is the bottom padding
       expect(below).toBeCloseTo(footerContainerStyle.paddingBottom, 5);
       expect(footerContainerStyle.paddingTop).toBeCloseTo(
         TRAY_FOOTER_PADDING_TOP * progress,

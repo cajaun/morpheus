@@ -8,12 +8,13 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
+import { usePreferences } from "@/shared/preferences/store";
 import { BEAT_DURATION } from "./timing";
 
-// the drawing's clock and what holds it still, a page keeps one and hands it to the drawing
 export const useSkeletonLoop = (count: number) => {
-  const still = useReducedMotion();
-  // a still drawing rests on the first step
+  const { previews } = usePreferences();
+  const reducesMotion = useReducedMotion();
+  const still = reducesMotion || !previews;
   const clock = useSharedValue(still ? 1 : 0);
   const { getActive } = useTrayTransitionLifecycle();
 
@@ -31,7 +32,6 @@ export const useSkeletonLoop = (count: number) => {
           easing: Easing.linear,
         });
 
-        // finishes the round it was held in, then loops
         clock.value = withTiming(
           beats,
           linear((beats - clock.value) * BEAT_DURATION),
@@ -50,7 +50,6 @@ export const useSkeletonLoop = (count: number) => {
     const hold = () =>
       scheduleOnUI(() => {
         "worklet";
-        // assigning a plain value ends the animation where it is
         clock.value = clock.value;
       });
 
@@ -58,7 +57,6 @@ export const useSkeletonLoop = (count: number) => {
       clock,
       play,
       hold,
-      // a touch that ends without opening a tray lets the drawing go on
       release: () => {
         if (getActive() === null) {
           play();

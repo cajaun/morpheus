@@ -15,7 +15,7 @@ export const createIdleSlot = (): TrayHostSlot => ({
 
 export const PREPARED_ROOT_HOST_ID = "__morpheus_prepared_root_host__";
 
-// the pre-mounted root host keeps both motion paths ready so a presentation never mounts them on demand
+// the first host mounts both motion paths so a presentation never mounts them on demand
 export const ROOT_TRAY_MOTION_CAPABILITIES = {
   keyboardStickyCapable: true,
   fullScreenMotionCapable: true,
@@ -54,7 +54,7 @@ export const getTrayMotionCapabilities = (
   return capabilities;
 };
 
-// an inert payload keeps one root controller mounted before the first presentation, the real payload keeps its assignment key
+// an inert payload keeps one root controller mounted before the first presentation
 export const createPreparedRootSlot = (assignmentId = 1): TrayHostSlot => ({
   assignmentId,
   payload: {
@@ -83,7 +83,7 @@ export const createPreparedRootSlot = (assignmentId = 1): TrayHostSlot => ({
   prepared: true,
 });
 
-// the next host slot, never the currently visible one
+// never picks the visible slot
 export const resolveNextActiveSlotIndex = (
   slots: [TrayHostSlot, TrayHostSlot],
   previousActiveSlotIndex: number | null,

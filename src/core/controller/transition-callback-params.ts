@@ -33,6 +33,5 @@ export type TransitionCallbackParams = {
     trayId?: string,
     mode?: TrayPresentationMode,
   ) => boolean;
-  // clears the prepared frame, its ref and the lease flag together
   releaseSheetFrameLease: () => void;
 };

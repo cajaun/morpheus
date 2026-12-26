@@ -12,7 +12,6 @@ import type {
   TraySharedRegionContract,
 } from "./types";
 
-// an endpoint from stack identity and registered step data
 export const resolveTrayPresentationEndpoint = ({
   entry,
   registration,
@@ -25,7 +24,7 @@ export const resolveTrayPresentationEndpoint = ({
     ResolvedTrayStepOptions,
     "fullScreen" | "keyboardAware" | "keyboardOnFocus" | "contentTransition"
   >;
-  // for the step being left, a step on its way in starts without one it only brings up on a tap
+  // only the step being left can own a keyboard that a tap brings up
   keyboardVisible?: boolean;
 }): TrayPresentationEndpoint | null => {
   if (!entry || !registration) {
@@ -59,7 +58,6 @@ export const resolveTrayPresentationEndpoint = ({
   };
 };
 
-// forward or backward motion from the step indexes
 const resolveDirection = (
   reason: TrayTransitionReason,
   from: TrayPresentationEndpoint | null,
@@ -102,7 +100,7 @@ const resolveBoundary = (
     return "closing";
   }
 
-  // nested and root entries are separate host surfaces, so their modes never form one shell morph
+  // nested and root entries are separate host surfaces so their modes never form one shell morph
   if (from.trayId !== to.trayId) {
     return reason === "closeNested" ? "closing" : "opening";
   }
@@ -120,7 +118,6 @@ const resolveBoundary = (
     : "sheetToSheet";
 };
 
-// the immutable identity and shared region plan of a transition
 export const createTrayTransitionContract = ({
   generation,
   reason,

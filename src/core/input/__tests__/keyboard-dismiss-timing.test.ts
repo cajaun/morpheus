@@ -1,4 +1,4 @@
-// a step that puts the keyboard away dismisses it with its layout, or at once when no layout participant will run
+// a step that puts the keyboard away dismisses it with its layout
 import { describe, expect, it } from "@jest/globals";
 import { resolveKeyboardDismissTiming } from "../keyboard-transition";
 

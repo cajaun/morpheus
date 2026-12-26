@@ -1,11 +1,10 @@
 import { Text, View } from "react-native";
 import { type SFSymbol, SymbolView } from "expo-symbols";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { useTrayTheme } from "@/shared/tray/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 import { Flag } from "./flag";
 import type { Place } from "./places";
 
-// where a parcel starts and ends, with the way between them
 export const Route = ({
   from,
   to,
@@ -15,7 +14,6 @@ export const Route = ({
   from: Place;
   to: Place;
   icon?: SFSymbol;
-  // how far along the way it is, from 0 to 1, the icon sits there and the line behind it fills
   travelled?: number;
 }) => {
   const theme = useTrayTheme();

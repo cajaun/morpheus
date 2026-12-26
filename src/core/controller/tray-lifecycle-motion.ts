@@ -4,7 +4,6 @@ import {
 } from "../constants";
 import { EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT } from "../animation/frame-style-params";
 
-// shell travel from the current presentation boundary
 export const resolveTrayOpenTravel = (
   resolveClosedTranslateY: (
     nextFooterHeight?: number,
@@ -20,7 +19,7 @@ export const resolveTrayCloseTravel = (
   currentTranslateY: number,
 ) => Math.max(resolveClosedTranslateY(), currentTranslateY);
 
-// a tray that grew out of its trigger keeps trigger geometry, it sits on the safe area, or on the fixed footer edge for a fullscreen-footer origin, and reserves the fixed footer height, so it leaves the screen after its full height plus that anchor
+// a tray on trigger geometry leaves the screen after its full height plus its anchor
 export const resolveOriginClosedTranslateY = ({
   contentHeight,
   originTargetContentHeight,

@@ -15,14 +15,14 @@ import {
   resolveCollapsedOriginFrame,
   resolveOriginRestingBottom,
 } from "./origin-frame";
-import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
+import { resolveTrayKeyboardHeldTop } from "./tray-keyboard-journey";
 import {
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_HEIGHT,
   EXPAND_FROM_TRIGGER_EXPANDED_FOOTER_TOP_PADDING,
   type TrayFrameStyleParams,
 } from "./frame-style-params";
 
-// how far a footer's backing ends above the sheet's bottom edge, a style passes its shared values in itself, Reanimated never sees what a style reads through a function that closes over them
+// pass shared values in because reanimated never sees the ones a helper closes over
 const resolveFooterBackingGap = ({
   progress,
   footerBottom,
@@ -34,7 +34,7 @@ const resolveFooterBackingGap = ({
   footerBottom: number;
   sourceFullScreen: boolean;
   targetFullScreen: boolean;
-  // where iOS keeps the shell across a boundary, it reaches below the screen by as much
+  // ios keeps the shell this far below the screen across a boundary
   heldTop: number | null;
 }) => {
   "worklet";
@@ -50,7 +50,6 @@ const resolveFooterBackingGap = ({
   );
 };
 
-// frames of the fixed footer layer and the step footer layer
 export const useTrayFooterFrameStyles = (
   params: TrayFrameStyleParams,
   {
@@ -83,7 +82,7 @@ export const useTrayFooterFrameStyles = (
     keyboardHold,
   } = params;
 
-  // the step footer layer follows the sheet's horizontal inset and bottom edge across a fullscreen boundary like the fixed footer, its visibility is the surface's own
+  // the step footer layer follows the sheet's side and bottom edges across a fullscreen boundary
   const stepFooterContainerStyle = useAnimatedStyle(() => {
     const targetLeft = fullScreen ? 0 : HORIZONTAL_MARGIN;
     const footerBottom = HORIZONTAL_MARGIN + targetBottomInset;
@@ -148,9 +147,9 @@ export const useTrayFooterFrameStyles = (
     const footerOpacity = hasFooter.value ? surfaceOpacity.value : 0;
 
     if (shouldUseOriginTransition) {
-      // origin expansion is the footer's own presentation transition, step changes never reach this branch
+      // step changes never reach this branch because origin expansion is the footer's own transition
       const progress = originProgress.value;
-      // the paddings open on the same clock as the frame, so the ring around the controls stays even, a slower top padding left the frame's growth piled up below them
+      // the paddings open on the same clock as the frame so the ring around the controls stays even
       const revealProgress = progress;
       const currentHorizontalInset = interpolate(
         revealProgress,
@@ -158,7 +157,6 @@ export const useTrayFooterFrameStyles = (
         [EXPAND_FROM_TRIGGER_COLLAPSED_FOOTER_INSET, TRAY_VERTICAL_PADDING],
       );
       const targetWidth = SCREEN_WIDTH - targetLeft - targetRight;
-      // the footer collapses onto the same trigger frame as the shell
       const collapsed = resolveCollapsedOriginFrame(
         originFrame?.value,
         originBottomAnchor + collapsedBottomInset,
@@ -246,7 +244,6 @@ export const useTrayFooterFrameStyles = (
 
       return {
         opacity: footerOpacity,
-        // the detached footer follows the shell clock when the presentation mode changes
         left: interpolate(progress, [0, 1], [sourceLeft, targetBoundaryLeft]),
         right: interpolate(progress, [0, 1], [sourceLeft, targetBoundaryLeft]),
         bottom: interpolate(
@@ -294,7 +291,7 @@ export const useTrayFooterFrameStyles = (
     transitionCompletedGeneration,
   ]);
 
-  // a footer's backing lives inside the sheet so the sheet's one rounded edge draws the corner, it is solid from the controls' top edge with a fade in the top padding above, and ends at the footer's bottom, which sits above the sheet's bottom only in fullscreen
+  // a footer's backing lives inside the sheet so the sheet's one rounded edge draws the corner
   const backingSourceFullScreen = fullScreenBoundaryTransition
     ? (fullScreenBoundarySourceFullScreen ?? !fullScreen)
     : fullScreen;
@@ -302,14 +299,12 @@ export const useTrayFooterFrameStyles = (
     ? (fullScreenBoundaryTargetFullScreen ?? fullScreen)
     : fullScreen;
   const footerBackingFrameStyle = useAnimatedStyle(() => {
-    // the sheet already carries the surface opacity
     const opacity = hasFooter.value ? 1 : 0;
 
     if (shouldUseOriginTransition) {
       const progress = originProgress.value;
-      // the paddings open on the same clock as the frame, so the ring around the controls stays even, a slower top padding left the frame's growth piled up below them
       const revealProgress = progress;
-      // the footer frame grows out of the trigger and opens its top padding, the backing starts at the controls' top edge
+      // the backing starts at the controls' top edge while the footer opens its top padding
       const collapsedHeight = resolveCollapsedOriginFrame(
         originFrame?.value,
         0,
@@ -372,7 +367,7 @@ export const useTrayFooterFrameStyles = (
     transitionCompletedGeneration,
   ]);
 
-  // the fade fills the footer's top padding, which opens with the footer as it grows out of its trigger
+  // the fade fills the top padding that opens as the footer grows
   const footerBackingFadeStyle = useAnimatedStyle(() => {
     const paddingTop = shouldUseOriginTransition
       ? interpolate(

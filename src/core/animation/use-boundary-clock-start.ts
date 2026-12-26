@@ -16,14 +16,8 @@ import {
 import { trayKeyboardEasing } from "./keyboard-easing";
 import { withTrayKeyboardCarry } from "./with-tray-keyboard-carry";
 import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
-import {
-  endTrayKeyboardJourney,
-  holdsTrayHeightForKeyboard,
-  startTrayKeyboardJourney,
-  turnTrayKeyboardJourney,
-  resolveTrayKeyboardHeldTop,
-  withTrayKeyboardBoundaryHold,
-} from "./with-tray-keyboard-hold";
+import { endTrayKeyboardJourney, holdsTrayHeightForKeyboard, startTrayKeyboardJourney, turnTrayKeyboardJourney, resolveTrayKeyboardHeldTop } from "./tray-keyboard-journey";
+import { withTrayKeyboardBoundaryHold } from "./with-tray-keyboard-boundary-hold";
 import { logWorklet } from "../logger";
 import {
   isTrayKeyboardMovingWith,
@@ -46,7 +40,7 @@ export type TrayKeyboardHoldSheet = {
   hasFooter: { value: boolean };
 };
 
-// the shell starts the boundary clock so frame, footer and content share one timestamp
+// the shell starts the clock so frame and footer and content share one timestamp
 export const useBoundaryClockStart = ({
   boundaryActive,
   morphStartedGeneration,
@@ -80,12 +74,12 @@ export const useBoundaryClockStart = ({
   waitForContentCommit: boolean;
   transitionGeneration: number;
   entersFullScreen: boolean;
-  // armed when the boundary brings the keyboard up or puts it away, the clock then starts on the keyboard's own start signal
+  // a boundary that moves the keyboard starts its clock on the keyboard's own signal
   keyboardGate?: TrayKeyboardGate;
-  // the sheet's height when the shell rides the keyboard, its clock starts at once and takes the keyboard in as it comes
+  // the clock of a shell that rides the keyboard starts at once and takes the keyboard in as it comes
   keyboardCarrySheetHeight?: number;
   safeAreaTop?: number;
-  // the sheet's measures as its frame style adds them up, set when the shell may move natively with the keyboard
+  // set when the shell may move natively with the keyboard
   keyboardHoldSheet?: TrayKeyboardHoldSheet;
   // the keyboard is up at both ends of the boundary
   keyboardStays?: boolean;
@@ -116,7 +110,7 @@ export const useBoundaryClockStart = ({
 
       morphStartedGeneration.value = transitionGeneration;
 
-      // read before the dismissal below, with the keyboard the shell runs the keyboard's curve so both land on one frame, its own curve lands earlier and leaves the footer settling alone
+      // the shell runs the keyboard's curve with it so both land on one frame
       const movesWithKeyboard =
         !keyboardStays &&
         isTrayKeyboardMovingWith(keyboardGate, transitionGeneration);
@@ -129,7 +123,7 @@ export const useBoundaryClockStart = ({
         keyboardHoldSheet !== undefined &&
         glide.generation.value === transitionGeneration &&
         glide.shiftGeneration.value === transitionGeneration &&
-        // Android, a keyboard still coming up weighs the offset
+        // on android a keyboard still coming up weighs the offset
         keyboardGate !== undefined &&
         keyboardGate.keyboardProgress.value > 0.99;
 
@@ -143,7 +137,7 @@ export const useBoundaryClockStart = ({
         holdsTrayHeightForKeyboard(keyboardGate, transitionGeneration);
       let previousOffset = 0;
       let previousContentOffset = 0;
-      // Android, back to where an unfinished boundary came from
+      // on android the shell goes back to where an unfinished boundary came from
       let turnsBack = false;
       const sheetTop =
         keyboardHoldSheet === undefined
@@ -161,7 +155,7 @@ export const useBoundaryClockStart = ({
         const sourceContentTop = sourceSafeAreaTop?.value ?? 0;
         const targetContentTop = destinationSafeAreaTop?.value ?? 0;
 
-        // turning an unfinished boundary around, its offset goes into the frame this one holds, so nothing on screen moves
+        // the offset of a turned boundary goes into the held frame so nothing on screen moves
         previousOffset = hold.offset.value;
         previousContentOffset = hold.contentOffset.value;
         hold.compensation.value = -previousOffset;
@@ -216,7 +210,7 @@ export const useBoundaryClockStart = ({
         hold &&
         Math.abs(hold.offset.value + hold.compensation.value) >= 0.001
       ) {
-        // an unfinished boundary gives way to one without the keyboard, whose own keyboard may never have started
+        // an unfinished boundary gives way because its own keyboard may never have started
         if (gateNeverStarted(keyboardGate, hold.heldGeneration.value)) {
           hold.offset.value = -hold.compensation.value;
           hold.contentOffset.value = -hold.contentCompensation.value;
@@ -232,7 +226,7 @@ export const useBoundaryClockStart = ({
         );
       }
 
-      // the boundary is ready to move, so a keyboard it puts away is dismissed now, and a field that waits for the shell gets its focus
+      // the boundary is ready to move so a keyboard it puts away is dismissed now
       if (
         keyboardGate?.onLayoutReady &&
         keyboardGate.armedGeneration.value === transitionGeneration

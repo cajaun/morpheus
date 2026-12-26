@@ -9,7 +9,6 @@ import {
   type TrayMeasurementParams,
 } from "./measurement-types";
 
-// accept a content layout as the sheet height after the lease, owner and endpoint checks pass
 export const useContentLayoutHandler = ({
   renderedSnapshotRef,
   renderedTrayId,
@@ -193,7 +192,7 @@ export const useContentLayoutHandler = ({
         preparedSheetFrame !== undefined &&
         resolvedHeight < preparedSheetFrame.contentHeight
       ) {
-        // the cached intrinsic frame is the floor during the return handoff, a shorter layout while text reattaches would clip the footer
+        // the cached frame is the floor on a return because reattaching text can report a shorter layout
         log("CONTENT onLayout ignored — below prepared intrinsic floor", {
           height,
           resolvedHeight,
@@ -251,7 +250,7 @@ export const useContentLayoutHandler = ({
         !renderedFullScreen &&
         resolvedHeight > committedSheetFrame.contentHeight
       ) {
-        // a composite body can finish layout after the boundary commits, so a larger endpoint promotes the committed frame
+        // a body can finish layout after the boundary commits so a larger endpoint replaces the frame
         committedSheetFrameRef!.current = {
           ...committedSheetFrame,
           contentHeight: resolvedHeight,
@@ -267,7 +266,7 @@ export const useContentLayoutHandler = ({
 
       lastContentLayoutRef.current = layoutSignature;
 
-      // measured height is the raw content size, resolved height applies tray policy
+      // measured height is raw and resolved height applies the tray policy
       latestMeasuredContentHeightRef.current = height;
       latestResolvedContentHeightRef.current = resolvedHeight;
       latestMeasuredTrayIdRef.current = committedTrayId;

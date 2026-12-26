@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Field, SearchField } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Field, SearchField } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
 import {
   LIST_CONTENT_STYLE,
   LIST_STYLE,
   ListRow,
   useTopOnSearch,
-} from "@/features/how-it-works/kit/list";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+} from "@/shared/tray/list";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import {
   COUNTRIES,
   type CountryCode,
@@ -27,8 +27,8 @@ import {
   KEYBOARD_ON_FOCUS,
   useTrayStepOptions,
   useTrayTheme,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+} from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { trayDemoText } from "@/shared/theme/tokens";
 
 const CountryList = ({
@@ -47,7 +47,6 @@ const CountryList = ({
     return COUNTRIES.filter(
       ({ code, name }) =>
         `${name} ${DIAL_CODES[code]}`.toLowerCase().includes(needle) ||
-        // people type US and UK, not the whole name
         needle === (code === "gb" ? "uk" : code),
     );
   }, [query]);
@@ -88,7 +87,6 @@ const CountryList = ({
   );
 };
 
-// the number's flag and its first digits, picked on the step before
 const DialCode = ({ country }: { country: CountryCode }) => (
   <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
     <Flag code={country} size={26} />
@@ -101,16 +99,13 @@ const DialCode = ({ country }: { country: CountryCode }) => (
   </View>
 );
 
-// a list as tall as a tray gets, then a short step that rises with the keyboard, a search leaves it up between the two
 export const ListToKeyboardTray = () => {
   const [country, setCountry] = useState<CountryCode>("jm");
   const [phone, setPhone] = useState("");
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Text Updates" />
@@ -148,9 +143,7 @@ export const ListToKeyboardTray = () => {
               placeholder="555 0142"
               value={phone}
             />
-            <Note>
-              The {DIAL_CODES[country]} is already in, so leave it out.
-            </Note>
+            <Note>We add the {DIAL_CODES[country]} for you.</Note>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

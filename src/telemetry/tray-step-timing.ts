@@ -51,7 +51,7 @@ export const markTrayStepRequested = (
   });
 };
 
-// snapshot publication request, the React commit is markTrayStepRenderedCommit
+// marks the request while the rendered commit has its own mark
 export const markTrayStepSnapshotPublished = (
   rootTrayId?: string,
   trayId?: string,
@@ -72,7 +72,6 @@ export const markTrayStepSnapshotPublished = (
   }
 };
 
-// the presenter resolves the new step payload
 export const markTrayStepPresenterResolved = (
   rootTrayId?: string,
   transitionGeneration?: number,
@@ -93,7 +92,6 @@ export const markTrayStepPresenterResolved = (
   }
 };
 
-// the host slot commits the resolved payload
 export const markTrayStepSlotCommitted = (
   rootTrayId?: string,
   transitionGeneration?: number,
@@ -114,7 +112,7 @@ export const markTrayStepSlotCommitted = (
   }
 };
 
-// classify presenter renders around snapshot publication, observedAt orders them and is never reported
+// observed time orders presenter renders and is never reported
 export const markTrayStepReactRenderStarted = (
   rootTrayId: string | undefined,
   trayId: string | undefined,
@@ -171,7 +169,6 @@ export const markTrayStepReactRenderStarted = (
   tryFinishTrace(rootTrayId);
 };
 
-// native layout starts consuming the new geometry
 export const markTrayStepLayoutStarted = (
   rootTrayId: string | undefined,
   trayId: string | undefined,
@@ -194,7 +191,6 @@ export const markTrayStepLayoutStarted = (
   }
 };
 
-// native layout accepts the transition configuration
 export const markTrayStepLayoutConfigured = (
   rootTrayId: string | undefined,
   trayId: string | undefined,
@@ -216,7 +212,6 @@ export const markTrayStepLayoutConfigured = (
   }
 };
 
-// the shell reports its committed layout
 export const markTrayStepShellLayout = (
   rootTrayId?: string,
   trayId?: string,
@@ -233,7 +228,7 @@ export const markTrayStepShellLayout = (
   }
 };
 
-// native layout finishes, try to close the trace
+// tries to close the trace once native layout finishes
 export const markTrayStepLayoutFinished = (
   rootTrayId: string | undefined,
   trayId: string | undefined,
@@ -256,7 +251,6 @@ export const markTrayStepLayoutFinished = (
   }
 };
 
-// the rendered snapshot commits to the host tree
 export const markTrayStepRenderedCommit = (
   rootTrayId?: string,
   trayId?: string,
@@ -293,7 +287,7 @@ export const markTrayStepContentReleased = (trayId: string) => {
   const trace = tracesByRootTrayId.get(rootTrayId);
 
   if (trace && trace.contentReleasedAt === undefined) {
-    // the worklet timestamp has another time origin, so mark the release on this trace's JS clock
+    // the worklet timestamp has another time origin so mark the release on this trace's js clock
     trace.contentReleasedAt = now();
     tryFinishTrace(rootTrayId);
   }

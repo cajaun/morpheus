@@ -1,20 +1,16 @@
 import { useState } from "react";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Field } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import { Flag } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON, TORONTO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import {
-  FULL_SCREEN,
-  KEYBOARD,
-  useTrayStepOptions,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { LabelCard, PLACES } from "./label-card";
 
 export const CollapseToKeyboardTray = () => {
@@ -23,9 +19,7 @@ export const CollapseToKeyboardTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Delivery" />
@@ -48,8 +42,8 @@ export const CollapseToKeyboardTray = () => {
         <ScreenHeader />
         <Tray.Body style={{ flex: 1 }}>
           <Tray.Section>
-            <ScreenTitle title="Where should we leave it?">
-              It goes on the label, so every courier on the way sees it.
+            <ScreenTitle title="Pick a safe place">
+              We print it on the label, so the courier sees it at the door.
             </ScreenTitle>
             <LabelCard place={place} onSelect={setPlace} />
             <Group>

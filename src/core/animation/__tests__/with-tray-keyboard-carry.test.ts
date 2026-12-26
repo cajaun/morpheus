@@ -1,4 +1,4 @@
-// the sheet's top edge across a fullscreen boundary, replaying the recorded distances and keyboard timings
+// the sheet's top edge across a fullscreen boundary
 import { describe, expect, it, jest } from "@jest/globals";
 import type { AnimationObject, SharedValue } from "react-native-reanimated";
 import {
@@ -27,7 +27,6 @@ jest.mock("react-native-reanimated", () => {
 
 const shared = (value: number) => ({ value }) as SharedValue<number>;
 
-// the recording's distances, the sheet's edge travels 174 points and the keyboard lifts it 306, whatever screen the tests run on
 const KEYBOARD = 308;
 const SHEET = SCREEN_HEIGHT - HORIZONTAL_MARGIN - 480;
 const SAFE_AREA = 47;
@@ -43,11 +42,10 @@ const play = ({
   knownHeight = KEYBOARD,
   sheetHeight = SHEET,
 }: {
-  // 1 brings the keyboard up into a sheet, 0 puts it away into fullscreen
+  // 1 brings the keyboard up into a sheet
   target: 0 | 1;
-  // when the keyboard starts, null when it never does
   keyboardAt: number | null;
-  // how long before it moves the keyboard announces itself, no frame is drawn in between
+  // how long before it moves the keyboard announces itself
   signalLead?: number;
   from?: number;
   knownHeight?: number;

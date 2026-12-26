@@ -4,7 +4,6 @@ import type { useTrayRenderState } from "./use-tray-render-state";
 import type { useTransitionClockValues } from "./use-transition-clock-values";
 import type { TraySheetFrame } from "../types/tray";
 
-// one stable object of every shared value the visual surface reads
 export const useControllerSharedValues = (
   presentationShared: ReturnType<typeof useTrayPresentationState>["shared"],
   {
@@ -63,7 +62,6 @@ export const useControllerSharedValues = (
   );
 };
 
-// the committed render state the visual surface draws from
 export const useControllerVisualState = ({
   renderedState,
   layoutEnabled,

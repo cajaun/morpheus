@@ -1,13 +1,13 @@
 import { isValidElement, type ReactNode } from "react";
 import { type TrayRegistration } from "../../tray-context";
 
-// a tray that opens from its trigger morphs the trigger into its footer, which stays on the fixed footer layer
+// a tray that morphs its trigger into a footer keeps that footer on the fixed layer
 export const usesOriginFooterTransition = (registration: TrayRegistration) =>
   registration.transition?.open === "expandFromTrigger" ||
   registration.transition?.close === "collapseToTrigger" ||
   registration.transition?.origin === "fullScreenFooter";
 
-// fixed per registration, every footer uses the step footer layers except a root-only footer of a trigger-morph tray
+// a root-only footer of a trigger-morph tray is the one exception to step footer layers
 export const usesStepFooters = (registration: TrayRegistration) => {
   const stepsDefineFooters = registration.steps.some(
     (step) => step.footer != null,
@@ -24,10 +24,9 @@ export const usesStepFooters = (registration: TrayRegistration) => {
   return true;
 };
 
-// footers without an id share this key, so consecutive steps with a footer keep one on screen by default
+// footers without an id share this key so neighbouring steps keep one on screen
 export const DEFAULT_STEP_FOOTER_KEY = "default";
 
-// the step's footer node and layer key, footers without an id share one layer and an id marks a different footer
 export const resolveStepFooter = (
   registration: TrayRegistration,
   step: TrayRegistration["steps"][number],

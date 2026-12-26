@@ -6,20 +6,20 @@ import {
   TRAY_SHEET_BODY_HORIZONTAL_PADDING,
 } from "./constants";
 
-// the footer row at rest spans the sheet's content grid, in a sheet and in fullscreen
+// the footer row at rest spans the sheet's content grid
 export const TRAY_FOOTER_ROW_WIDTH =
   SCREEN_WIDTH - HORIZONTAL_MARGIN * 2 - TRAY_SHEET_BODY_HORIZONTAL_PADDING * 2;
 
 export type TrayFooterWidth = {
-  // the row's width now, it moves from the trigger's width to restWidth while a tray expands from its trigger and back while it collapses
+  // moves between the trigger's width and the rest width as a tray expands and collapses
   width: SharedValue<number>;
-  // the row's width once the tray is open, for content laid out once at its final size
+  // for content laid out once at its final size
   restWidth: number;
 };
 
 const TrayFooterWidthContext = createContext<TrayFooterWidth | null>(null);
 
-// the footer row's width, the same value the library lays the footer content out at
+// the same value the library lays the footer out at
 export const TrayFooterWidthProvider = ({
   children,
   value,
@@ -39,5 +39,5 @@ export const TrayFooterWidthProvider = ({
   );
 };
 
-// the footer row's width for content inside Tray.Footer, null outside a tray footer
+// null outside a tray footer
 export const useTrayFooterWidth = () => useContext(TrayFooterWidthContext);

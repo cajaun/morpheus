@@ -19,7 +19,6 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 84,
@@ -37,7 +36,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <ScreenTitle title={[298, 32]} detail={[312, 124]} />
+        <ScreenTitle title={[214]} detail={[297, 147]} />
         <Card style={{ borderRadius: 28, gap: 18, padding: 24 }}>
           <Inline style={{ justifyContent: "space-between" }}>
             <View>
@@ -75,8 +74,8 @@ export const STEPS: readonly SkeletonStep[] = [
       body: (
         <>
           <PlaceShape title={187} detail={115} />
-          <Lines widths={[281, 273, 189]} />
-          <Chips widths={[111, 78, 109, 112, 89, 141]} selected={0} />
+          <Lines widths={[272, 314, 52]} />
+          <Chips widths={[111, 78, 109, 112, 89, 163]} selected={0} />
         </>
       ),
     },

@@ -42,7 +42,6 @@ export const TopTabs: FC<Props> = ({
   const contentWidth = useSharedValue(0);
   const indexes = tabs.map((_, index) => index);
 
-  // the bar is wider than the screen, it moves with the pager and keeps the open tab near the middle
   useAnimatedReaction(
     () => {
       const room = contentWidth.value - barWidth.value;

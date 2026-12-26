@@ -24,7 +24,7 @@ import {
   useTrayKeyboardMotion,
 } from "./keyboard-motion";
 
-// moves its children up by the keyboard's height while enabled, the native-driven value is written inside the keyboard's own animation, so iOS runs both on one curve, a Reanimated value reaches the view through a commit that can land a frame late
+// the native value moves inside the keyboard's animation while a reanimated one can land a frame late
 export const TrayKeyboardOffsetView = ({
   enabled,
   weight,
@@ -32,14 +32,14 @@ export const TrayKeyboardOffsetView = ({
   children,
 }: {
   enabled: boolean;
-  // takes the place of enabled, so turning it on or off is a change of a native value and not of the view
+  // switches a native value instead of the view
   weight?: RNAnimated.AnimatedNode;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) => {
   const { height, progress } = useTrayKeyboardMotion();
 
-  // KeyboardStickyView rebuilds this interpolation per render, so keep one native graph while the source is stable
+  // keep one native graph while the source is stable
   const keyboardOffset = useMemo(
     () =>
       progress.interpolate({
@@ -48,7 +48,7 @@ export const TrayKeyboardOffsetView = ({
       }),
     [progress],
   );
-  // a view given new nodes stands still until they reach native, so a weighted one keeps its own through every switch
+  // a view given new nodes stands still until they reach native
   const moves = weight ? true : enabled;
   const offsetStyle = useMemo(() => {
     if (weight) {
@@ -132,7 +132,7 @@ export const TrayKeyboardStickyAnimatedRegion = React.memo(
 TrayKeyboardStickyAnimatedRegion.displayName =
   "TrayKeyboardStickyAnimatedRegion";
 
-// moves the whole sheet, a fullscreen shell only on its way to or from a sheet that does, see TrayFooterKeyboardRegion
+// a fullscreen shell moves only on its way to or from a sheet that does
 export const TrayKeyboardStickyRegion = React.memo(
   ({
     capable,
@@ -143,12 +143,12 @@ export const TrayKeyboardStickyRegion = React.memo(
   }: {
     capable: boolean;
     enabled: boolean;
-    // the tray's id while it can close held on the keyboard, see keyboard-close-hold
+    // the tray's id while it can close held on the keyboard
     closeHoldId?: string;
     visible?: boolean;
     children: React.ReactNode;
   }) =>
-    // no step moves with the keyboard, so keep the fill geometry without the keyboard clock
+    // no step moves with the keyboard so keep the fill geometry without the keyboard clock
     capable ? (
       <TrayKeyboardStickyAnimatedRegion
         enabled={enabled}
@@ -167,10 +167,10 @@ export const TrayKeyboardStickyRegion = React.memo(
 TrayKeyboardStickyRegion.displayName = "TrayKeyboardStickyRegion";
 
 const FOOTER_REGION_STYLE = ABSOLUTE_FILL;
-// above the sheet, whose sibling this region is
+// the region is the sheet's sibling and sits above it
 const RAISED_FOOTER_REGION_STYLE = { ...ABSOLUTE_FILL, zIndex: 1 } as const;
 
-// moves the tray's footer above the keyboard on a fullscreen step while the shell stays put, on a sheet step the sheet's region already carries the footer and this one rests at zero, it only transforms, so the shell and content never lay out for the keyboard
+// rests at zero on a sheet step because the sheet's region already carries the footer
 export const TrayFooterKeyboardRegion = ({
   raised = false,
   children,
@@ -181,7 +181,7 @@ export const TrayFooterKeyboardRegion = ({
   const follows = React.useContext(TrayFullScreenKeyboardContext);
   const liftSwitch = React.useContext(TrayKeyboardLiftSwitchContext);
 
-  // null outside a keyboard-capable tray, which remounts the shell when it changes
+  // a keyboard-capable tray remounts the shell when this changes
   if (follows === null) {
     return <>{children}</>;
   }

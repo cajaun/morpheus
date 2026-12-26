@@ -25,7 +25,7 @@ jest.mock("react-native-reanimated", () => {
 
 const shared = (value: number) => ({ value }) as SharedValue<number>;
 
-// a keyboard gate armed for one step, target 0 puts the keyboard away and 1 brings it up
+// a keyboard gate armed for one step
 const gateFor = (target: number, progress: number, openedBy = 1) =>
   ({
     armedGeneration: shared(4),
@@ -35,7 +35,6 @@ const gateFor = (target: number, progress: number, openedBy = 1) =>
     openedBy: shared(openedBy),
   }) as unknown as TrayKeyboardGate;
 
-// the sheet's own curve, linear over 100 ms so a fallback is easy to read
 const fallbackCurve = (target: number) => {
   let from = 0;
   let startedAt = 0;
@@ -199,7 +198,7 @@ describe("withTrayKeyboardFollow", () => {
     const backing = follow(gate, 100, 0);
 
     sheet.onStart(sheet, 600, 0, null as never);
-    // the follower joins a frame later, after the keyboard moved on
+    // the follower joins a frame later
     gate.keyboardProgress.value = 0.55;
     backing.onStart(backing, 100, 16, null as never);
 

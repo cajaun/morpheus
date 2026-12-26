@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useSharedValue, type SharedValue } from "react-native-reanimated";
-import { startTrayLayoutWithoutResize } from "../animation/tray-layout";
+import { startTrayLayoutWithoutResize } from "../animation/tray-layout-without-resize";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
 import { type TrayKeyboardGate } from "../transition-start";
 import { type TrayContentCommitTarget } from "../tray-content-commit";
@@ -46,7 +46,7 @@ export const useShellContentCommitTarget = ({
     [contentCommittedGeneration],
   );
 
-  // a step at an unchanged height gets no native layout transition, so a stand-in layout participant starts and completes the clock
+  // an unchanged height gets no native layout so a stand-in participant runs the clock
   commitWithoutResizeRef.current = withoutResizeEnabled
     ? (generation: number) => {
         if (generation !== transitionGeneration) {

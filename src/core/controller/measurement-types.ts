@@ -68,7 +68,6 @@ export const areLayoutSignaturesEqual = (
   previous.height === next.height &&
   previous.resolvedHeight === next.resolvedHeight;
 
-// the sheet frame endpoint key of a measurement owner
 export const resolveOwnerEndpointKey = (owner: TrayMeasurementOwner) =>
   [owner.trayId, owner.stepKey, owner.pageIndex ?? "step", owner.mode].join(
     "::",

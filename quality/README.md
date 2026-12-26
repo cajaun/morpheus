@@ -1,50 +1,44 @@
-# Morpheus Quality Engineering
+# Testing Morpheus
 
-This directory is the operating layer for testing Morpheus. Automated tests are
-only one part of the layer. The full system combines risk analysis, systematic
-test design, structural coverage, exploratory testing, defect classification,
-and release evidence.
+This folder holds the plan for testing Morpheus. Jest covers the logic. You check
+motion, native behavior and accessibility by hand with the checklists here.
 
-## Quality commands
+## Commands
 
-| Command | Purpose |
+| Command | Use it to |
 | --- | --- |
-| `npm test` | Local watch mode while developing |
-| `npm run test:ci` | Deterministic non-watch execution |
-| `npm run test:tray` | Fast Tray subsystem suite |
-| `npm run test:coverage` | Suite plus coverage ratchet |
-| `npm run typecheck` | Strict TypeScript verification |
-| `npm run quality` | Lint, type check, tests, and coverage gate |
+| `npm test` | Watch tests while you work |
+| `npm run test:ci` | Run the suite once |
+| `npm run test:coverage` | Run the suite and check coverage |
+| `npm run typecheck` | Check the types |
+| `npm run quality` | Run the full release gate |
 
-## Required workflow for a change
+## For each change
 
-1. Identify the user behavior and acceptance criteria.
-2. Determine product risk using likelihood and impact.
-3. Select test techniques appropriate to the behavior.
-4. Add or update automated tests at the lowest effective level.
-5. Add regression coverage for every confirmed defect.
-6. Execute the relevant exploratory checklist when visual, timing, native, or
-   accessibility behavior cannot be proven by Jest.
-7. Record defects using the shared severity and evidence format.
-8. Attach test results and residual risks to the change.
+1. Write down what the user should see.
+2. Rate the risk by its likelihood and its impact.
+3. Add a test at the lowest level that can catch a break.
+4. Add a regression test for each bug you confirm.
+5. Run the checklist for motion, native behavior or accessibility that Jest can't prove.
+6. Record a bug with the shared severity format.
+7. List the risks that remain in the pull request.
 
-## Directory map
+## Files
 
-- `test-strategy.md`: governing principles, levels, gates, and ownership.
-- `risk-register.md`: current product risks and required test intensity.
-- `defect-management.md`: severity spectrum, reporting, and metrics.
-- `test-design/tray.md`: traceable Tray models and coverage items.
-- `checklists/tray.md`: repeatable manual/non-functional verification.
-- `charters/tray.md`: focused exploratory sessions.
-- `templates/`: reusable test case, charter, and defect formats.
+- `test-strategy.md`: principles, test levels and gates
+- `risk-register.md`: current risks and the testing each one needs
+- `defect-management.md`: severity and reporting
+- `test-design/tray.md`: models of the tray and what they cover
+- `checklists/tray.md`: manual checks
+- `charters/tray.md`: exploratory sessions
+- `templates/`: formats for a test case, a charter and a bug
 
-## Test ID convention
+## Test IDs
 
 `<area>-<technique>-<number>`
 
-- Area examples: `AT` Tray, `NAV` navigation, `A11Y` accessibility.
-- Technique examples: `EP`, `BVA`, `DT`, `ST`, `REG`, `PERF`, `EXP`.
-- Example: `AT-DT-004` is Tray decision-table rule 4.
+- Areas: `AT` for the tray, `NAV` for navigation, `A11Y` for accessibility
+- Techniques: `EP`, `BVA`, `DT`, `ST`, `REG`, `PERF`, `EXP`
+- `AT-DT-004` is rule 4 of the tray decision table
 
-IDs connect acceptance criteria, test design, automated tests, exploratory
-evidence, and defects without coupling tests to implementation filenames.
+An ID links a requirement to its tests and its bugs, whatever you name the files.

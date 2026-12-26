@@ -4,7 +4,6 @@ import type {
   TrayTransitionContract,
 } from "./types";
 
-// an endpoint reduced to its diagnostic fields
 export const describeTrayEndpoint = (
   endpoint: TrayPresentationEndpoint | null | undefined,
 ) =>
@@ -18,7 +17,6 @@ export const describeTrayEndpoint = (
       }
     : null;
 
-// a transition contract reduced to stable diagnostic output
 export const describeTrayTransition = (
   transition: TrayTransitionContract | null | undefined,
 ) =>

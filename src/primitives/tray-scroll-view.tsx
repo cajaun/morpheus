@@ -23,7 +23,7 @@ import { useProfiledTrayEffect } from "../telemetry/tray-layout-effect-profiler"
 // the distance scrolled content takes to dissolve under whatever sits above it
 export const TRAY_SCROLL_FADE_HEIGHT = 20;
 
-// a scrolling section's list, dissolving at its top edge once scrolled and clearing the footer a keyboard raised over it
+// the list dissolves at its top edge once scrolled and clears a footer the keyboard raised
 export const TrayScrollView = ({
   style,
   contentContainerStyle,
@@ -58,7 +58,7 @@ export const TrayScrollView = ({
 
       offsetRef.current = y;
 
-      // past the fade's height nothing changes, so a long scroll writes nothing
+      // past the fade's height nothing changes so a long scroll writes nothing
       if (next !== scrolledRef.current) {
         scrolledRef.current = next;
         scrolled.value = next;
@@ -75,7 +75,7 @@ export const TrayScrollView = ({
 
   useImperativeHandle(forwardedRef, () => scrollRef.current!, []);
 
-  // the room under the last row goes away with the keyboard, a list resting in it comes back to its end
+  // the room under the last row leaves with the keyboard so a list resting in it goes back
   useProfiledTrayEffect(
     "primitives/tray-scroll-view#1",
     () => {

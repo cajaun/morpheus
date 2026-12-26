@@ -1,18 +1,18 @@
 import { useState } from "react";
 import type { SFSymbol } from "expo-symbols";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KINGSTON, TOKYO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const EXTRAS: readonly {
   title: string;
@@ -28,7 +28,7 @@ const EXTRAS: readonly {
   },
   {
     title: "Signature",
-    detail: "Only they can take it, for $3",
+    detail: "They sign for it, for $3",
     price: 3,
     icon: "signature",
   },
@@ -61,7 +61,6 @@ const TIMES: readonly { title: string; detail: string; icon: SFSymbol }[] = [
   },
 ];
 
-// a tap on a time moves on, so this step needs no footer
 const TimeStep = ({ onSelect }: { onSelect: (time: string) => void }) => {
   const { next } = useTrayNavigation();
 
@@ -87,7 +86,6 @@ const TimeStep = ({ onSelect }: { onSelect: (time: string) => void }) => {
   );
 };
 
-// the footer stays for two steps, leaves for one and is back for the last
 export const ConditionalFooterTray = () => {
   const [extras, setExtras] = useState<string[]>(["Full Cover"]);
   const [time, setTime] = useState(TIMES[0]!.title);
@@ -106,9 +104,7 @@ export const ConditionalFooterTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Look After It" />
@@ -117,8 +113,8 @@ export const ConditionalFooterTray = () => {
             <Route from={KINGSTON} to={TOKYO} icon="checkmark.shield" />
             <Heading>Some need more care</Heading>
             <Copy>
-              Every parcel is tracked and covered up to $100. If yours is worth
-              more, or breaks easily, add what it needs.
+              We track your parcel and cover it up to $100. Add to that if it's
+              worth more or could break.
             </Copy>
           </Tray.Section>
         </Tray.Body>

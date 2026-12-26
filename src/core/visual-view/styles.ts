@@ -8,7 +8,7 @@ export const localStyles = StyleSheet.create({
   stepFooterLayer: {
     position: "absolute",
     top: 0,
-    // sides, bottom and bottom corners follow the sheet through stepFooterContainerStyle
+    // the container style moves the sides and bottom corners with the sheet
     borderCurve: "continuous",
     justifyContent: "flex-end",
     // clip at the sheet's bottom edge and corners

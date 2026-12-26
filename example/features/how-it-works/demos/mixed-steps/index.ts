@@ -7,10 +7,10 @@ export const mixedSteps: Demo = {
   label: "Mixed Steps",
   component: MixedStepsTray,
   steps: STEPS,
-  caption: "a tray, a page and the keyboard in one flow",
+  caption: "one flow with a bit of everything",
   details: [
-    ["Steps", "4"],
-    ["Full Screen", "Step 3"],
-    ["Keyboard", "Step 4"],
+    ["Steps", "8"],
+    ["Pages", "2 on step 5"],
+    ["Keyboard", "Steps 3 to 6"],
   ],
 };

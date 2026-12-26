@@ -1,4 +1,4 @@
-// a tray stops at its height limit, and two steps at the limit still run their transition
+// a tray stops at its height limit and two steps at the limit still run their transition
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
@@ -129,7 +129,7 @@ describe("sheet height limit", () => {
 
     layout(5000);
     layout(LIMIT - 100);
-    // the next step has no footer, so its content is taller and the sheet is not
+    // the next step has no footer so its content is taller and the sheet is not
     commit(LIMIT, 0, 2);
     expect(commitWithoutResize).toHaveBeenCalledWith(2);
   });

@@ -7,7 +7,7 @@ import {
   SCREEN_WIDTH,
 } from "../constants";
 
-// the trigger's frame in window coordinates when the tray opened or began to close, a zero size means no trigger was measured
+// the trigger's window frame where a zero size means nothing was measured
 export type TrayOriginFrame = {
   x: number;
   y: number;
@@ -39,7 +39,7 @@ export const hasMeasuredOriginFrame = (
   return frame !== undefined && frame.width > 0 && frame.height > 0;
 };
 
-// where the shell and footer start and end on the trigger clock, the measured trigger when there is one, otherwise the fixed bottom frame a tray opened from code collapses to
+// a measured trigger wins over the fixed bottom frame on both ends of the trigger clock
 export const resolveCollapsedOriginFrame = (
   frame: TrayOriginFrame | undefined,
   fallbackBottom: number,
@@ -68,7 +68,7 @@ export const resolveCollapsedOriginFrame = (
   };
 };
 
-// where an open tray's bottom edge rests, its corners are rounder than the trigger's, so on the same edge the trigger would show past them, the tray reaches below a trigger that sits lower than the fixed bottom frame by the inset that frame has, never closer to the screen's edge than a sheet
+// the open tray reaches below its trigger so its rounder corners never let the trigger show
 export const resolveOriginRestingBottom = (
   frame: TrayOriginFrame | undefined,
   bottomAnchor: number,

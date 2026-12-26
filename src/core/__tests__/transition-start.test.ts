@@ -1,4 +1,4 @@
-// every transition participant joins the same UI clock
+// every transition participant joins the same ui clock
 import { describe, expect, it, jest } from "@jest/globals";
 import type {
   AnimatableValue,
@@ -27,7 +27,6 @@ jest.mock("react-native-reanimated", () => {
 });
 
 jest.mock("react-native-worklets", () => {
-  // the Worklets mock, the real module needs its native part
   const Worklets = jest.requireActual(
     "react-native-worklets/lib/module/mock",
   ) as Record<string, unknown>;
@@ -468,7 +467,7 @@ describe("tray transition start synchronization", () => {
       expect(clock.layoutStartedGeneration.value).toBe(0);
       expect(clock.startedGeneration.value).toBe(0);
 
-      // the keyboard starts moving on the UI thread
+      // the keyboard starts moving on the ui thread
       openTrayKeyboardGate(gate);
       layout.onFrame(layout, 133);
       content.onFrame(content, 133);

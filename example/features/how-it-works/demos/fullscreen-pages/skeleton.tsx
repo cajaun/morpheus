@@ -14,7 +14,6 @@ import {
 } from "@/shared/skeleton";
 import { SliderShape, SpeedShape, SwitchesShape, WeightShape } from "./shapes";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 137,
@@ -23,7 +22,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <RouteShape from={72} to={66} />
         <Heading width={203} />
-        <Lines widths={[299, 286, 240]} />
+        <Lines widths={[309, 259, 167]} />
       </>
     ),
   },
@@ -35,7 +34,7 @@ export const STEPS: readonly SkeletonStep[] = [
     page: { index: 0, count: 3 },
     body: (
       <>
-        <ScreenTitle title={[130]} detail={[287, 162]} />
+        <ScreenTitle title={[163]} detail={[315, 138]} />
         <Inline gap={12}>
           <SpeedShape days={92} name={76} selected />
           <SpeedShape days={90} name={66} />
@@ -56,7 +55,7 @@ export const STEPS: readonly SkeletonStep[] = [
         <>
           <FlagBadgeShape />
           <Heading width={146} />
-          <Lines widths={[295, 315, 173]} />
+          <Lines widths={[262, 316, 158]} />
           <ValueRows
             rows={[
               [164, 32],
@@ -76,7 +75,7 @@ export const STEPS: readonly SkeletonStep[] = [
     page: { index: 1, count: 3 },
     body: (
       <>
-        <ScreenTitle title={[159]} detail={[313, 101]} />
+        <ScreenTitle title={[186]} detail={[313, 101]} />
         <Card
           style={{
             alignItems: "center",

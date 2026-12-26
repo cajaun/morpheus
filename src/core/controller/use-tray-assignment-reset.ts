@@ -6,7 +6,6 @@ import { log } from "../logger";
 
 type Params = {
   assignmentId: number;
-  // geometry ownership's one reset, shared with a finished close
   resetGeometry: () => void;
   clearRenderState: () => void;
   morphProgress: SharedValue<number>;

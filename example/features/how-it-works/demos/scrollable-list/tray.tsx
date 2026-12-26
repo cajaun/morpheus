@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import {
-  LIST_CONTENT_STYLE,
-  LIST_STYLE,
-  ListRow,
-} from "@/features/how-it-works/kit/list";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Group, Row } from "@/shared/tray/group";
+import { LIST_CONTENT_STYLE, LIST_STYLE, ListRow } from "@/shared/tray/list";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import {
   COUNTRIES,
   type CountryCode,
@@ -16,10 +12,9 @@ import {
   inDays,
 } from "@/features/how-it-works/parcel/countries";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-// no height anywhere, the tray stops at its limit and the list scrolls from there
 const CountryList = ({
   country,
   onSelect,
@@ -59,12 +54,10 @@ export const ScrollableListTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="countries">
-        <StepHeader title="Where's It Going?" />
+        <StepHeader title="Destination" />
         <CountryList country={country} onSelect={setCountry} />
       </Tray.Step>
 

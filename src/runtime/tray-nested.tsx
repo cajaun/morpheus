@@ -15,7 +15,7 @@ import { useTrayPages } from "../pages-context";
 import { useProfiledTrayEffect } from "../telemetry/tray-layout-effect-profiler";
 import { setTrayOriginTrigger } from "../core/origin-trigger-registry";
 
-// whether the tray's pages rest, driven by the page clock, the fallback clock outside Tray.Pages always rests
+// the fallback clock outside tray pages always rests
 const usePagesAtRest = () => {
   const { pageIndex, progress } = useTrayPages();
   // read once on mount so a trigger mounted mid page transition starts deferred
@@ -66,7 +66,7 @@ export const TrayNested: React.FC<TrayNestedProps> = ({
     () => compileTraySteps(children, stepOptions),
     [children, stepOptions],
   );
-  // register at once so the tray can open, the hidden prepared host builds after the parent's step or page transition completes
+  // the hidden prepared host builds after the parent's transition completes
   const parentTransitionSettled = useParentTransitionSettled();
   const pagesAtRest = usePagesAtRest();
   const deferHostPreparation = !parentTransitionSettled || !pagesAtRest;

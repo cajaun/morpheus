@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { type SFSymbol, SymbolView } from "expo-symbols";
-import { Note } from "@/features/how-it-works/kit/text";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { Note } from "@/shared/tray/text";
+import { useTrayTheme } from "@/shared/tray/theme";
 import { type CountryCode, FLAGS } from "./countries";
 
 export const Flag = ({
@@ -14,7 +14,6 @@ export const Flag = ({
   size?: number;
 }) => <Image source={FLAGS[code]} style={{ height: size, width: size }} />;
 
-// a line under a step's controls, marked with the country it is about
 export const FlagNote = ({
   code,
   children,
@@ -32,7 +31,6 @@ export const FlagNote = ({
   </View>
 );
 
-// several countries at once, each one laid over the last with a gap cut around it
 export const FlagStack = ({
   codes,
   size = 64,
@@ -62,7 +60,6 @@ export const FlagStack = ({
   );
 };
 
-// a country and what is going on there
 export const FlagBadge = ({
   code,
   icon,
@@ -84,7 +81,6 @@ export const FlagBadge = ({
           backgroundColor: theme.action,
           borderColor: theme.sheet,
           borderRadius: badge,
-          // a small badge has no room for a thick ring
           borderWidth: size > 48 ? 3 : 2,
           bottom: -4,
           height: badge,

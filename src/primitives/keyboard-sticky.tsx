@@ -8,12 +8,12 @@ export type TrayKeyboardStickyProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-// keeps a fullscreen page's own bottom controls above the keyboard, a sheet already moves with the keyboard, so there it is a plain view
+// a plain view on a sheet because the sheet already moves with the keyboard
 export const TrayKeyboardSticky: React.FC<TrayKeyboardStickyProps> = ({
   children,
   style,
 }) => {
-  // the step's own options, so content leaving with its step rides the keyboard down
+  // the step's own options so content leaving with its step rides the keyboard down
   const { fullScreen, keyboardAware } = useTrayStepOptions();
 
   return fullScreen && keyboardAware ? (

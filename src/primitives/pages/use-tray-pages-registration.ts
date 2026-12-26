@@ -31,7 +31,7 @@ export const useTrayPagesRegistration = ({
   totalPages,
   trayId,
 }: Params) => {
-  // the registration lives as long as its owner and step, page changes update the payload without an unmount and an extra store notification
+  // page changes update the payload without an unmount and an extra store notification
   useProfiledTrayEffect("primitives/pages/use-tray-pages-registration#1", () => {
     if (!trayId || !activeStepKey) {
       return;

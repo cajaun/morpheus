@@ -119,7 +119,7 @@ const tree = ({
   </TrayKeyboardStickyContext.Provider>
 );
 
-// how far everything above the sheet moves it, all vertical offsets added up
+// how far everything above the sheet moves it
 const sheetOffset = () => {
   let offset = 0;
   let node: TestRenderer.ReactTestInstance | null = renderer.root.findByType(
@@ -150,7 +150,6 @@ const update = (options?: Parameters<typeof tree>[0]) => {
 };
 
 beforeEach(() => {
-  // no native driver here, the value lands and the end callback runs at once
   jest.spyOn(Animated, "timing").mockImplementation((value, config) => ({
     start: (callback) => {
       (value as Animated.Value).setValue(config.toValue as number);
@@ -195,7 +194,7 @@ describe("closing a tray the keyboard made shorter", () => {
     }
 
     emit("keyboardDidHide", 0);
-    // the list keeps its room, so it does not scroll while the tray leaves
+    // the list keeps its room so it does not scroll while the tray leaves
     expect(overlap).toBe(heldOverlap);
   });
 
@@ -269,7 +268,6 @@ describe("a sheet's keyboard step entered from fullscreen", () => {
     raiseKeyboard();
     expect(sheetOffset()).toBeCloseTo(-(KEYBOARD - 2));
 
-    // landed, the frame is gone and the step goes on
     update(carried(false, null));
     expect(sheetOffset()).toBeCloseTo(-(KEYBOARD - 2));
   });

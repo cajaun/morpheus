@@ -13,7 +13,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-// shared press feedback for tray actions, independent of any button implementation
 export type TrayPressableScaleProps = Omit<
   PressableProps,
   "children" | "onPress" | "style"

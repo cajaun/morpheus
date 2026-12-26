@@ -1,4 +1,4 @@
-// a sheet frame lease belongs to its transition, a newer transition or a finished close releases it
+// a sheet frame lease belongs to its transition
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import TestRenderer, { act } from "react-test-renderer";
@@ -70,7 +70,7 @@ describe("sheet frame lease ownership", () => {
     });
     expect(probe.geometry.refs.contentMeasurementLeaseRef.current).toBe(true);
 
-    // a second step change starts before the first one's layout completes, with no cached height of its own
+    // a second step change starts before the first one's layout completes
     probe.update(sheetStep(6, "two", "three"));
 
     expect(probe.geometry.refs.contentMeasurementLeaseRef.current).toBe(false);

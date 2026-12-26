@@ -9,7 +9,6 @@ import {
 } from "./tray-context";
 import { compileTraySteps } from "./tray-step-compiler";
 
-// root turns local step definitions into a runtime registration entry
 export type TrayRootProps = {
   id?: string;
   children: React.ReactNode;
@@ -19,7 +18,6 @@ export type TrayRootProps = {
   transition?: TrayTransitionOptions;
 };
 
-// register a root tray and expose its scoped navigation entry point
 export const TrayRoot: React.FC<TrayRootProps> = ({
   id,
   children,

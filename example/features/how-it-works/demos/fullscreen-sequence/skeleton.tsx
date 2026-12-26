@@ -12,7 +12,6 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 128,
@@ -32,7 +31,7 @@ export const STEPS: readonly SkeletonStep[] = [
     page: { index: 0, count: 2 },
     body: (
       <>
-        <ScreenTitle title={[210]} detail={[324]} />
+        <ScreenTitle title={[167]} detail={[324]} />
         <Stack gap={10}>
           <Choice
             lead={40}

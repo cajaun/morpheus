@@ -34,19 +34,19 @@ const resolveProgress = (current: number, source: number, target: number) => {
   return Math.min(1, Math.max(0, (current - source) / distance));
 };
 
-// follow the value Reanimated rendered instead of a parallel timing animation that could drift from native layout
+// follow the rendered value because a parallel timing could drift from native layout
 export const withTrayLayoutProgress = function <T extends AnimationObject>(
   nextAnimationInput: T | (() => T),
   progress: SharedValue<number>,
   source: number,
   target: number,
-  // the transition this layout belongs to, and the one the tray last committed
+  // the transition this layout belongs to and the one the tray last committed
   generation = 0,
   currentGeneration?: SharedValue<number>,
 ): Animation<TrayLayoutProgressAnimation> {
   "worklet";
 
-  // a newer step owns progress from its commit, this layout keeps moving the frame but stops writing, a write here cancels the newer step's clock animation on the same value
+  // a write here would cancel the clock of a newer step on the same value
   const ownsProgress = () => {
     "worklet";
 

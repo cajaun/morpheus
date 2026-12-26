@@ -36,7 +36,7 @@ export const NestedTrayStackImpl = ({
     [hosts],
   );
 
-  // assignment identity belongs to the mounted host, a stack index would reset its controller when a sibling opens or closes
+  // a stack index would reset the controller when a sibling opens or closes
   const getAssignmentId = (rootTrayId: string) => {
     const existingAssignmentId =
       assignmentIdByRootTrayIdRef.current.get(rootTrayId);
@@ -51,7 +51,7 @@ export const NestedTrayStackImpl = ({
     return assignmentId;
   };
 
-  // removed hosts keep state so they stay mounted for their close animation, the previous list keeps them in this render
+  // removed hosts keep state so they stay mounted for their close animation
   const closingHostsByRootTrayId = new Map<string, PresentedTray>();
 
   closingHosts.forEach((host) => {

@@ -35,7 +35,6 @@ const TRIGGER = {
   y: PHONE_HEIGHT - TRIGGER_BOTTOM - BUTTON_HEIGHT / 2,
 };
 
-// a point in a sheet's own space, or the button or the middle of a sheet that marks none
 const inSheet = (
   height: number,
   bottom: number,
@@ -59,7 +58,6 @@ const inSheet = (
   };
 };
 
-// where the tap that ends a beat lands, the first beat opens the tray
 const tapAt = (beat: number, track: Track, measured: Measured): Point => {
   "worklet";
   const index = beat - 1;
@@ -101,7 +99,6 @@ const tapAt = (beat: number, track: Track, measured: Measured): Point => {
     height,
     margin + lift,
     margin,
-    // the tap was spent on the step this one holds
     held ? null : measured.taps[shown],
     track.footer[index]
       ? screen
@@ -110,11 +107,9 @@ const tapAt = (beat: number, track: Track, measured: Measured): Point => {
       : null,
   );
 
-  // a split footer is tapped on its first button
   return track.split[index] ? { x: PHONE_WIDTH * 0.72, y: point.y } : point;
 };
 
-// the finger, it drags a list and then taps
 export const Touch = ({
   track,
   clock,

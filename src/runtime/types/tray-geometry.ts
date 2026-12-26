@@ -1,4 +1,3 @@
-// immutable measurement ownership for tray geometry
 import type {
   TrayPresentationEndpoint,
   TrayPresentationMode,

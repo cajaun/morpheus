@@ -17,10 +17,10 @@ import {
 } from "../transition/keyboard-gate";
 import { trayKeyboardEasing } from "./keyboard-easing";
 
-// a keyboard not seen yet is taken to be about this much of the screen, for the frames before it reports its height
+// a guess at the keyboard's share of the screen for the frames before it reports a height
 const UNSEEN_KEYBOARD_SHARE = 0.4;
 
-// how much of a boundary's resize only makes up for the keyboard's lift, the rest is what moves the sheet's top edge
+// the rest of the resize is what moves the sheet's top edge
 export const resolveTrayKeyboardCarryShare = (
   sheetHeight: number,
   keyboardHeight: number,
@@ -36,7 +36,7 @@ export const resolveTrayKeyboardCarryShare = (
 
   const height =
     keyboardHeight > 0 ? keyboardHeight : SCREEN_HEIGHT * UNSEEN_KEYBOARD_SHARE;
-  // a tall sheet rises no further than its limit, see keyboard-fit
+  // a tall sheet rises no further than its limit
   const lift = Math.min(
     height - TRAY_KEYBOARD_GAP,
     Math.max(0, resize - safeAreaTop - TRAY_KEYBOARD_TOP_GAP),
@@ -50,10 +50,10 @@ interface TrayKeyboardCarryAnimation
   current: number;
   from: number;
   startedAt: number;
-  // when the keyboard started, -1 until it does
+  // stays at -1 until the keyboard starts
   keyboardStartedAt: number;
   previousFrameAt: number;
-  // the shortest gap between two frames so far, 0 before the second one
+  // stays at 0 until the second frame
   frameInterval: number;
 }
 
@@ -73,7 +73,7 @@ const curve = (elapsed: number) => {
   );
 };
 
-// the boundary of a sheet that rides the keyboard, the lift is native and shows on the keyboard's first frame, so the top edge travels on its own clock and starts first, and the resize adds what the lift takes away from the keyboard's start on
+// the resize adds back what the native lift takes away once the keyboard starts
 export const withTrayKeyboardCarry = function <T extends AnimationObject>(
   // carries the end callback and the reduced motion setting
   boundaryInput: T | (() => T),
@@ -127,7 +127,7 @@ export const withTrayKeyboardCarry = function <T extends AnimationObject>(
         if (signalled) {
           const signalledAt = gate.openedAt?.value || now;
 
-          // iOS can take frames to build a first keyboard after its signal and draws nothing meanwhile, a frame is timed for when it shows, so a keyboard first seen now started no more than two frames ago
+          // ios draws nothing while it builds a first keyboard so one first seen now started two frames ago at most
           animation.keyboardStartedAt =
             animation.frameInterval > 0
               ? Math.min(

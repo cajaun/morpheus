@@ -27,7 +27,6 @@ const TaskShape = ({ width }: { width: number }) => (
   </Inline>
 );
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 146,
@@ -47,7 +46,7 @@ export const STEPS: readonly SkeletonStep[] = [
     page: { index: 0, count: 2 },
     body: (
       <>
-        <ScreenTitle title={[145]} detail={[282, 73]} />
+        <ScreenTitle title={[224]} detail={[282, 73]} />
         <PlaceShape title={92} detail={193} />
         <ValueRows
           rows={[
@@ -81,7 +80,7 @@ export const STEPS: readonly SkeletonStep[] = [
             <Dot size={40} tone="soft" />
           </Inline>
           <Heading width={128} />
-          <Lines widths={[309, 288, 300, 118]} />
+          <Lines widths={[279, 287, 316]} />
           <Lines widths={[287, 301]} />
         </Stack>
       ),
@@ -112,7 +111,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <RouteShape from={74} to={63} />
         <Heading width={172} />
-        <Lines widths={[281, 296, 104]} />
+        <Lines widths={[287, 242]} />
         <ValueRows
           rows={[
             [67, 124],

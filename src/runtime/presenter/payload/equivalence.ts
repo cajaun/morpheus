@@ -6,7 +6,7 @@ import type {
 } from "../types";
 import { NO_PRELOADED_STEPS } from "./preloading";
 
-// keep existing objects when a derived payload is unchanged so unrelated store notifications skip host renders
+// keep unchanged objects so unrelated store notifications skip host renders
 export const areStepOptionsEquivalent = (
   left: ResolvedTrayStepOptions,
   right: ResolvedTrayStepOptions,

@@ -14,7 +14,6 @@ type Params = {
   onRequestClose: () => void;
 };
 
-// the pan gesture maps drag distance into close or snap
 export const useTrayGesture = ({
   translateY,
   totalHeight,
@@ -24,7 +23,7 @@ export const useTrayGesture = ({
   fullScreenDraggable,
   onRequestClose,
 }: Params) => {
-  // gesture worklets stay stable when a parent replaces its close callback, the ref dispatches the latest one
+  // the ref dispatches the latest close callback so gesture worklets stay stable
   const onRequestCloseRef = useRef(onRequestClose);
   useProfiledTrayLayoutEffect("useTrayGesture.updateCloseHandler", () => {
     onRequestCloseRef.current = onRequestClose;

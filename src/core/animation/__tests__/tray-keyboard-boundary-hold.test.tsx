@@ -1,4 +1,4 @@
-// plays a fullscreen boundary frame by frame, the keyboard's part as iOS moves it and the shell's frame as its styles give it, and checks where the shell's edges and its content are on screen
+// plays a fullscreen boundary frame by frame
 import { describe, expect, it, jest } from "@jest/globals";
 import React from "react";
 import type { SharedValue } from "react-native-reanimated";
@@ -8,10 +8,7 @@ import type { TrayKeyboardGate } from "../../transition-start";
 import { resolveBoundaryShellStyle } from "../frame-style-math";
 import { resolveReversedBoundaryProgress } from "../reversed-boundary";
 import { useBoundaryClockStart } from "../use-boundary-clock-start";
-import {
-  endTrayKeyboardJourney,
-  resolveTrayKeyboardHeldTop,
-} from "../with-tray-keyboard-hold";
+import { endTrayKeyboardJourney, resolveTrayKeyboardHeldTop } from "../tray-keyboard-journey";
 
 const mockReaction: { run: () => void } = { run: () => {} };
 const mockCalls: (() => void)[] = [];
@@ -64,8 +61,8 @@ type Playing = {
   onFrame: (a: Playing, now: number) => boolean;
 };
 
-// Android reports the keyboard's position every frame and weighs both ends by it, iOS plays the way to the new end by itself
-// typesOn says which end has the keyboard, "both" keeps it up and plays the offset on a native clock of its own
+// android reports the keyboard's position every frame and weighs both ends by it
+// types on says which end has the keyboard
 type TypesOn = "sheet" | "page" | "both";
 const GLIDE = 300;
 
@@ -78,7 +75,7 @@ const createTray = (android: boolean, typesOn: TypesOn = "sheet") => {
   let armedAt = Infinity;
   let animation: Playing | null = null;
   let shown = stays ? 1 : 0;
-  // the region above the sheet lifts it by the keyboard, never a page
+  // the region above the sheet lifts it by the keyboard
   const lifts = () => typesOn !== "page" && !(stays && fullScreen);
   const kept = { from: 0, to: 0 };
   let glide = { from: 0, to: 0, contentFrom: 0, contentTo: 0, at: -Infinity };
@@ -155,7 +152,7 @@ const createTray = (android: boolean, typesOn: TypesOn = "sheet") => {
           to: offset,
           contentFrom: played("content"),
           contentTo: content ?? 0,
-          // native starts a frame before the UI thread hears of it
+          // native starts a frame before the ui thread hears of it
           at: now + FRAME,
         };
         glide = next;
@@ -480,7 +477,6 @@ describe.each([
       const step = ((SHEET_TOP - LIFT) * FRAME) / GLIDE;
 
       expect(worstWay(tops)).toBeLessThan(0.01);
-      // the mocked clock is linear, no frame moves further than one frame's share, the landing included
       tops.slice(1).forEach((top, index) => {
         expect(Math.abs(top - tops[index])).toBeLessThan(step * 1.01);
       });

@@ -28,7 +28,6 @@ const PEOPLE = [
   [83, 44],
 ] as const;
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 141,
@@ -37,7 +36,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <FlagStackShape count={5} />
         <Heading width={176} />
-        <Lines widths={[314, 285, 83]} />
+        <Lines widths={[304, 285, 83]} />
         <Bullet width={176} />
         <Bullet width={197} />
       </>
@@ -49,7 +48,7 @@ export const STEPS: readonly SkeletonStep[] = [
     scrolls: true,
     body: (
       <>
-        <ScreenTitle title={[245]} detail={[311, 150]} />
+        <ScreenTitle title={[198]} detail={[311, 150]} />
         <ScrollArea>
           {PEOPLE.map(([name, city], index) => (
             <ListLine

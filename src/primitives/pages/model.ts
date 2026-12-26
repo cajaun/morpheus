@@ -14,7 +14,6 @@ export const PAGE_SPRING_CONFIG = {
   overshootClamping: true,
 } as const;
 
-// clamp a page index to the registered range
 export const clampPageIndex = (index: number, totalPages: number) => {
   if (totalPages <= 0) {
     return 0;
@@ -30,7 +29,7 @@ export const isTrayPageInRenderWindow = (
   transitionFromIndex: number | null = null,
 ) => index === pageIndex || index === transitionFromIndex;
 
-// a sliding page's offset in viewport widths, the two pages stay side by side even when the jump skips pages between them
+// the two pages stay side by side even when the jump skips pages between them
 export const resolvePageSlideOffset = (
   index: number,
   pageIndex: number,

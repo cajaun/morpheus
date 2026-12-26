@@ -3,7 +3,7 @@ import { TrayVisualView } from "./tray-visual-view";
 import { useTrayController } from "./use-tray-controller";
 import type { TrayProps, TrayRef } from "./types";
 
-// the host owns React state, measurement and lifecycle, the isolated visual subtree skips gesture, keyboard and style hooks on unrelated commits
+// the visual subtree skips the host's hooks on unrelated commits
 const TrayImplementation = forwardRef<TrayRef, TrayProps>(
   (
     {

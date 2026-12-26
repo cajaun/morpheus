@@ -190,7 +190,7 @@ export type TraySurfaceProps = Pick<
     isFullScreenBoundaryTransition: boolean;
   };
 
-// a second memo boundary skips React work when a controller update changes nothing this surface reads
+// a second memo boundary skips react work when a controller update changes nothing this surface reads
 export const recordChangedSurfaceProps = (
   previous: TraySurfaceProps,
   next: TraySurfaceProps,
@@ -307,7 +307,7 @@ export type TraySheetSurfaceProps = Pick<
   | "fullScreenSafeAreaContentStyle"
 > & {
   hasHeader: boolean;
-  // drawn inside the sheet, above its content
+  // drawn inside the sheet above its content
   footerBacking?: React.ReactNode;
 };
 

@@ -25,7 +25,7 @@ export const useTrayKeyboard = () => {
     KeyboardController.preload();
   }, []);
 
-  // pay the native keyboard startup cost while the provider mounts, KeyboardController guards repeat preloads
+  // pay the native keyboard startup cost while the provider mounts
   useProfiledTrayEffect("core/input/use-tray-keyboard#1", () => {
     preloadKeyboard();
   }, [preloadKeyboard]);
@@ -55,11 +55,11 @@ type SheetKeyboardParams = {
   visible: boolean;
   keyboardAware: boolean;
   targetKeyboardAware: boolean;
-  // the current step is fullscreen and keyboard aware, its footer follows the keyboard and its shell does not
+  // its footer follows the keyboard and its shell does not
   fullScreenKeyboardAware?: boolean;
   // false while a nested tray covers this one
   interactive?: boolean;
-  // the fullscreen boundary dismisses the keyboard when it starts moving, see useBoundaryClockStart
+  // the fullscreen boundary dismisses the keyboard when it starts moving
   boundaryDismissesKeyboard?: boolean;
   sheetStepTransition: boolean;
   // the step puts the keyboard away even if it may bring one up later
@@ -94,18 +94,18 @@ export const useSheetTrayKeyboard = ({
     targetOwnsKeyboard: false,
     sheetStepTransition: false,
   });
-  // either source carries the target's keyboard intent, so a provisional contract cannot drop it
+  // either source carries the target's keyboard intent so a provisional contract cannot drop it
   const targetOwnsKeyboard = keyboardAware || targetKeyboardAware;
-  // keyboard visibility bounds the lease, so hiding the keyboard needs no extra render to disable the sticky host
+  // visibility bounds the lease so hiding the keyboard needs no extra render
   const stickyEnabled =
     targetOwnsKeyboard || (keyboardLeaseRef.current && keyboardVisible);
-  // the lease keeps the footer on the keyboard until it is gone after its step is left or covered, a sheet step that takes the keyboard over carries the footer itself
+  // the lease keeps the footer on the keyboard until it is gone
   const fullScreenFooterFollows =
     !targetOwnsKeyboard &&
     ((fullScreenKeyboardAware && interactive) ||
       (fullScreenLeaseRef.current && keyboardVisible));
 
-  // the last step seen with the keyboard down, one that comes back up in it is that step's own
+  // a keyboard that comes back up in this step belongs to it
   const loweredGenerationRef = useRef<number | undefined>(undefined);
 
   if (!keyboardVisible) {
@@ -167,7 +167,7 @@ export const useSheetTrayKeyboard = ({
     keyboardOwnershipRef.current = visible && targetOwnsKeyboard;
 
     const wasFullScreenOwned = fullScreenOwnershipRef.current;
-    // a boundary back to the sheet dismisses on its own start, any other way out of the step dismisses here
+    // any way out other than a boundary back to the sheet dismisses here
     const leavingFullScreenKeyboardStep =
       wasFullScreenOwned &&
       (!visible ||
@@ -184,14 +184,14 @@ export const useSheetTrayKeyboard = ({
       fullScreenLeaseRef.current = false;
     }
 
-    // target intent enables motion at once, the lease waits for confirmed native visibility
+    // motion starts on intent while the lease waits for native visibility
     if (targetOwnsKeyboard && keyboardVisible) {
       keyboardLeaseRef.current = true;
     } else if (!keyboardVisible) {
       keyboardLeaseRef.current = false;
     }
 
-    // sheet step changes never dismiss here, the focused input owns keyboard-to-keyboard handoffs and the keyboard gate dismisses for steps that leave the keyboard
+    // sheet steps never dismiss here because the keyboard gate does it for steps that leave the keyboard
     const shouldDismiss =
       closingTray ||
       leavingFullScreenKeyboardStep ||

@@ -15,7 +15,7 @@ import {
   useBoundaryClockStart,
   type TrayKeyboardHoldSheet,
 } from "./use-boundary-clock-start";
-import { resolveTrayKeyboardHeldTop } from "./with-tray-keyboard-hold";
+import { resolveTrayKeyboardHeldTop } from "./tray-keyboard-journey";
 
 type Params = {
   presentationFullScreen: boolean;
@@ -31,7 +31,7 @@ type Params = {
   transitionCompletedGeneration: SharedValue<number>;
   transitionContract: TrayTransitionContract | null;
   boundaryGeometryReady?: boolean;
-  // generation of the mounted step content, see tray-content-commit
+  // generation of the mounted step content
   contentCommittedGeneration?: SharedValue<number>;
   keyboardGate?: TrayKeyboardGate;
   // set when the shell rides the keyboard across the boundary
@@ -49,7 +49,7 @@ type Params = {
   ) => void;
 };
 
-// fullscreen-to-sheet step changes wait for the target content commit because their height is known a commit early, other changes would wait forever
+// only a step change waits for the target commit because any other change would wait forever
 export const shouldBoundaryWaitForContentCommit = (
   contract: TrayTransitionContract | null | undefined,
 ) =>
@@ -95,7 +95,6 @@ export const useTrayBoundaryMotionState = ({
   const destinationSafeAreaTop = useSharedValue(targetSafeAreaTop);
   const currentSafeAreaTop = useSharedValue(targetSafeAreaTop);
   const boundaryActive = useSharedValue(false);
-  // the boundary the source and destination values above belong to
   const boundaryGeneration = useSharedValue(0);
   const morphStartedGeneration = useSharedValue(0);
   const surfaceFillOpacity = useSharedValue(
@@ -103,7 +102,7 @@ export const useTrayBoundaryMotionState = ({
   );
   const previousModeRef = useRef(presentationFullScreen);
   const didInitializeBoundaryRef = useRef(false);
-  // the settled values last written outside a boundary, a sheet step change that keeps them skips the UI-thread writes
+  // a sheet step that keeps the settled values skips the ui thread writes
   const settledBoundaryRef = useRef<{
     backgroundScale: number;
     safeAreaTop: number;
@@ -125,7 +124,7 @@ export const useTrayBoundaryMotionState = ({
       !boundaryGeometryReady;
 
     if (waitingForSheetGeometry) {
-      // the previous mode stays latched until the target sheet owns a valid frame, which keeps the clock start contract
+      // the previous mode stays latched until the target sheet owns a valid frame
       if (isTrayDebugLoggingEnabled()) {
         log("BOUNDARY CONFIG WAITING FOR SHEET GEOMETRY", {
           boundaryGeometryReady,
@@ -158,7 +157,7 @@ export const useTrayBoundaryMotionState = ({
 
     if (isBoundaryTransition) {
       settledBoundaryRef.current = null;
-      // capture the live source frame and publish the boundary setup together on the UI runtime, a JS read can block on an in-flight boundary reaction
+      // capture and publish together on the ui thread because a js read can block on a running boundary
       runOnUI(
         (
           nextBackgroundScale: number,
@@ -168,7 +167,7 @@ export const useTrayBoundaryMotionState = ({
         ) => {
           "worklet";
 
-          // an unfinished boundary turns around, its progress was already mirrored when the new step was prepared, so this one starts at the end the old one was heading for and holds the frame on screen
+          // a turned boundary starts at the end the old one was heading for and holds the frame on screen
           const reverses = boundaryActive.value;
 
           sourceBackgroundScale.value = reverses
@@ -202,7 +201,7 @@ export const useTrayBoundaryMotionState = ({
     }
 
     if (!hasBoundaryContract) {
-      // useSharedValue already holds these values on the first commit, so skip the UI-thread writes
+      // the first commit already holds these values so skip the ui thread writes
       if (isInitialCommit && !modeChanged) {
         settledBoundaryRef.current = {
           backgroundScale: targetBackgroundScale,
@@ -214,7 +213,7 @@ export const useTrayBoundaryMotionState = ({
 
       const settled = settledBoundaryRef.current;
 
-      // each JS write to a shared value costs a UI-thread hop, a step change that keeps the settled values writes nothing
+      // each write costs a ui thread hop so a step that keeps the settled values writes nothing
       if (
         settled !== null &&
         settled.backgroundScale === targetBackgroundScale &&
@@ -270,7 +269,7 @@ export const useTrayBoundaryMotionState = ({
 
   const transitionGeneration = transitionContract?.generation ?? 0;
   const fullScreenChanged = transitionContract?.fullScreenChanged === true;
-  // a returning sheet can know its height a commit before its content mounts, so the clock waits for this generation's content commit
+  // the height can be known a commit before its content mounts so the clock waits for that commit
   const entersFullScreen =
     transitionContract?.fullScreenChanged === true &&
     transitionContract.to?.mode === "fullScreen";
@@ -350,7 +349,7 @@ export const useTrayBoundaryMotionState = ({
         fullScreenChanged &&
         boundaryGeneration.value !== transitionGeneration
       ) {
-        // the mirrored progress is out before the new boundary's ends are, so what is on screen stays
+        // mirrored progress lands before the new ends so what is on screen stays
         return;
       }
 

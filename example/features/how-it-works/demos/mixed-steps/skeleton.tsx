@@ -1,95 +1,193 @@
 import { View } from "react-native";
 import {
+  CountryOptionsShape,
   FlagBadgeShape,
   FlagNoteShape,
   RouteShape,
 } from "@/features/how-it-works/parcel/skeleton";
 import {
+  Bar,
+  Dot,
   Field,
   Heading,
-  Inline,
   Lines,
   ScreenTitle,
-  Segments,
   type SkeletonStep,
-  Stack,
   useSkeletonColors,
   ValueRows,
 } from "@/shared/skeleton";
 
-const DAYS_ON = [0, 2, 4];
+const TILES = [
+  [24, 46],
+  [34, 67],
+  [44, 47],
+] as const;
 
-const DaysShape = () => {
+const BoxShape = () => {
   const colors = useSkeletonColors();
 
   return (
-    <Inline gap={6}>
-      {Array.from({ length: 7 }, (_, day) => (
-        <View
-          key={day}
-          style={{
-            aspectRatio: 1,
-            backgroundColor: DAYS_ON.includes(day)
-              ? colors.accent
-              : colors.soft,
-            borderRadius: 40,
-            flex: 1,
-          }}
-        />
-      ))}
-    </Inline>
+    <>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {TILES.map(([icon, label], index) => (
+          <View
+            key={label}
+            style={{
+              alignItems: "center",
+              backgroundColor: index === 0 ? colors.card : undefined,
+              borderColor: colors.card,
+              borderRadius: 24,
+              borderWidth: 2,
+              flex: 1,
+              gap: 10,
+              height: 120,
+              justifyContent: "center",
+            }}
+          >
+            <View style={{ height: 48, justifyContent: "center" }}>
+              <Dot size={icon} />
+            </View>
+            <Bar width={label} />
+          </View>
+        ))}
+      </View>
+      <ValueRows
+        rows={[
+          [48, 83],
+          [42, 35],
+        ]}
+      />
+      <FlagNoteShape width={193} />
+    </>
   );
 };
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
-    title: 83,
+    title: 114,
+    footer: true,
+    body: (
+      <CountryOptionsShape names={[54, 64, 70]} detail={123} selected={0} />
+    ),
+  },
+  {
+    title: 104,
+    back: true,
+    info: true,
+    tapsInfo: true,
+    footer: true,
+    body: <BoxShape />,
+  },
+  {
+    title: 98,
+    back: true,
     footer: true,
     body: (
       <>
         <FlagBadgeShape />
-        <Heading width={245} />
-        <Lines widths={[255, 299, 98]} />
-        <View style={{ paddingTop: 6 }}>
-          <DaysShape />
-        </View>
-      </>
-    ),
-  },
-  {
-    title: 178,
-    back: true,
-    footer: true,
-    body: (
-      <Stack gap={10}>
-        <Segments count={2} selected={1} />
-        <Segments count={2} />
-        <Segments count={2} />
-        <Segments count={2} />
-        <FlagNoteShape width={289} />
-      </Stack>
-    ),
-  },
-  {
-    screen: true,
-    footer: true,
-    body: (
-      <>
-        <ScreenTitle title={[170]} detail={[271, 169]} />
-        <RouteShape from={74} to={48} />
-        <DaysShape />
+        <Heading width={242} />
+        <Lines widths={[311, 148]} />
         <ValueRows
           rows={[
-            [42, 183],
-            [67, 119],
-            [93, 119],
-            [54, 35],
+            [46, 136],
+            [67, 139],
+            [47, 139],
           ]}
         />
       </>
     ),
   },
+  {
+    title: 104,
+    back: true,
+    info: true,
+    footer: true,
+    body: <BoxShape />,
+  },
+  {
+    title: 96,
+    back: true,
+    keyboard: true,
+    footer: true,
+    body: (
+      <>
+        <Field width={99} lead={26} />
+        <Lines widths={[258]} size="small" />
+      </>
+    ),
+  },
+  {
+    title: 84,
+    back: true,
+    keyboard: true,
+    footer: true,
+    body: (
+      <>
+        <Field width={170} height={136} lead={26} />
+        <Lines widths={[300]} size="small" />
+      </>
+    ),
+  },
+  {
+    screen: true,
+    keyboard: true,
+    footer: true,
+    info: true,
+    page: { index: 0, count: 2 },
+    body: (
+      <>
+        <ScreenTitle title={[198]} detail={[319, 85]} />
+        <Lines widths={[192]} />
+      </>
+    ),
+  },
+  {
+    screen: true,
+    footer: true,
+    info: true,
+    tapsInfo: true,
+    page: { index: 1, count: 2 },
+    body: (
+      <>
+        <ScreenTitle title={[233]} detail={[286]} />
+        <RouteShape from={74} to={48} />
+        <ValueRows
+          rows={[
+            [19, 103],
+            [35, 81],
+            [75, 44],
+            [40, 35],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    holds: true,
+    screen: true,
+    footer: true,
+    body: null,
+    over: {
+      open: "slide",
+      title: 143,
+      footer: true,
+      body: (
+        <>
+          <FlagBadgeShape />
+          <Heading width={171} />
+          <Lines widths={[291, 163]} />
+          <ValueRows
+            rows={[
+              [42, 81],
+              [91, 73],
+              [130, 46],
+            ]}
+          />
+        </>
+      ),
+    },
+  },
+  { holds: true, screen: true, footer: true, body: null },
   {
     title: 176,
     back: true,
@@ -97,8 +195,26 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <Field width={160} lead={26} />
-        <Lines widths={[309, 66]} size="small" />
+        <Field width={100} lead={26} />
+        <Lines widths={[278]} size="small" />
+      </>
+    ),
+  },
+  {
+    title: 145,
+    footer: true,
+    body: (
+      <>
+        <FlagBadgeShape />
+        <Heading width={175} />
+        <Lines widths={[298, 307, 72]} />
+        <ValueRows
+          rows={[
+            [51, 105],
+            [91, 73],
+            [40, 35],
+          ]}
+        />
       </>
     ),
   },

@@ -1,4 +1,4 @@
-// bounded in-memory sink for high-frequency diagnostics, export via globalThis.__TRAY_TELEMETRY__?.flush()
+// bounded in memory so high-frequency diagnostics never reach the console
 const MAX_RECORDED_EVENTS = 4096;
 
 export type TrayTelemetryEvent = {
@@ -38,7 +38,6 @@ const getBuffer = () => {
   return telemetryGlobal.__TRAY_TELEMETRY__;
 };
 
-// record one diagnostic event without touching the console
 export const recordTrayTelemetry = (
   tag: string,
   payload: Record<string, unknown>,

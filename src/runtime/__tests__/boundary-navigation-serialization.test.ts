@@ -1,4 +1,4 @@
-// a step change that keeps the presentation mode waits for an in-flight fullscreen boundary, so the boundary clock is never cut off
+// a step change that keeps the presentation mode waits for an in-flight fullscreen boundary
 import { describe, expect, it } from "@jest/globals";
 import { createTrayRuntimeStore } from "../store/create-tray-runtime-store";
 import type { TrayRegistration } from "../types";

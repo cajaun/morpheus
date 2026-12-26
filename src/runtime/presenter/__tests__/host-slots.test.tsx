@@ -57,7 +57,6 @@ const HostNode = ({
     return () => {
       lifecycle.push(`unmount:${trayId}`);
     };
-    // tracks component lifetime, not prop updates
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

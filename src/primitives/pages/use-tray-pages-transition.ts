@@ -24,7 +24,6 @@ type Params = {
   transitions: TrayTransitionLifecycle;
 };
 
-// pager transitions own page geometry and the spring lifecycle
 export const useTrayPagesTransition = ({
   initialPage,
   totalPages,
@@ -38,7 +37,14 @@ export const useTrayPagesTransition = ({
   const [transitionFromIndex, setTransitionFromIndex] = useState<
     number | null
   >(null);
-  // the viewport resizes every frame across a fullscreen boundary, so its width lives in a shared value the page offset reads on the UI thread
+  // a preloaded step keeps following its initial page until the first move
+  const [hasMoved, setHasMoved] = useState(false);
+
+  if (!hasMoved && pageIndex !== resolvedInitialPage) {
+    setPageIndex(resolvedInitialPage);
+  }
+
+  // a shared width lets the page offset follow a viewport that resizes each frame
   const viewportWidth = useSharedValue(SCREEN_WIDTH);
   const progress = useSharedValue(resolvedInitialPage);
   const transitionTargetRef = useRef<number | null>(null);
@@ -47,6 +53,16 @@ export const useTrayPagesTransition = ({
     null,
   );
   const startedTransitionTargetRef = useRef<number | null>(null);
+
+  useProfiledTrayLayoutEffect(
+    "primitives/pages/use-tray-pages-transition#3",
+    () => {
+      if (!hasMoved) {
+        progress.value = pageIndex;
+      }
+    },
+    [hasMoved, pageIndex, progress],
+  );
 
   useProfiledTrayEffect("primitives/pages/use-tray-pages-transition#1", () => {
     const nextIndex = clampPageIndex(pageIndex, totalPages);
@@ -150,6 +166,7 @@ export const useTrayPagesTransition = ({
       }
 
       transitionTargetRef.current = resolvedIndex;
+      setHasMoved(true);
       setTransitionFromIndex(pageIndex);
       setPageIndex(resolvedIndex);
     },

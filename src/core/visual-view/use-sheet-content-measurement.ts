@@ -12,7 +12,6 @@ import { TrayContentCommitTargetContext } from "../tray-content-commit";
 import { type TraySheetSurfaceProps } from "./props";
 import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 
-// content height reports of the sheet, including the step footer reserve and the unchanged-height path
 export const useSheetContentMeasurement = ({
   handleContentLayout,
   renderedContent,
@@ -27,13 +26,13 @@ export const useSheetContentMeasurement = ({
 >) => {
   const contentMeasureRef = useRef<React.ComponentRef<typeof View>>(null);
   const contentOriginRef = useRef({ x: 0, y: 0 });
-  // last content height native layout reported, a step at this height gets no onLayout and no layout transition
+  // a step at this height gets no layout event and no layout transition
   const laidOutContentHeightRef = useRef<number | null>(null);
-  // the sheet height that layout produced, content and step footer together within the sheet's limit
+  // content and step footer together within the sheet's limit
   const laidOutSheetHeightRef = useRef<number | null>(null);
   const handleContentLayoutRef = useRef(handleContentLayout);
   handleContentLayoutRef.current = handleContentLayout;
-  // the sheet reports the step footer's height with the content height, fullscreen steps reserve it with a spacer
+  // fullscreen steps reserve the footer with a spacer instead
   const stepFooterMetrics = React.useContext(TrayStepFooterMetricsContext);
   const stepFooterMetricsRef = useRef(stepFooterMetrics);
   stepFooterMetricsRef.current = stepFooterMetrics;
@@ -46,15 +45,15 @@ export const useSheetContentMeasurement = ({
         : 0,
     [],
   );
-  // a tray at its height limit bounds its content so scroll views inside shrink to fit, null until content first passes the limit
+  // a tray at its height limit bounds its content so scroll views inside shrink to fit
   const { top: safeAreaTop } = useSafeAreaInsets();
   const maxSheetHeight = resolveMaxSheetHeight(safeAreaTop);
   const fixedFooterHeight = React.useContext(TrayFixedFooterHeightContext);
   const keyboardSheet = React.useContext(TrayKeyboardSheetContext);
-  // the sheet height last reported, kept while the keyboard covers part of the sheet and its content only got shorter
+  // kept while the keyboard covers part of the sheet and its content only got shorter
   const reportedSheetHeightRef = useRef(0);
   const heldRef = useRef(false);
-  // a step change always resizes, so its first layout is never held
+  // a step change always resizes so its first layout is never held
   const committedGenerationRef = useRef(0);
   const enteringStepRef = useRef(false);
   const [contentLimit, setContentLimit] = useState<number | null>(null);
@@ -142,7 +141,7 @@ export const useSheetContentMeasurement = ({
     },
     [reportContentHeight],
   );
-  // measure committed content in the layout effect so the target height applies before the frame, the later onLayout deduplicates by signature
+  // measure committed content in the layout effect so the target height applies before the frame
   const commitTarget = React.useContext(TrayContentCommitTargetContext);
   const commitTargetRef = useRef(commitTarget);
   commitTargetRef.current = commitTarget;
@@ -153,7 +152,7 @@ export const useSheetContentMeasurement = ({
         generation ?? target?.shellGenerationRef.current ?? 0;
 
       if (target) {
-        // record which transition's content is mounted, raw node content uses the shell's generation
+        // raw node content uses the shell's generation
         target.committedGeneration.value = committedGeneration;
       }
 
@@ -161,7 +160,7 @@ export const useSheetContentMeasurement = ({
 
       if (committedGenerationRef.current !== committedGeneration) {
         committedGenerationRef.current = committedGeneration;
-        // a new step at the last one's content height gets no layout, so it has nothing to wait for
+        // a new step at the last one's content height gets no layout so it has nothing to wait for
         measureTrayNode(node, (_x, _y, _width, height) => {
           enteringStepRef.current =
             laidOutContentHeightRef.current === null ||
@@ -169,7 +168,7 @@ export const useSheetContentMeasurement = ({
         });
       }
 
-      // an unchanged sheet height means the sheet's native layout changes nothing, so no layout transition runs, two steps at the height limit land here whatever their content and footers measure
+      // an unchanged sheet height runs no layout transition
       const commitWithoutResize = target?.commitWithoutResizeRef?.current;
       const previousHeight = laidOutContentHeightRef.current;
 
@@ -195,7 +194,7 @@ export const useSheetContentMeasurement = ({
             return;
           }
 
-          // report the height the missing onLayout would have, the close travel and height cache depend on it
+          // the close travel and height cache depend on the height a missing layout event would report
           const { x, y } = contentOriginRef.current;
           reportContentHeight(x, y, width, height);
 

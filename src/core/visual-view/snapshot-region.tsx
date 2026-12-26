@@ -10,7 +10,7 @@ import {
 } from "../controller/use-tray-render-state";
 import type { RenderedTrayState } from "../types";
 
-// step nodes keep their own reconciliation boundary so shell-only updates skip header, body and footer subtrees
+// step nodes keep their own boundary so shell updates skip their subtrees
 export const TrayRenderedNode = React.memo(
   ({ node }: { node: React.ReactNode }) => <>{node}</>,
 );

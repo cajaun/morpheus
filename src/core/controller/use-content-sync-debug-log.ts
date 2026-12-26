@@ -4,7 +4,6 @@ import type { StyleProp, ViewStyle } from "react-native";
 import { isTrayDebugLoggingEnabled, log } from "../logger";
 import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
 
-// debug logs of the live step props and of the rendered snapshot
 export const useContentSyncDebugLog = ({
   visible,
   trayId,

@@ -11,17 +11,16 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
-    title: 108,
+    title: 117,
     footer: true,
     body: (
       <CountryOptionsShape names={[64, 134, 51]} detail={123} selected={0} />
     ),
   },
   {
-    title: 107,
+    title: 66,
     back: true,
     footer: true,
     body: (
@@ -38,7 +37,7 @@ export const STEPS: readonly SkeletonStep[] = [
     ),
   },
   {
-    title: 132,
+    title: 96,
     back: true,
     keyboard: true,
     footer: true,

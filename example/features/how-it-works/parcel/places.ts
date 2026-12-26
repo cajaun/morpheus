@@ -2,7 +2,6 @@ import type { CountryCode } from "./countries";
 
 export type Place = { code: CountryCode; city: string };
 
-// the stops the demos send between
 export const KINGSTON: Place = { code: "jm", city: "Kingston" };
 export const TORONTO: Place = { code: "ca", city: "Toronto" };
 export const TOKYO: Place = { code: "jp", city: "Tokyo" };

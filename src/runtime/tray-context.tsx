@@ -1,4 +1,3 @@
-// runtime hooks and contracts from one module
 export {
   TrayScopeProvider,
   TrayStoreProvider,
@@ -17,12 +16,8 @@ export {
   resolveTrayStepOptions,
 } from "./tray-store-context";
 export { useTrayKeyboard } from "./use-tray-keyboard";
-export {
-  useTrayNavigation,
-  useTrayNavigationActions,
-  useTrayNavigationState,
-  type TrayNavigationState,
-} from "./use-tray-navigation";
+export { useTrayNavigation, useTrayNavigationActions } from "./use-tray-navigation";
+export { useTrayNavigationState, type TrayNavigationState } from "./use-tray-navigation-state";
 export type {
   ResolvedTrayStepOptions,
   TrayCloseTransition,

@@ -1,14 +1,13 @@
 import { Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
-import { Slider } from "@/features/how-it-works/kit/slider";
-import { Note } from "@/features/how-it-works/kit/text";
-import { useTrayTheme } from "@/features/how-it-works/theme";
+import { Slider } from "@/shared/tray/slider";
+import { Note } from "@/shared/tray/text";
+import { useTrayTheme } from "@/shared/tray/theme";
 
 const LIGHTEST = 1;
 
 const HEAVIEST = 20;
 
-// what each weight feels like, up to and including the number
 const COMPARISONS = [
   [2, "About as heavy as a laptop"],
   [5, "About as heavy as a cat"],

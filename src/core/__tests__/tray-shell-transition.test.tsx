@@ -4,7 +4,7 @@ import TestRenderer, { act } from "react-test-renderer";
 import { Tray } from "../tray";
 import type { TrayTransitionContract } from "../../runtime/types";
 
-// per-step transition values reach step content through context, the memoized sheet internals skip the step change
+// per-step transition values reach step content through context
 const mockProbeRecords: Array<{
   generation: number | undefined;
   direction: number;
@@ -75,7 +75,7 @@ jest.mock("../animation/tray-layout", () => ({
   createTrayLayoutFollowerTransition: () => undefined,
 }));
 
-// real animated styles are stable useAnimatedStyle handles, the mock mirrors that
+// real animated styles are stable use animated style handles
 let mockAnimatedStyles: Record<string, unknown> = {
   footerSpacerStyle: {},
   trayLayoutStyle: {},
@@ -106,7 +106,7 @@ let mockController: unknown = null;
 jest.mock("../use-tray-controller", () => ({
   useTrayController: () => {
     if (mockController) {
-      // the real controller hands out new layout handler identities per render, the mock mirrors that
+      // the real controller hands out new layout handler identities per render
       const controller = mockController as {
         handlers: Record<string, unknown>;
       };
@@ -225,7 +225,6 @@ describe("Tray shell transition values", () => {
     });
 
     const findContentMeasureView = () =>
-      // the innermost one, the sheet view around it reports its layout too
       renderer!.root
         .findAll(
           (node) =>
@@ -248,7 +247,7 @@ describe("Tray shell transition values", () => {
       generation: 2,
       direction: -1,
     });
-    // the memoized sheet internals skipped the step change, checked by identity
+    // the memoized sheet internals skipped the step change
     expect(findContentMeasureView().props === propsBefore).toBe(true);
   });
 
@@ -271,7 +270,6 @@ describe("Tray shell transition values", () => {
     });
 
     const findContentMeasureView = () =>
-      // the innermost one, the sheet view around it reports its layout too
       renderer!.root
         .findAll(
           (node) =>
@@ -284,7 +282,7 @@ describe("Tray shell transition values", () => {
     const propsBefore = findContentMeasureView().props;
     const lockedFrame = { height: 312 };
 
-    // the frame lock engages and presentationFrameStyle changes alone
+    // the frame lock engages and presentation frame style changes alone
     mockAnimatedStyles = { ...mockAnimatedStyles, presentationFrameStyle: lockedFrame };
     act(() => {
       renderer!.update(element());

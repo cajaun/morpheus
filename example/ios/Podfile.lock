@@ -2475,6 +2475,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - ThemeFade (1.0.0):
+    - ExpoModulesCore
   - Yoga (0.0.0)
 
 DEPENDENCIES:
@@ -2592,6 +2594,7 @@ DEPENDENCIES:
   - RNReanimated (from `../../node_modules/react-native-reanimated`)
   - RNScreens (from `../../node_modules/react-native-screens`)
   - RNWorklets (from `../../node_modules/react-native-worklets`)
+  - ThemeFade (from `../modules/theme-fade/ios`)
   - Yoga (from `../../node_modules/react-native/ReactCommon/yoga`)
 
 EXTERNAL SOURCES:
@@ -2822,6 +2825,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/react-native-screens"
   RNWorklets:
     :path: "../../node_modules/react-native-worklets"
+  ThemeFade:
+    :path: "../modules/theme-fade/ios"
   Yoga:
     :path: "../../node_modules/react-native/ReactCommon/yoga"
 
@@ -2939,8 +2944,9 @@ SPEC CHECKSUMS:
   RNReanimated: dbc78e86e5782811ebbfb8f492abfbc744486666
   RNScreens: c1a06fd73d0581a2a28a160577be393f579662b9
   RNWorklets: bb6f040dd3a46ef34d7e9ca51d4c7d1b804c190c
+  ThemeFade: 1b143a6987d3defe3ff66c5ae5ddc84b8ae210fb
   Yoga: 18b74b3ade30bebc1904004dfaceae1dd02a330a
 
-PODFILE CHECKSUM: 364b34112d80d8440a271de1018dd408cdc58e19
+PODFILE CHECKSUM: 753b1b28d28822242d047a68dbac8e4c9cd54c18
 
 COCOAPODS: 1.16.2

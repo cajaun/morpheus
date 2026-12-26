@@ -7,7 +7,6 @@ import type {
 } from "../../runtime/types";
 export type { KeyboardTransitionMode } from "../../runtime/types";
 
-// shell payload after the presenter resolves a step
 export type TrayProps = {
   assignmentId?: number;
   prepared?: boolean;

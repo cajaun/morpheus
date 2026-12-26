@@ -7,10 +7,8 @@ import { useDemoTheme } from "@/shared/theme/demo-theme";
 import { FormSection, FormValue } from "./form";
 import { useHeaderHeight } from "./use-header-height";
 
-// room the drawing leaves for its ring, its caption and some air
 const STAGE_INSET = 72;
 
-// a drawing of the tray on a stage, what the demo shows in a card and the button that opens it
 export const DemoScreen = ({ demo }: { demo: Demo }) => {
   const theme = useDemoTheme();
   const headerHeight = useHeaderHeight();
@@ -55,7 +53,6 @@ export const DemoScreen = ({ demo }: { demo: Demo }) => {
           ))}
         </FormSection>
 
-        {/* the drawing holds from the first touch, before the tray starts to render */}
         <View
           onTouchStart={loop.hold}
           onTouchEnd={loop.release}
@@ -80,7 +77,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   caption: {
-    fontFamily: "Sf-semibold",
+    fontWeight: "600",
     fontSize: 15,
     lineHeight: 20,
     marginTop: 14,

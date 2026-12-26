@@ -1,16 +1,12 @@
 import { Tray } from "react-native-morpheus";
-import { FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import {
-  HeaderIcon,
-  StepHeader,
-} from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { HeaderIcon, StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
+import { useTrayStepOptions } from "@/shared/tray/theme";
 import { EXTRA_KILOGRAM, INCLUDED, SPEEDS } from "./pricing";
 
-// a regular tray of its own that opens over the page
 export const PriceInfo = () => (
   <Tray.Nested
     accessibilityLabel="How the price works"
@@ -24,8 +20,8 @@ export const PriceInfo = () => (
           <FlagBadge code="ca" icon="dollarsign" />
           <Heading>Two things set it</Heading>
           <Copy>
-            How fast it goes and how heavy it is. Customs and delivery to the
-            door are already in there.
+            You pay for the speed and the weight. Customs and delivery to the
+            door come with it.
           </Copy>
           <Group>
             {SPEEDS.map(({ id, label, price }) => (

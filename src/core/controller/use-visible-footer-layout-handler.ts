@@ -9,7 +9,6 @@ import {
   type TrayMeasurementParams,
 } from "./measurement-types";
 
-// the visible fixed footer reports the footer height and the first-open gate
 export const useVisibleFooterLayoutHandler = ({
   renderedSnapshotRef,
   renderedTrayId,
@@ -59,7 +58,7 @@ export const useVisibleFooterLayoutHandler = ({
         return;
       }
 
-      // the visible footer drives the first-open gate and later height changes, an offscreen copy would mount the footer twice
+      // the visible footer drives the first-open gate and later height changes
       const height = e.nativeEvent.layout.height;
       const layoutSignature: LayoutSignature = {
         ownerKey: committedMeasurementOwner?.presentationKey,

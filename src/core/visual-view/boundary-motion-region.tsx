@@ -59,7 +59,7 @@ export const TraySheetAnimatedStyleController = ({
 TraySheetAnimatedStyleController.displayName =
   "TraySheetAnimatedStyleController";
 
-// fullscreen-capable, trigger-origin and active fullscreen trays keep this motion system mounted across step changes
+// trays that can go fullscreen keep this motion system mounted across steps
 export const TrayBoundaryMotionRegion = ({
   enabled,
   params,

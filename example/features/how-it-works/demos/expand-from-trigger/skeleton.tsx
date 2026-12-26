@@ -1,7 +1,6 @@
 import { NotificationShape } from "@/features/how-it-works/parcel/skeleton";
 import { Heading, Lines, type SkeletonStep, Stack } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 169,
@@ -13,7 +12,7 @@ export const STEPS: readonly SkeletonStep[] = [
           <NotificationShape title={91} body={157} />
         </Stack>
         <Heading width={229} />
-        <Lines widths={[284, 292, 278, 51]} />
+        <Lines widths={[315, 274, 51]} />
       </>
     ),
   },

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Field } from "@/features/how-it-works/kit/fields";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Field } from "@/shared/tray/fields";
+import { Group, Row } from "@/shared/tray/group";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import { Flag } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KINGSTON, NEW_YORK } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-// each typing step asks for another keyboard, the first one is taller by its row of suggestions
 export const ChangingKeyboardsTray = () => {
   const [note, setNote] = useState("");
   const [code, setCode] = useState("");
@@ -20,9 +19,7 @@ export const ChangingKeyboardsTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="At the Door" />
@@ -31,8 +28,8 @@ export const ChangingKeyboardsTray = () => {
             <Route from={KINGSTON} to={NEW_YORK} />
             <Heading>Help the courier get in</Heading>
             <Copy>
-              Three short questions. Only the courier on the day sees the
-              answers.
+              You answer three short questions, and the courier sees them on the
+              day.
             </Copy>
           </Tray.Section>
         </Tray.Body>
@@ -77,11 +74,11 @@ export const ChangingKeyboardsTray = () => {
               placeholder="4821"
               value={code}
             />
-            <Note>We delete it once your parcel is delivered.</Note>
+            <Note>We delete it once you have your parcel.</Note>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>
-          <Action label={code ? "Continue" : "There's No Gate"} />
+          <Action label={code ? "Continue" : "Skip"} />
         </Tray.Footer>
       </Tray.Step>
 
@@ -101,8 +98,7 @@ export const ChangingKeyboardsTray = () => {
               value={email}
             />
             <Note>
-              The courier takes a photo when it's delivered. Tell us who gets
-              it.
+              The courier takes a photo at the door. Tell us who gets it.
             </Note>
           </Tray.Section>
         </Tray.Body>

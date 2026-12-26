@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
 import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-// where each country's parcels land and how many more days the other cities take
 const CITIES = {
   ca: [
     ["Toronto", 0],
@@ -64,7 +63,6 @@ const CountryStep = ({
   );
 };
 
-// a tap on a row moves on, so this step needs no footer either
 const CityStep = ({
   country,
   onSelect,
@@ -96,7 +94,6 @@ const CityStep = ({
   );
 };
 
-// the footer comes in with the third step and stays for the fourth, going back takes it out with the content
 export const FooterEntranceTray = () => {
   const [country, setCountry] = useState<Destination>("ca");
   const [cityIndex, setCityIndex] = useState(0);
@@ -105,17 +102,15 @@ export const FooterEntranceTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="country">
-        <StepHeader title="Where's It Going?" />
+        <StepHeader title="Destination" />
         <CountryStep onSelect={setCountry} />
       </Tray.Step>
 
       <Tray.Step key="city">
-        <StepHeader title="Which City?" back />
+        <StepHeader title="Pick a City" back />
         <CityStep country={country} onSelect={setCityIndex} />
       </Tray.Step>
 

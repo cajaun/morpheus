@@ -3,10 +3,8 @@ import type { View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import type { Point } from "./track";
 
-// what the shapes inside a step can reach
 export type Drawing = {
   clock: SharedValue<number>;
-  // the step's place in the loop, from 1
   number: number;
   frameRef: RefObject<View | null>;
   onTap: (point: Point) => void;

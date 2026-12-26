@@ -18,7 +18,7 @@ const TrayPagesContext = createContext<TrayPagesContextValue | null>(null);
 
 export const TrayPagesProvider = TrayPagesContext.Provider;
 
-// local page state first, registered runtime state as the fallback
+// local page state comes before registered runtime state
 export const useTrayPages = () => {
   const ctx = useContext(TrayPagesContext);
   const trayId = useTrayScope();

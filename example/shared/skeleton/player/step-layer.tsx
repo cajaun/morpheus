@@ -10,7 +10,6 @@ import type { SkeletonStep } from "../types";
 import { StepFrame } from "./step-frame";
 import type { Point } from "./track";
 
-// a step's content, fading or sliding in on its number and out after the last stop it stays for
 export const StepLayer = memo(function StepLayer({
   step,
   index,
@@ -33,7 +32,6 @@ export const StepLayer = memo(function StepLayer({
   const number = index + 1;
   const slides = step.slides === true;
   const style = useAnimatedStyle(() => {
-    // the first step rides in with the sheet and the last one leaves with it
     const at = position.value;
     const offset =
       (number === 1 && at < 1) || (last === count && at > count)

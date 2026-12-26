@@ -100,7 +100,6 @@ describe("keyboard step hold", () => {
     test.hold.glide(173, -59, started);
     expect(started).toHaveBeenCalledTimes(1);
     act(() => test.hold.layout.onSettled(173, -59));
-    // the layout is there first, the offset still has a frame to go
     expect(test.valueOf(test.hold.context.up)).toBe(0);
     expect(test.hold.context.moving).toBe(true);
     act(() => test.answers.forEach((answer) => answer()));

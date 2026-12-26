@@ -73,7 +73,7 @@ export type WithTrayTransitionStart = <T extends AnimatableValue>(
   startHoldFrames?: number,
 ) => T;
 
-// join every participant to one UI-thread clock
+// join every participant to one ui thread clock
 export const withTrayTransitionStart = function <T extends AnimationObject>(
   nextAnimationInput: T | (() => T),
   startedGeneration: SharedValue<number>,
@@ -86,7 +86,7 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
   waitForClock = false,
   waitForLayoutStart = false,
   keyboardGate?: TrayKeyboardGate,
-  // layout participant UI frames to hold before starting, so native work for new content lands before anything moves
+  // native work for new content lands in these frames before anything moves
   startHoldFrames = 0,
 ): Animation<TransitionStartAnimation> {
   "worklet";
@@ -143,7 +143,7 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
           return;
         }
 
-        // content waits for the layout start, so it publishes once the layout is free to move
+        // content waits for the layout start so it publishes once the layout is free to move
         if (participant === "layout" && !completed) {
           layoutStartedGeneration.value = Math.max(
             layoutStartedGeneration.value,
@@ -194,7 +194,7 @@ export const withTrayTransitionStart = function <T extends AnimationObject>(
         }
 
         if (onStartSignal) {
-          // start signals are worklets and each caller schedules its own JS work, scheduling the callback itself hits a stale Worklets hash
+          // callers schedule their own js work because passing the callback hits a stale worklet hash
           onStartSignal(innerStartedAt, generation, now);
         }
       };

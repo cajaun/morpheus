@@ -17,7 +17,6 @@ const TABS = demoGroups.map((group, index) => ({
   value: index,
 }));
 
-// pill tabs over a pager with one list of demos per group
 export const CatalogScreen = () => {
   const theme = useDemoTheme();
   const { bottom } = useSafeAreaInsets();
@@ -84,7 +83,6 @@ export const CatalogScreen = () => {
         horizontal
         pagingEnabled
         bounces={false}
-        // the lists differ in length, all of them together keep the page from changing height on a swipe
         initialNumToRender={demoGroups.length}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}

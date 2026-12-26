@@ -11,7 +11,6 @@ import {
 
 import type { TransitionCallbackParams } from "./transition-callback-params";
 
-// complete a layout transition once, commit its endpoint height and release the sheet frame lease
 export const useLayoutTransitionComplete = (
   params: TransitionCallbackParams,
 ) => {

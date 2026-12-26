@@ -1,19 +1,19 @@
 import { useState } from "react";
 import type { SFSymbol } from "expo-symbols";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { PagesAction } from "@/features/how-it-works/kit/pages-action";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { Option, Options } from "@/shared/tray/option";
+import { PagesAction } from "@/shared/tray/pages-action";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON, LONDON } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 type Cover = {
   limit: string;
@@ -51,15 +51,12 @@ const COVERS: readonly Cover[] = [
 
 const SHIPPING = 27;
 
-// one page crossfades into the next while the header and the footer stay
 export const FullScreenSequenceTray = () => {
   const [cover, setCover] = useState(COVERS[1]!);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Parcel Cover" />
@@ -84,7 +81,7 @@ export const FullScreenSequenceTray = () => {
           <Tray.Page className="flex-1">
             <Tray.Body style={{ flex: 1 }}>
               <Tray.Section>
-                <ScreenTitle title="What's it worth?">
+                <ScreenTitle title="Set the value">
                   Go by what it costs to buy it again today.
                 </ScreenTitle>
                 <Options>

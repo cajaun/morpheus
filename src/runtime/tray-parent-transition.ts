@@ -5,7 +5,7 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-// the transition a parent's step content mounted in, generation 0 means nothing to wait for
+// generation 0 means nothing to wait for
 export type TrayParentTransition = {
   generation: number;
   completedGeneration: SharedValue<number>;
@@ -17,7 +17,7 @@ export const TrayParentTransitionContext =
 export const TrayParentTransitionProvider =
   TrayParentTransitionContext.Provider;
 
-// true once the parent's transition completes, settles once and stays settled
+// settles once and stays settled
 export const useParentTransitionSettled = () => {
   const parentTransition = useContext(TrayParentTransitionContext);
   const generation = parentTransition?.generation ?? 0;
@@ -45,7 +45,7 @@ export const useParentTransitionSettled = () => {
   return settled;
 };
 
-// the parent's latest completed transition generation as React state
+// the parent's latest completed transition generation as react state
 export const useParentCompletedGeneration = () => {
   const parentTransition = useContext(TrayParentTransitionContext);
   const completedGeneration = parentTransition?.completedGeneration;

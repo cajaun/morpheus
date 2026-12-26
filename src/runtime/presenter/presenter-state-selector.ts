@@ -27,7 +27,7 @@ const arePresenterRegistrationsEquivalent = (
   previous.transition === next.transition &&
   previous.parentTrayId === next.parentTrayId;
 
-// the presenter subscribes to registrations that can produce a host, inactive nested ones stay out
+// inactive nested registrations cannot produce a host so they stay out
 export const createTrayPresenterStateSelector = () => {
   let previousState: TrayHostStateValue | null = null;
   let previousSelection: TrayPresenterState | null = null;
@@ -129,7 +129,7 @@ const areParentMotionCapabilityInputsEquivalent = (
     previous.steps === next.steps &&
     previous.transition === next.transition);
 
-// prepared shells depend on registration data, so page progress keeps the snapshot stable
+// prepared shells depend on registration data so page progress keeps the snapshot stable
 export const createPreparedNestedTraySelector = () => {
   let previousState: TrayHostStateValue | null = null;
   let previousRegistry: TrayHostStateValue["registry"] | null = null;
@@ -163,7 +163,7 @@ export const createPreparedNestedTraySelector = () => {
       const parentRegistration = state.registry[registration.parentTrayId];
       const previousRegistration = previousSelection?.[trayId];
 
-      // build the hidden host once the parent's transition is done, an existing prepared host stays
+      // an existing prepared host stays while a new one waits for the parent's transition
       if (
         registration.deferHostPreparation === true &&
         previousRegistration === undefined

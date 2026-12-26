@@ -1,7 +1,7 @@
 import { useTrayMorphProgress } from "./tray-morph-progress";
 import { useTrayOriginProgress } from "./tray-origin-progress";
 
-// the two tray-shell progress values, which run on separate clocks, page progress belongs to useTrayPages
+// the shell's two progress values run on separate clocks
 export const useTrayProgress = () => ({
   morph: useTrayMorphProgress(),
   origin: useTrayOriginProgress(),

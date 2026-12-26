@@ -143,7 +143,6 @@ describe("step footer pin hold", () => {
     const release = store.holdPin();
 
     store.settle(5);
-    // the tap navigated, the same footer enters with the next step
     store.commit(payload("tray-two", "id:continue", 6));
     release();
 

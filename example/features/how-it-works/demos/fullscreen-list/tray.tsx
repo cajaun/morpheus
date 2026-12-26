@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { ListRow } from "@/features/how-it-works/kit/list";
-import { Perk } from "@/features/how-it-works/kit/perk";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { ScreenList } from "@/features/how-it-works/kit/screen-list";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { ListRow } from "@/shared/tray/list";
+import { Perk } from "@/shared/tray/perk";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { ScreenList } from "@/shared/tray/screen-list";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import type { CountryCode } from "@/features/how-it-works/parcel/countries";
 import { Flag, FlagStack } from "@/features/how-it-works/parcel/flag";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const PEOPLE: readonly [name: string, city: string, country: CountryCode][] = [
   ["Jordan Lee", "Toronto", "ca"],
@@ -31,11 +31,9 @@ const PEOPLE: readonly [name: string, city: string, country: CountryCode][] = [
   ["Zoe Clarke", "Dublin", "ie"],
 ];
 
-// a list that fills the page and runs on under the footer
 export const FullScreenListTray = () => {
   const [picked, setPicked] = useState<string[]>(["Jordan Lee", "Priya Shah"]);
 
-  // one flag for each country, five of them fit
   const countries = [
     ...new Set(
       PEOPLE.filter(([name]) => picked.includes(name)).map(
@@ -53,9 +51,7 @@ export const FullScreenListTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Address Book" />
@@ -66,7 +62,7 @@ export const FullScreenListTray = () => {
             />
             <Heading>Send a few at once</Heading>
             <Copy>
-              Everyone gets a parcel of their own, and one courier collects them
+              Each person gets their own parcel, and one courier collects them
               all from you.
             </Copy>
             <Perk icon="house" title="One visit to your door" />
@@ -81,7 +77,7 @@ export const FullScreenListTray = () => {
       <Tray.Step key="people" options={FULL_SCREEN}>
         <ScreenHeader />
         <ScreenList
-          title="Who's getting one?"
+          title="Pick the people"
           detail="People you've sent to before, with their addresses filled in."
           hasFooter
         >

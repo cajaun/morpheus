@@ -78,7 +78,6 @@ type Params = {
   onPrepared?: (details: Record<string, unknown>) => void;
 };
 
-// decide when incoming props replace the committed shell snapshot
 export const useTrayContentSync = ({
   visible,
   interactive,
@@ -138,10 +137,10 @@ export const useTrayContentSync = ({
   const onSheetFramePreparedRef = useRef(onSheetFramePrepared);
   onSheetFramePreparedRef.current = onSheetFramePrepared;
 
-  // sheet keyboard handoffs publish the incoming snapshot before paint, the passive effect then clears this latch
+  // keyboard handoffs publish before paint and the passive effect then clears this latch
   const keyboardSnapshotPublishedRef = useRef<string | undefined>(undefined);
 
-  // prepare geometry before paint without publishing incoming React nodes
+  // prepare geometry before paint without publishing incoming react nodes
   useProfiledTrayLayoutEffect("useTrayContentSync.prepareVisibleContent", () => {
     if (!visible) {
       return;
@@ -153,7 +152,7 @@ export const useTrayContentSync = ({
       return;
     }
 
-    // JS refs mirror the shared values so preparation never reads from the UI runtime, the shared values serve callers with the minimal shape
+    // js refs mirror the shared values so preparation never reads from the ui runtime
     const measuredContentHeightValue =
       latestMeasuredContentHeightRef?.current ?? measuredContentHeight.value;
     const measuredFooterHeightValue =
@@ -166,7 +165,7 @@ export const useTrayContentSync = ({
           ? renderedTransitionContract.generation
           : 0;
 
-      // source visuals hold until native geometry starts, then the layout worklet advances this value to one
+      // source visuals hold until native geometry starts
       if (previousBoundaryGeneration > 0 && transitionCompletedGeneration) {
         runOnUI(holdBoundaryStart)(
           morphProgress,
@@ -248,7 +247,7 @@ export const useTrayContentSync = ({
         trayId,
         measuredContentHeightValue,
         "sheet",
-        // a fullscreen source or an earlier step's height is no fallback for a new sheet endpoint, boundary returns use the target's last validated frame and sheet changes a trusted cache
+        // a fullscreen or earlier height is no fallback for a new sheet
         !returningFromFullScreen && !renderedFullScreen && !targetStepChanged,
       );
 
@@ -256,7 +255,7 @@ export const useTrayContentSync = ({
         renderedFullScreen &&
         cachedBoundaryReturnHeight !== undefined
       ) {
-        // a fullscreen return starts from the endpoint's validated sheet frame, a newer intrinsic layout can replace it after the snapshot mounts
+        // a return starts from the validated frame until a newer intrinsic layout replaces it
         contentHeight.value = cachedBoundaryReturnHeight;
       }
 
@@ -279,7 +278,7 @@ export const useTrayContentSync = ({
         !renderedFullScreen &&
         renderedTrayId !== trayId
       ) {
-        // sheet-to-sheet changes promote the cached target height, fullscreen returns use the provisional path above
+        // sheet-to-sheet changes promote the cached target height
         const cachedContentHeight =
           readCachedSheetContentHeightRef.current?.(trayId);
 
@@ -295,7 +294,7 @@ export const useTrayContentSync = ({
       }
     }
     setLayoutAnimationEnabled(true);
-    // reading shared values from JS waits on the UI runtime, so the diagnostic detail is only gathered while instrumentation is on
+    // reading shared values from js waits on the ui thread so only gather the detail when it is logged
     onPrepared?.(
       isTrayInstrumentationEnabled()
         ? {
@@ -316,7 +315,6 @@ export const useTrayContentSync = ({
             measuredFooterHeight: measuredFooterHeightValue,
           },
     );
-    // shell swaps key off tray identity, not every prop change
   }, [trayId, visible, fullScreen, morphProgress, onPrepared]);
 
   useProfiledTrayLayoutEffect("useTrayContentSync.publishKeyboardSnapshot", () => {

@@ -9,15 +9,14 @@ import {
   Tap,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 140,
     body: (
       <>
         <RouteShape from={72} to={54} />
-        <Heading width={195} />
-        <Lines widths={[300, 243, 102]} />
+        <Heading width={153} />
+        <Lines widths={[314, 225]} />
         <Stack gap={10}>
           <Tap>
             <Choice title={140} />

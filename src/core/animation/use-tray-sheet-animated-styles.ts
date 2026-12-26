@@ -67,7 +67,7 @@ const FULL_SCREEN_FOOTER_ORIGIN_CONTAINER_STYLE = {
   bottom: HORIZONTAL_MARGIN + TRAY_FOOTER_PADDING_BOTTOM,
 };
 
-// a tray without fullscreen steps keeps sheet geometry and interaction styles and skips the fullscreen boundary worklets
+// a tray without fullscreen steps skips the fullscreen boundary worklets
 export const useTraySheetAnimatedStyles = ({
   translateY,
   contentHeight,
@@ -113,7 +113,7 @@ export const useTraySheetAnimatedStyles = ({
     }),
     [footerHeight, hasFooter],
   );
-  // a sheet never goes fullscreen here, so the footer's bottom is the sheet's own
+  // a sheet never goes fullscreen here so the footer's bottom is the sheet's own
   const footerBackingFrameStyle = useAnimatedStyle(
     () => ({
       bottom: 0,

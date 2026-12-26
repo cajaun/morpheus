@@ -1,4 +1,4 @@
-// a step between a fullscreen page and a sheet that both type, the keyboard is up all along and the shell's own clock has to bring it above the keyboard
+// a step between a fullscreen page and a sheet that both type
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -167,7 +167,7 @@ const createTray = (first: Mode) => {
     });
   };
 
-  // where the clip around the sheet cuts it, the views further in take that back
+  // where the clip around the sheet cuts it
   const clipOf = () => {
     const [clip] = renderer!.root.findAll(
       ({ type, props }) =>
@@ -335,7 +335,6 @@ describe("a fullscreen boundary with the keyboard up at both ends", () => {
     HOLD.moving = true;
     tray.go("sheet");
     expect(layout.glide.shift.value).toBeCloseTo(LIFT);
-    // the frame is held, the offset takes it all the way
     layout.frameTop.value = 0;
     layout.offset.value = 100;
 
@@ -344,7 +343,7 @@ describe("a fullscreen boundary with the keyboard up at both ends", () => {
         HOLD.up.setValue(100 * share);
         HOLD.clipGlideRef.current!.value.setValue(LIFT * share);
       });
-      // the shell's own clock may be a frame off, nothing on screen reads it
+      // the shell's own clock may be a frame off
       tray.at(Math.min(0.9, share * 0.7));
       expect(tray.look().sheet).toBeCloseTo(100 * share);
       expect(tray.look().footer).toBeCloseTo(-LIFT);
@@ -361,7 +360,7 @@ describe("a fullscreen boundary with the keyboard up at both ends", () => {
   });
 
   it("switches the sheet, the footer and what is taken back in one write", () => {
-    // iOS may draw a frame between two
+    // ios may draw a frame between two
     const tray = start("page");
     tray.go("sheet");
     expect(tray.switches()).toBe(1);

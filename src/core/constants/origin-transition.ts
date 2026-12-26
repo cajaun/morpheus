@@ -1,4 +1,4 @@
-// trigger morph timing fitted to a reference recording, a quick launch and a long soft landing both ways
+// trigger morph timing fitted to a reference recording
 export const EXPAND_FROM_TRIGGER_OPEN_DURATION = 220;
 export const EXPAND_FROM_TRIGGER_CLOSE_DURATION = 230;
 export const EXPAND_FROM_TRIGGER_EASING_POINTS = [0.4, 0, 0.2, 1] as const;

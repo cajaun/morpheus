@@ -9,7 +9,6 @@ import Animated, {
 
 import { resolvePageSlideOffset } from "./model";
 
-// one mounted page layer during idle or transition windows
 export const TrayPagesScene: React.FC<{
   children: React.ReactNode;
   index: number;
@@ -89,7 +88,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
   },
-  // fills the viewport natively, so a resizing viewport needs no React render
+  // fills the viewport natively so a resizing viewport needs no react render
   pageLayer: {
     position: "absolute",
     top: 0,

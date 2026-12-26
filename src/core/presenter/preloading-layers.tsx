@@ -18,7 +18,6 @@ export const useLeftLayer = (currentKey: string) => {
   const [left, setLeft] = useState<LeftStep | null>(null);
 
   if (previousKey !== currentKey) {
-    // derived state, the layer being left and the transition that left it
     setPreviousKey(currentKey);
     setLeft({
       trayId: previousKey,
@@ -37,7 +36,7 @@ export const useLeftLayer = (currentKey: string) => {
 
 export const NO_LAYER_KEYS: readonly string[] = [];
 
-// new hidden layers render after the current transition finishes so their work stays out of the window before the layout starts
+// new hidden layers wait for the transition so their work never delays its start
 export const useSettledLayers = <T extends { key: string }>(
   candidates: readonly T[],
   settled: boolean,
@@ -52,14 +51,14 @@ export const useSettledLayers = <T extends { key: string }>(
     layers.length !== renderedKeys.length ||
     layers.some((layer, index) => layer.key !== renderedKeys[index])
   ) {
-    // derived state, the hidden layers currently rendered
+    // derived state for the hidden layers on screen
     setRenderedKeys(layers.map((layer) => layer.key));
   }
 
   return layers;
 };
 
-// a hidden Activity defers effects, so hidden content holds its element and the latest content renders in a layout effect after reveal
+// a hidden activity defers effects so the latest content renders after reveal
 export const TrayHiddenLayerContent = ({
   hidden,
   children,
@@ -69,7 +68,7 @@ export const TrayHiddenLayerContent = ({
 }) => {
   const [held, setHeld] = useState(() => ({ hidden, children }));
 
-  // derived state, hiding captures the latest content
+  // hiding captures the latest content
   if (hidden && !held.hidden) {
     setHeld({ hidden: true, children });
   }

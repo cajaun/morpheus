@@ -57,7 +57,6 @@ type Params = {
   onClose: () => void;
 };
 
-// measurement, render and lifecycle hooks composed into one tray controller
 export const useTrayController = ({
   assignmentId = 0,
   prepared = false,
@@ -115,7 +114,6 @@ export const useTrayController = ({
   // frame mode and keyed content change in the same commit
   const frameFullScreen = presentationFullScreen;
 
-  // shared values read by gestures, animations and layout
   const presentation = useTrayPresentationState({
     visible,
     renderedFooter: renderState.state.renderedFooter,
@@ -307,7 +305,7 @@ export const useTrayController = ({
     },
   });
 
-  // a tray on trigger geometry is anchored and sized differently from a sheet, so it closes along its own travel
+  // a tray on trigger geometry closes along its own travel
   const usesOriginGeometry =
     transition?.open === "expandFromTrigger" &&
     !frameFullScreen &&
@@ -343,7 +341,6 @@ export const useTrayController = ({
 
   const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
 
-  // the open and close state machine around measured geometry
   const openCloseLifecycle = useTrayOpenCloseLifecycle({
     visible,
     rootTrayId,

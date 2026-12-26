@@ -23,7 +23,6 @@ export const createInitialTrayHostState = (): TrayHostStateValue => ({
   lastTransition: null,
 });
 
-// active tray fields from the top stack entry
 export const withActiveTrayFromStack = (
   state: TrayHostStateValue,
 ): TrayHostStateValue => {
@@ -65,7 +64,6 @@ const resolveEndpointPresentation = (
   return step && registration ? { registration, step } : null;
 };
 
-// shell regions that persist across the transition
 export const resolveSharedRegions = (
   current: TrayHostStateValue,
   next: TrayHostStateValue,
@@ -125,7 +123,6 @@ export const resolveSharedRegions = (
   ];
 };
 
-// attach one generation and endpoint pair to the next navigation state
 export const withTrayTransition = (
   current: TrayHostStateValue,
   next: TrayHostStateValue,
@@ -186,7 +183,7 @@ export const reconcileTransitionAfterRegistration = (
     return next;
   }
 
-  // registration can settle after navigation, so repair the target in place
+  // registration can settle after navigation so repair the target in place
   return {
     ...next,
     lastTransition: createTrayTransitionContract({
@@ -204,7 +201,6 @@ export const reconcileTransitionAfterRegistration = (
   };
 };
 
-// clamp active indexes after registration changes the available steps
 export const clampTrayRuntimeState = (
   state: TrayHostStateValue,
 ): TrayHostStateValue => {
@@ -254,7 +250,6 @@ export const clampTrayRuntimeState = (
   });
 };
 
-// normalized options of the active registered step
 export const resolveActiveStepOptions = (
   state: TrayHostStateValue,
 ) => {

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Tray, useTrayNavigation, useTrayPages } from "react-native-morpheus";
-import { ListRow } from "@/features/how-it-works/kit/list";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import { ScreenList } from "@/features/how-it-works/kit/screen-list";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, ScreenTitle } from "@/features/how-it-works/kit/text";
+import { ListRow } from "@/shared/tray/list";
+import { Option, Options } from "@/shared/tray/option";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { ScreenList } from "@/shared/tray/screen-list";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
 import {
   COUNTRIES,
   type CountryCode,
@@ -19,8 +19,8 @@ import {
   FlagStack,
 } from "@/features/how-it-works/parcel/flag";
 import { Timeline } from "@/features/how-it-works/parcel/timeline";
-import { FULL_SCREEN, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const StartStep = () => {
   const { next } = useTrayNavigation();
@@ -44,7 +44,6 @@ const StartStep = () => {
   );
 };
 
-// the page the picked country opens, its rows are its buttons
 const CountryScreen = ({ country }: { country: CountryCode }) => {
   const { next } = useTrayNavigation();
   const { backPage } = useTrayPages();
@@ -66,7 +65,7 @@ const CountryScreen = ({ country }: { country: CountryCode }) => {
             {
               country,
               title: "Customs",
-              detail: "Paid for and cleared by us",
+              detail: "We pay it and clear it",
             },
             {
               country,
@@ -103,7 +102,7 @@ const ReadyStep = ({ country }: { country: CountryCode }) => {
       <Tray.Section>
         <FlagBadge code={country} icon="checkmark" />
         <Heading>Next stop, {name}</Heading>
-        <Copy>Where should the courier pick it up?</Copy>
+        <Copy>Pick the place we collect it from.</Copy>
         <Options>
           <Option
             icon="house"
@@ -123,7 +122,6 @@ const ReadyStep = ({ country }: { country: CountryCode }) => {
   );
 };
 
-// a page with nothing pinned to it, picking a row opens the next page
 const CountriesScreen = ({
   country,
   onSelect,
@@ -135,7 +133,7 @@ const CountriesScreen = ({
 
   return (
     <ScreenList
-      title="Where's it going?"
+      title="Pick a country"
       detail="Prices are for the smallest box, from your door to theirs."
     >
       {COUNTRIES.map(({ code, days, name, price }) => (
@@ -160,9 +158,7 @@ export const FullScreenPickerTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="start">
         <StepHeader title="New Parcel" />

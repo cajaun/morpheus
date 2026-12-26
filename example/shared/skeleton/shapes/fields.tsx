@@ -9,11 +9,9 @@ export const Field = ({
   icon = false,
   lead,
 }: {
-  // the text in it
   width: number;
   height?: number;
   icon?: boolean;
-  // the size of a flag in front of the text
   lead?: number;
 }) => (
   <Card
@@ -31,7 +29,6 @@ export const Field = ({
   </Card>
 );
 
-// a row of equal boxes, one of them picked
 export const Segments = ({
   count,
   height = 56,

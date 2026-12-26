@@ -6,7 +6,6 @@ import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profil
 
 type ShellState = TrayVisualShellProps["state"];
 
-// debug log of the shell's layout policy for each committed transition
 export const useShellLayoutPolicyLog = ({
   trayId,
   renderedTrayId,

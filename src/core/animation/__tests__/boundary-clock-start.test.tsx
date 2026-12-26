@@ -16,7 +16,7 @@ import { useBoundaryClockStart } from "../use-boundary-clock-start";
 const mockTiming = { duration: 0 };
 const mockReaction: { run: () => void } = { run: () => {} };
 
-// run the reaction and the higher-order animation by hand, frame by frame
+// run the reaction and the higher-order animation by hand
 jest.mock("react-native-reanimated", () => {
   return {
     Easing: { bezier: () => ({ factory: () => (value: number) => value }) },
@@ -160,7 +160,6 @@ describe("fullscreen boundary clock with the keyboard", () => {
     start({ armedTarget: shared(0), keyboardProgress: shared(1) });
     expect(mockTiming.duration).toBe(TRAY_KEYBOARD_CURVE_DURATION);
 
-    // no field asked for it, it is already down, or this boundary is not its own
     start({ focusRequestedGeneration: shared(0) });
     expect(mockTiming.duration).toBe(FULL_SCREEN_LAYOUT_DURATION);
     start({ armedTarget: shared(0), keyboardProgress: shared(0) });

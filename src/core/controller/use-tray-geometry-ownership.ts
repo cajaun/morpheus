@@ -33,7 +33,6 @@ type Params = {
   transitionCompletedGeneration: SharedValue<number>;
 };
 
-// geometry ownership keeps measurement identity and boundary leases together
 export const useTrayGeometryOwnership = ({
   visible,
   rootTrayId,
@@ -54,7 +53,7 @@ export const useTrayGeometryOwnership = ({
   const preparedSheetFrameRef = useRef<TraySheetFrame | undefined>(
     undefined,
   );
-  // the completed target stays authoritative while queued native onLayout events from the transition drain
+  // the completed target stays authoritative while queued native layout events drain
   const committedSheetFrameRef = useRef<TraySheetFrame | undefined>(
     undefined,
   );
@@ -364,14 +363,14 @@ export const useTrayGeometryOwnership = ({
     setPreparedSheetFrame(undefined);
   }, []);
 
-  // ref, state and lease flag leave together, a lease without its frame or a frame without its lease is no state the measurements expect
+  // a lease and its frame leave together because measurements expect neither alone
   const releaseSheetFrameLease = useCallback(() => {
     contentMeasurementLeaseRef.current = false;
     preparedSheetFrameRef.current = undefined;
     setPreparedSheetFrame(undefined);
   }, []);
 
-  // the one reset for geometry ownership, a finished close and a reassigned slot leave the same state
+  // a finished close and a reassigned slot leave the same state
   const resetGeometry = useCallback(() => {
     releaseSheetFrameLease();
     committedSheetFrameRef.current = undefined;
@@ -379,7 +378,7 @@ export const useTrayGeometryOwnership = ({
     returningToSheetRef.current = false;
   }, [releaseSheetFrameLease]);
 
-  // a lease is released by its own transition's layout completion, a newer transition supersedes that completion, so it releases the lease itself
+  // a newer transition replaces the completion that would release this lease so it releases it here
   useProfiledTrayLayoutEffect("useTrayGeometryOwnership.releaseSupersededLease", () => {
     const frame = preparedSheetFrameRef.current;
     const generation = transitionContract?.generation ?? 0;

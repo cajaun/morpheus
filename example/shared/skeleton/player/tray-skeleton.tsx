@@ -32,7 +32,6 @@ import { TrayOver } from "./tray-over";
 import { useMeasured } from "./use-measured";
 import type { SkeletonLoop } from "./use-skeleton-loop";
 
-// how wide the phone is drawn when there is room for it
 const DRAWN_WIDTH = 176;
 const TRIGGER = {
   bottom: TRIGGER_BOTTOM,
@@ -40,7 +39,6 @@ const TRIGGER = {
   inset: TRIGGER_INSET,
 };
 
-// a phone in grey bars that plays a demo's steps on a loop, a dot shows each tap
 export const TraySkeleton = memo(function TraySkeleton({
   steps,
   loop,
@@ -49,7 +47,6 @@ export const TraySkeleton = memo(function TraySkeleton({
 }: {
   steps: readonly SkeletonStep[];
   loop: SkeletonLoop;
-  // the tray grows out of the button that opens it
   expands?: boolean;
   maxHeight: number;
 }) {
@@ -84,12 +81,10 @@ export const TraySkeleton = memo(function TraySkeleton({
 
     const screen = at(track.screen);
     const margin = SHEET_MARGIN * (1 - screen);
-    // how much of the sheet is still, or already, off the bottom
     const away = Math.max(0, 1 - position.value, position.value - count);
 
     return {
       borderRadius: interpolate(screen, [0, 1], [SHEET_RADIUS, PHONE_RADIUS]),
-      // a fullscreen step keeps its frame and lifts its button over the keyboard
       bottom: margin + KEYBOARD_HEIGHT * at(track.keyboard) * (1 - screen),
       height,
       left: margin,

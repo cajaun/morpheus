@@ -7,7 +7,6 @@ import { trayDemoText } from "@/shared/theme/tokens";
 import { BUTTON_HEIGHT, PIXEL_RATIO } from "./metrics";
 import type { ResolvedAction } from "./types";
 
-// a pill spanning left to right in row coordinates, drawn as two caps and a stretched middle since an animated width trips the React Native layout asserts
 export const CleavePill = ({
   action,
   left,
@@ -22,15 +21,12 @@ export const CleavePill = ({
   right: SharedValue<number>;
   progress: SharedValue<number>;
   restWidth: number;
-  // the pill's frame inside its tap area, which sits at the row's left or right edge
   anchor?: "left" | "right";
-  // sits still at full size beneath the primary, scaling it would make its straight edges jump by whole pixels and blur its label
   uncovered?: boolean;
 }) => {
   const height = BUTTON_HEIGHT;
   const middleWidth = restWidth - height;
 
-  // hidden while whole so it never shows around a pressed primary
   const pillStyle = useAnimatedStyle(() => ({
     opacity: uncovered && progress.get() <= 0 ? 0 : 1,
   }));
@@ -54,7 +50,6 @@ export const CleavePill = ({
     return {
       transform: [
         {
-          // a still label lands on whole pixels to stay sharp
           translateX: uncovered
             ? Math.round(offset * PIXEL_RATIO) / PIXEL_RATIO
             : offset,

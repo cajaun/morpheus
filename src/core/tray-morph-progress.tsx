@@ -10,7 +10,7 @@ export const TrayMorphProgressProvider = TrayMorphProgressContext.Provider;
 export const useOptionalTrayMorphProgress = () =>
   useContext(TrayMorphProgressContext);
 
-// UI-thread progress of the active geometry morph, 0 when layout motion starts and 1 on completion
+// 0 when layout motion starts and 1 on completion
 export const useTrayMorphProgress = () => {
   const progress = useContext(TrayMorphProgressContext);
 

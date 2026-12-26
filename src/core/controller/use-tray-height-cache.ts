@@ -11,7 +11,6 @@ type Params = {
   measurementOwner?: TrayMeasurementOwner;
 };
 
-// cached heights let tray swaps keep geometry between related presentations
 export const useTrayHeightCache = ({
   fullScreen,
   contentHeight,
@@ -38,7 +37,7 @@ export const useTrayHeightCache = ({
         return;
       }
 
-      // intrinsic sheet geometry is reusable, fullscreen measurements are viewport endpoints
+      // only sheet heights are reusable because fullscreen measures the viewport
       contentHeightCacheRef.current[trayId] = {
         height: resolvedHeight,
         owner: measurementOwner,
@@ -70,7 +69,7 @@ export const useTrayHeightCache = ({
       }
 
       if (!allowMeasuredFallback) {
-        // a fullscreen-origin handoff validates the sheet endpoint in sheet topology, so a clipped frame cannot pass as trusted
+        // validate against the sheet so a clipped fullscreen frame cannot pass as trusted
         contentHeight.value = 0;
         return undefined;
       }

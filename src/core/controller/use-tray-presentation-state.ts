@@ -17,7 +17,6 @@ type Params = {
   presentationFullScreen: boolean;
 };
 
-// shared geometry values read by gesture, layout and lifecycle worklets
 export const useTrayPresentationState = ({
   visible,
   renderedFooter,
@@ -37,11 +36,11 @@ export const useTrayPresentationState = ({
   const surfaceOpacity = useSharedValue(1);
   const originProgress = useSharedValue(1);
   const originTargetContentHeight = useSharedValue(0);
-  // the trigger a trigger-origin tray grows out of, measured when it opens and again when it starts to close
+  // measured when the tray opens and again when it starts to close
   const originFrame = useSharedValue<TrayOriginFrame>(NO_TRAY_ORIGIN_FRAME);
 
   useProfiledTrayEffect("core/controller/use-tray-presentation-state#1", () => {
-    // worklets read footer presence so the spacer height updates off the JS thread
+    // worklets read footer presence so the spacer height updates off the js thread
     hasFooter.value = !!renderedFooter;
   }, [hasFooter, renderedFooter]);
 
@@ -51,7 +50,7 @@ export const useTrayPresentationState = ({
         return measuredHeight;
       }
 
-      // fullscreen owns the viewport, the native sticky host handles keyboard-aware sheet motion
+      // the native sticky host moves keyboard-aware sheets
       return Math.max(0, SCREEN_HEIGHT - footerHeight.value);
     },
     [footerHeight, presentationFullScreen],
@@ -105,7 +104,6 @@ export const useTrayPresentationState = ({
         return -1;
       }
 
-      // an open tray's content height sets the close travel baseline
       return totalHeight.value;
     },
     (nextTravel, previousTravel) => {

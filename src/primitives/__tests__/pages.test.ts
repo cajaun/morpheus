@@ -4,7 +4,7 @@ import {
   isTrayPageInRenderWindow,
 } from "../pages/model";
 
-// the pages footer follows the keyboard, the native module is absent here
+// the pages footer follows the keyboard
 jest.mock("react-native-keyboard-controller", () => ({}));
 
 // pager window rules without rendering animated page layers

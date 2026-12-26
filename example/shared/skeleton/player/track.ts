@@ -2,10 +2,8 @@ import type { SkeletonStep } from "../types";
 
 export type Point = { x: number; y: number };
 
-// what the steps are, one entry per step and plain enough for the UI thread
 export type Track = {
   count: number;
-  // the step whose content is up, a step that holds shows an earlier one's
   shown: number[];
   screen: number[];
   footer: number[];
@@ -16,7 +14,6 @@ export type Track = {
   over: ("footer" | "body" | null)[];
 };
 
-// what laying the steps out tells, filled in as they report
 export type Measured = {
   heights: number[];
   taps: (Point | null)[];
@@ -49,7 +46,6 @@ export const createTrack = (steps: readonly SkeletonStep[]): Track => {
   };
 };
 
-// a value between two steps, the closed tray at either end keeps its neighbour's
 export const between = (
   position: number,
   count: number,

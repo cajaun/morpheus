@@ -1,4 +1,4 @@
-// plays a step between a tall and a short sheet with the keyboard up, the frame as the layout animation gives it and native's part as it hears of it, and checks where the sheet's top edge is on screen
+// plays a step between a tall and a short sheet with the keyboard up
 import { describe, expect, it, jest } from "@jest/globals";
 import type { AnimationObject, SharedValue } from "react-native-reanimated";
 import type { TrayKeyboardGate } from "../../transition/keyboard-gate";
@@ -209,7 +209,7 @@ describe("a step between a tall and a short sheet with the keyboard up", () => {
     const direction = Math.sign(to - from);
     let last = from;
     sheet.play(40, () => {
-      // never back, and never past where it is going
+      // never back and never past where it is going
       expect((sheet.top() - last) * direction).toBeGreaterThan(-0.51);
       expect((to - sheet.top()) * direction).toBeGreaterThan(-0.51);
       last = sheet.top();

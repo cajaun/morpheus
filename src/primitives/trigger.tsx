@@ -22,7 +22,6 @@ const NOTIFICATION_HAPTICS = {
   "notification-error": Haptics.NotificationFeedbackType.Error,
 } as const;
 
-// the trigger starts haptics, telemetry and open state
 type TrayTriggerImpactHaptics = keyof typeof IMPACT_HAPTICS;
 type TrayTriggerNotificationHaptics = keyof typeof NOTIFICATION_HAPTICS;
 
@@ -49,7 +48,6 @@ export type TrayTriggerProps = PressableProps & {
   haptics?: TrayTriggerHaptics;
 };
 
-// public haptic options to native feedback calls
 const fireTriggerHaptics = (haptics: TrayTriggerHaptics) => {
   // object syntax exposes the native enum without imposing it on every caller
   if (typeof haptics === "object") {
@@ -100,7 +98,6 @@ const fireTriggerHaptics = (haptics: TrayTriggerHaptics) => {
   }
 };
 
-// open the scoped tray from a press with optional feedback
 export const TrayTrigger: React.FC<TrayTriggerProps> = ({
   children,
   onPress,
@@ -128,7 +125,7 @@ export const TrayTrigger: React.FC<TrayTriggerProps> = ({
       {...rest}
       ref={nodeRef}
       onPress={(event) => {
-        // telemetry and feedback belong to the press edge, not the open state
+        // telemetry and feedback belong to the press and not the open state
         markTrayTriggerPressed(trayId);
         fireTriggerHaptics(haptics);
         // the pressed trigger is the one the tray grows out of

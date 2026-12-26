@@ -19,15 +19,13 @@ import { TrayKeyboardGateContext } from "../core/visual-view/contexts";
 import { useTrayStepOptions } from "../runtime/tray-store-context";
 import { useTrayTransitionStart } from "../core/transition-start";
 
-// the ref a TrayTextInput forwards, the underlying TextInput
 export type TrayTextInputRef = React.ComponentRef<typeof TextInput>;
 
-// named so published types skip React Native's internal TextInput instance type
+// named so published types skip react native's internal text input instance type
 type TrayTextInputComponent = React.ForwardRefExoticComponent<
   TextInputProps & React.RefAttributes<TrayTextInputRef>
 >;
 
-// a TextInput whose focus takes part in the tray keyboard policy
 export const TrayTextInput: TrayTextInputComponent = forwardRef<
   TrayTextInputRef,
   TextInputProps
@@ -37,7 +35,7 @@ export const TrayTextInput: TrayTextInputComponent = forwardRef<
     const trayId = useTrayScope();
     const { anticipateKeyboard, registerFocusable } = useTrayHostActions();
     const keyboardGate = useContext(TrayKeyboardGateContext);
-    // a step that declares its keyboard type sets the default, a field's own keyboardType still wins
+    // a field's own keyboard type wins over the step's default
     const stepKeyboardType = useTrayStepOptions()?.keyboardType;
     const transitionStart = useTrayTransitionStart();
     const transitionGenerationRef = useRef(0);
@@ -60,7 +58,7 @@ export const TrayTextInput: TrayTextInputComponent = forwardRef<
         return;
       }
 
-      // the step's layout waits for this keyboard, a step whose field never focuses moves at once
+      // a step whose field never focuses moves at once
       if (keyboardGate?.focusRequestedGeneration && transitionGenerationRef.current > 0) {
         keyboardGate.focusRequestedGeneration.value =
           transitionGenerationRef.current;

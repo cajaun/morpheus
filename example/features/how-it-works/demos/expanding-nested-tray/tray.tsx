@@ -6,23 +6,11 @@ import {
   useTrayNavigationState,
 } from "react-native-morpheus";
 import { TRAY_PRIMARY_BUTTON_HEIGHT } from "react-native-morpheus/constants";
-import {
-  Action,
-  ActionLabel,
-  FinishAction,
-} from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { ScreenHeader } from "@/features/how-it-works/kit/screen-header";
-import {
-  HeaderAction,
-  StepHeader,
-} from "@/features/how-it-works/kit/step-header";
-import {
-  Copy,
-  Heading,
-  Note,
-  ScreenTitle,
-} from "@/features/how-it-works/kit/text";
+import { Action, ActionLabel, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { ScreenHeader } from "@/shared/tray/screen-header";
+import { HeaderAction, StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading, Note, ScreenTitle } from "@/shared/tray/text";
 import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
@@ -32,8 +20,8 @@ import {
   FULL_SCREEN,
   useTrayStepOptions,
   useTrayTheme,
-} from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+} from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { trayDemoText } from "@/shared/theme/tokens";
 
 const EXPAND = {
@@ -71,7 +59,6 @@ const NextTask = ({ icon, title }: { icon: SFSymbol; title: string }) => {
   );
 };
 
-// the flag beside a close button, this tray has no title bar
 const TermsTop = () => {
   const { close } = useTrayNavigation();
 
@@ -102,7 +89,6 @@ const TermsFooter = () => {
 
 const TERMS_FOOTER = <TermsFooter />;
 
-// the first page's button is a tray of its own that grows out of it and keeps its label
 const SendAction = () => {
   const theme = useTrayTheme();
   const stepOptions = useTrayStepOptions();
@@ -132,8 +118,8 @@ const SendAction = () => {
             <TermsTop />
             <Heading>One last thing</Heading>
             <Copy>
-              By sending this you confirm there's nothing inside that Canada
-              turns back, like loose batteries, perfume or fresh food.
+              You confirm that Canada allows what's in the box. Customs turns
+              back loose batteries and fresh food.
             </Copy>
             <Copy>
               If you're not sure, take it out. One item can hold up the whole
@@ -150,9 +136,7 @@ const SendAction = () => {
 export const ExpandingNestedTray = () => {
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="Ready to Send" />
@@ -181,7 +165,7 @@ export const ExpandingNestedTray = () => {
           <Tray.Page className="flex-1">
             <Tray.Body style={{ flex: 1 }}>
               <Tray.Section>
-                <ScreenTitle title="Look right?">
+                <ScreenTitle title="Check the details">
                   You can change any of this until we collect it.
                 </ScreenTitle>
                 <PlaceLine
@@ -234,8 +218,7 @@ export const ExpandingNestedTray = () => {
             />
             <Heading>It starts tomorrow</Heading>
             <Copy>
-              The box moves along the line as your parcel does. Jordan sees the
-              same thing.
+              Follow your parcel along the line. Jordan sees the same map.
             </Copy>
             <Group>
               <Row label="Number" value="JM 4821 6094" />

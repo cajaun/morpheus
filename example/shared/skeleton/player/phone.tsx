@@ -12,14 +12,12 @@ import {
 } from "../metrics";
 import { Bar } from "../shapes/text";
 
-// a phone at its real size, shrunk as one piece, with the page the tray opens over
 export const Phone = ({
   scale,
   highlightsTrigger,
   children,
 }: {
   scale: number;
-  // the tray grows out of the button, so it is drawn like the tray's own
   highlightsTrigger: boolean;
   children: ReactNode;
 }) => {

@@ -10,7 +10,6 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 115,
@@ -19,7 +18,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <RouteShape from={74} to={78} />
         <Heading width={211} />
-        <Lines widths={[277, 238, 80]} />
+        <Lines widths={[300, 289, 37]} />
       </>
     ),
   },
@@ -38,7 +37,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <Field width={42} lead={26} />
-        <Lines widths={[289]} size="small" />
+        <Lines widths={[273]} size="small" />
       </>
     ),
   },
@@ -50,7 +49,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <Field width={153} lead={26} />
-        <Lines widths={[316, 128]} size="small" />
+        <Lines widths={[307, 81]} size="small" />
       </>
     ),
   },

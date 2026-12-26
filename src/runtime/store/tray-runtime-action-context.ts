@@ -28,13 +28,12 @@ export type TrayRuntimeActionContext = {
     transition: TrayTransitionContract | null,
   ) => void;
   justOpenedRef: { current: boolean };
-  // a step change that would cut off an in-flight fullscreen boundary waits for it, the latest one wins
+  // the latest step change waits for a boundary it would cut off
   holdNavigation: (held: HeldNavigation) => void;
   dropHeldNavigation: () => void;
 };
 
 export type HeldNavigation = {
-  // the boundary transition the step change waits for
   generation: number;
   trayId: string;
   run: () => void;

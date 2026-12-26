@@ -14,11 +14,9 @@ const terminalPhases = new Set<TrayTransitionPhase>([
   "cancelled",
 ]);
 
-// whether a lifecycle phase accepts more transition work
 export const isTrayTransitionTerminal = (phase: TrayTransitionPhase) =>
   terminalPhases.has(phase);
 
-// one clock source for lifecycle event timestamps
 const now = () => performance.now();
 const MAX_TRANSITION_HISTORY = 100;
 const phaseOrder: Partial<Record<TrayTransitionPhase, number>> = {
@@ -53,7 +51,6 @@ const endpointMatchesOwner = (
   );
 };
 
-// planned participants from shared region behaviour
 const resolveContractParticipants = (
   contract: TrayTransitionContract,
 ): TrayTransitionParticipant[] =>
@@ -153,7 +150,7 @@ export const createTrayTransitionLifecycle = (): TrayTransitionLifecycle => {
     }
 
     if (record.phase === phase) {
-      // native and React callbacks can repeat, phase publication is idempotent
+      // native and react callbacks can repeat so publishing a phase is idempotent
       return true;
     }
 
@@ -165,7 +162,7 @@ export const createTrayTransitionLifecycle = (): TrayTransitionLifecycle => {
       nextOrder !== undefined &&
       nextOrder < currentOrder
     ) {
-      // late React and native callbacks never move a transaction backwards
+      // late react and native callbacks never move a transaction backwards
       return false;
     }
 

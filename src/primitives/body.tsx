@@ -6,7 +6,6 @@ import {
 } from "../core/constants";
 import { useTrayStepOptions } from "../runtime/tray-context";
 
-// the body owns horizontal padding so steps share one visual grid
 export const TrayBody: React.FC<{
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;

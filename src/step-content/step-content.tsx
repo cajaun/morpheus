@@ -19,7 +19,7 @@ import {
 } from "./morph-animations";
 import { useProfiledTrayEffect, useProfiledTrayLayoutEffect } from "../telemetry/tray-layout-effect-profiler";
 
-// wrapper of a preloadable step outside its Activity, mounts like any view, reveals with the entering motion and exits on removal
+// wraps a preloadable step outside its activity so a reveal can animate like a mount
 export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
   children,
   style,
@@ -79,7 +79,7 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
     shownCountRef.current += 1;
 
     if (firstShow && latest.skipEntering) {
-      // the opening tray is the arrival cue, so start at the resting values
+      // the opening tray is the arrival cue so start at the resting values
       return;
     }
 
@@ -113,7 +113,7 @@ export const TrayRevealedStepContent: React.FC<TrayStepContentProps> = ({
       translateY.value = animations.translateY;
       translateX.value = animations.translateX;
     })();
-    // runs when the step shows, never on other prop changes
+    // runs when the step shows and never on other prop changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hidden]);
 
@@ -194,7 +194,7 @@ export const TrayStepContent: React.FC<TrayStepContentProps> = ({
       style={[
         anchorScaleToTop
           ? {
-              // the parent frame owns boundary geometry, this layer sets the fullscreen viewport tray pages need
+              // gives tray pages the fullscreen viewport they need
               flex: 1,
               transformOrigin: ["50%", "0%", 0],
             }

@@ -5,7 +5,6 @@ import { isTargetSheetMeasurementPending } from "./frame-style-math";
 import { type TrayFrameStyleParams } from "./frame-style-params";
 import { useProfiledTrayEffect } from "../../telemetry/tray-layout-effect-profiler";
 
-// debug logs of the frame style policy on the JS and UI threads
 export const useFrameStylePolicyLog = (
   params: TrayFrameStyleParams,
   hasPreparedSheetFrame: boolean,

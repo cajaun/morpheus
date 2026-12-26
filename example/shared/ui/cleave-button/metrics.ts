@@ -9,7 +9,6 @@ export const BUTTON_WIDTH = windowWidth * 0.82;
 
 export const GAP = 10;
 
-// the primary keeps just under half the row once split
 export const COLLAPSED_RATIO = 0.49;
 
 export const PIXEL_RATIO = PixelRatio.get();

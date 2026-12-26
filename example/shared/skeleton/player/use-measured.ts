@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { useSharedValue } from "react-native-reanimated";
 import type { Measured, Point } from "./track";
 
-// collects what each step reports once it is laid out
 export const useMeasured = (count: number) => {
   const measured = useSharedValue<Measured>({
     heights: Array.from({ length: count }, () => 0),

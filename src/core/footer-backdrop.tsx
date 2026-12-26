@@ -15,7 +15,7 @@ import {
 
 type AnimatedStyle = React.ComponentProps<typeof Animated.View>["style"];
 
-// a footer's backing is solid from the top edge of its controls down, its top padding holds a fade, so content passing behind dissolves into the backing instead of meeting a straight edge
+// the top padding holds a fade so content dissolves instead of meeting a straight edge
 export const resolveFooterBackingHeight = (
   frameHeight: number,
   paddingTop: number,
@@ -28,7 +28,7 @@ export const resolveFooterBackingHeight = (
 // the fade overlaps the solid backing by a point so no seam shows where they meet
 const FOOTER_FADE_OVERLAP = 1;
 
-// a linear fade from the backing color at no opacity to the backing color, never through another color
+// fade the backing color's own opacity so it never passes through another color
 export const resolveFooterFadeImage = (
   color: ViewStyle["backgroundColor"],
   // the edge where the color is solid
@@ -62,7 +62,7 @@ export const splitFooterBackdrop = (
   return { backdropColor: backgroundColor, style: rest };
 };
 
-// sits directly above a backing, inside the footer's top padding
+// sits above the backing inside the footer's top padding
 export const TrayFooterFade = ({
   color,
   direction = "bottom",
@@ -82,7 +82,7 @@ export const TrayFooterFade = ({
   );
 };
 
-// drawn first inside the footer's content frame, solid from the controls' top edge with the fade above, its clipping frame bounds the sides and bottom
+// the clipping frame bounds the backing's sides and bottom
 export const TrayFooterBackdrop = ({
   color,
 }: {

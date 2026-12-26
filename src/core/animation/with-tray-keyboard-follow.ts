@@ -6,9 +6,9 @@ import {
 } from "react-native-reanimated";
 import type { TrayKeyboardGate } from "../transition/keyboard-gate";
 
-// a keyboard that opened the gate without moving gets this long to start before the sheet falls back to its own curve
+// the sheet falls back to its own curve when a keyboard has not moved by then
 export const TRAY_KEYBOARD_FOLLOW_STALL_MS = 150;
-// a keyboard that never finishes cannot hold the sheet, it lands on its target after this
+// a keyboard that never finishes cannot hold the sheet past this
 export const TRAY_KEYBOARD_FOLLOW_MAX_MS = 1200;
 
 interface TrayKeyboardFollowAnimation
@@ -16,10 +16,10 @@ interface TrayKeyboardFollowAnimation
   current: number;
   previousAnimation: AnimationObject | null;
   startedAt: number;
-  // where the keyboard was when the sheet started, a keyboard brought up early is already partway
+  // a keyboard brought up early is already partway
   keyboardFrom: number;
   fraction: number;
-  // 0 follows the keyboard, 1 runs the sheet's own curve
+  // 0 follows the keyboard and 1 runs the sheet's own curve
   mode: number;
   arrived: boolean;
 }
@@ -31,7 +31,7 @@ type WithTrayKeyboardFollow = <T extends AnimatableValue>(
   gate: TrayKeyboardGate,
 ) => T;
 
-// how far the keyboard has gone from where the sheet started toward its target, 0 there and 1 at the target
+// runs from 0 where the sheet started to 1 at the target
 export const resolveTrayKeyboardFraction = (
   keyboardProgress: number,
   keyboardTarget: number,
@@ -49,7 +49,7 @@ export const resolveTrayKeyboardFraction = (
   return Math.min(1, Math.max(0, (keyboardProgress - from) / distance));
 };
 
-// a sheet dimension that moves on the keyboard's own progress, so a step that brings up or puts away the keyboard grows or shrinks with it frame for frame, the keyboard's curve and duration vary by situation so no fixed curve can match it, the fallback is the sheet's own curve for a keyboard that does not move
+// follows the keyboard's own progress because its curve and duration vary by situation
 export const withTrayKeyboardFollow = function <T extends AnimationObject>(
   fallbackInput: T | (() => T),
   source: number,
@@ -98,7 +98,7 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
 
         const keyboardTarget = gate.armedTarget.value;
         const keyboardProgress = gate.keyboardProgress.value;
-        // the sheet covers the rest of the keyboard's travel from where the first follower started, a keyboard that started before the new step rendered is partway already
+        // the sheet covers the rest of the keyboard's travel from where the first follower started
         const generation = gate.armedGeneration.value;
 
         if (gate.followFrom && gate.followFromGeneration) {
@@ -116,7 +116,7 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
         const keyboardAtStart =
           Math.abs(keyboardProgress - (1 - keyboardTarget)) < 0.01;
 
-        // the keyboard is already where the step wants it, the gate gave up waiting for it, or no field asked for it, so nothing will drive the sheet
+        // nothing will drive the sheet when the keyboard is already where the step wants it
         const keyboardNotComing =
           gate.openedBy?.value === 3 || gate.openedBy?.value === 4;
 
@@ -161,7 +161,7 @@ export const withTrayKeyboardFollow = function <T extends AnimationObject>(
         animation.fraction = fraction;
 
         if (fraction >= 0.999 || elapsed > TRAY_KEYBOARD_FOLLOW_MAX_MS) {
-          // Reanimated ends a layout animation without drawing its last frame, so the target gets a frame of its own first
+          // reanimated never draws the last frame of a layout animation so the target gets its own frame first
           animation.current = target;
           animation.arrived = true;
           return false;

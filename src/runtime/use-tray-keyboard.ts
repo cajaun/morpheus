@@ -3,7 +3,6 @@ import {
   useTrayScope,
 } from "./tray-store-context";
 
-// keyboard controls manage focus and keyboard handoff, apart from navigation
 export const useTrayKeyboard = () => {
   const trayId = useTrayScope();
   const { anticipateKeyboard, dismissKeyboardForTray } = useTrayHostActions();

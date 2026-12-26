@@ -1,4 +1,3 @@
-// sheet frames identified by endpoint and generation
 import type { TrayPresentationEndpoint } from "../../runtime/types";
 import type { TraySheetFrame } from "../types/tray";
 
@@ -13,7 +12,6 @@ export const createTrayEndpointKey = (
     endpoint.mode,
   ].join("::");
 
-// key of an optional transition endpoint
 export const resolveTransitionEndpointKey = (
   endpoint: TrayPresentationEndpoint | null | undefined,
 ) => (endpoint ? createTrayEndpointKey(endpoint) : undefined);

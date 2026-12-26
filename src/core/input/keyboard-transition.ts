@@ -8,7 +8,7 @@ export type KeyboardSheetTransitionIntent = {
   leavesKeyboard: boolean;
 };
 
-// resolve keyboard ownership once from the transition descriptor so shell, content and sticky host share one policy
+// resolved once so shell and content and sticky host share one keyboard policy
 export const resolveKeyboardSheetTransitionIntent = (
   transition: TrayTransitionContract | null | undefined,
 ): KeyboardSheetTransitionIntent => {
@@ -37,7 +37,7 @@ export type KeyboardBoundaryIntent = {
   leavesKeyboard: boolean;
 };
 
-// a step across the fullscreen boundary that brings the keyboard up or puts it away starts with the keyboard, a boundary where the keyboard stays up has no keyboard start to wait for
+// a boundary where the keyboard stays up has no keyboard start to wait for
 export const resolveKeyboardBoundaryIntent = (
   transition: TrayTransitionContract | null | undefined,
 ): KeyboardBoundaryIntent => {
@@ -54,7 +54,7 @@ export const resolveKeyboardBoundaryIntent = (
   };
 };
 
-// a step across the fullscreen boundary between two that type, the keyboard stays where it is
+// the keyboard stays where it is across a boundary between two steps that type
 export const doesKeyboardStayAcrossBoundary = (
   transition: TrayTransitionContract | null | undefined,
 ) =>
@@ -63,7 +63,7 @@ export const doesKeyboardStayAcrossBoundary = (
   transition.from?.keyboardAware === true &&
   transition.to?.keyboardAware === true;
 
-// whether the shell rides the keyboard across a fullscreen boundary, up into a sheet's keyboard step or down out of one, a fullscreen keyboard step never moves its shell
+// a fullscreen keyboard step never moves its shell
 export const doesKeyboardCarryBoundary = (
   transition: TrayTransitionContract | null | undefined,
 ) => {
@@ -80,7 +80,7 @@ export const doesKeyboardCarryBoundary = (
         transition.to?.keyboardAware !== true;
 };
 
-// whether the shell crosses the fullscreen boundary on a native motion, with the keyboard as it comes or goes, or on one of its own while the keyboard stays, its footer already moves natively and a shell laid out frame by frame falls behind it
+// a shell laid out frame by frame falls behind a footer that moves natively
 export const doesShellMoveNativelyAcrossBoundary = (
   transition: TrayTransitionContract | null | undefined,
 ) =>
@@ -89,7 +89,7 @@ export const doesShellMoveNativelyAcrossBoundary = (
   (transition.from?.keyboardAware === true ||
     transition.to?.keyboardAware === true);
 
-// a keyboard handoff is a sheet-to-sheet step change where either endpoint owns the keyboard, fullscreen boundaries stay on their own clock
+// a handoff is a sheet step where either end owns the keyboard
 export const isKeyboardAwareSheetStepTransition = (
   transition: TrayTransitionContract | null | undefined,
 ) => {
@@ -103,7 +103,7 @@ export const isKeyboardAwareSheetStepTransition = (
 
 export type KeyboardDismissTiming = "none" | "withLayout" | "now";
 
-// a step that puts the keyboard away dismisses it when its layout participant starts, a step without one dismisses at commit so the duty never goes unowned
+// a step without a layout participant dismisses at commit so the duty never goes unowned
 export const resolveKeyboardDismissTiming = ({
   leavesKeyboard,
   layoutParticipant,

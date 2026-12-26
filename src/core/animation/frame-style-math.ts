@@ -31,7 +31,7 @@ export const resolveBoundaryProgress = (
   }
 
   if ((transitionStartedGeneration ?? 0) < transitionGeneration) {
-    // a settled value belongs to the boundary before, anything else is the frame this one holds until it starts, see holdBoundaryStart
+    // a settled value belongs to the boundary before while any other is the frame this one holds
     return progress >= 1 ? 0 : progress;
   }
 
@@ -105,7 +105,6 @@ export const isTargetSheetMeasurementPending = ({
   );
 };
 
-// shell bounds come from the source and target presentation modes
 export const resolveBoundaryShellStyle = ({
   progress,
   sourceFullScreen,
@@ -149,7 +148,6 @@ export const resolveBoundaryShellStyle = ({
   };
 };
 
-// the content viewport follows the same boundary phase as the shell
 export const resolveBoundaryContentStyle = ({
   progress,
   boundaryClockStarted,
@@ -208,7 +206,6 @@ export const resolveBoundaryContentStyle = ({
   };
 };
 
-// intrinsic or fullscreen content sizing during a boundary change
 export const resolveBoundaryContentViewportStyle = ({
   boundaryClockStarted,
   fullScreenBoundaryTransition,
@@ -238,7 +235,6 @@ export const resolveBoundaryContentViewportStyle = ({
     };
   }
 
-  // content viewport phase matches the shell boundary phase
   const contentFullScreen = boundaryClockStarted
     ? targetFullScreen
     : sourceFullScreen;
@@ -286,7 +282,6 @@ export const resolveBoundaryContentSourceViewportStyle = ({
   };
 };
 
-// header padding follows the active boundary progress
 export const resolveBoundaryHeaderPadding = ({
   progress,
   sourceFullScreen,

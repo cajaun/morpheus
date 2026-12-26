@@ -42,7 +42,6 @@ import {
 
 type Params = TrayLifecycleParams;
 
-// opening and closing springs coordinated with measurement and lifecycle state
 export const useTrayOpenCloseLifecycle = ({
   visible,
   rootTrayId,
@@ -92,7 +91,7 @@ export const useTrayOpenCloseLifecycle = ({
     setIsSurfaceReady(true);
     clear();
     reset();
-    // the same geometry reset a reassigned slot runs, so a lease from an unfinished step change cannot outlive the close
+    // a lease from an unfinished step change cannot outlive the close
     resetGeometry?.();
     onTransitionCompleted?.({ owner: "tray-close" });
     onCloseComplete?.();
@@ -114,7 +113,7 @@ export const useTrayOpenCloseLifecycle = ({
   }, [originGeometryLeaseRef]);
 
   const doOpenSpring = useCallback(() => {
-    // refs instead of React state because layout callbacks land between renders
+    // refs instead of react state because layout callbacks land between renders
     const nextFooterHeight =
       latestMeasuredFooterHeightRef.current > 0
         ? latestMeasuredFooterHeightRef.current
@@ -151,7 +150,7 @@ export const useTrayOpenCloseLifecycle = ({
 
     onTransitionStarted?.({ owner: "tray-open" });
 
-    // the UI thread spring owns the visible open from travel to zero
+    // the ui thread spring owns the visible open from travel to zero
     runOnUI(
       (
         nextOpenTravel: number,
@@ -238,7 +237,7 @@ export const useTrayOpenCloseLifecycle = ({
         transition?.open === "expandFromTrigger" ? 0 : 1;
 
       if (transition?.open === "expandFromTrigger" && shared.originFrame) {
-        // the tray grows out of where its trigger is now, a tray opened with no trigger keeps the fixed bottom frame
+        // a tray opened with no trigger keeps the fixed bottom frame
         shared.originFrame.value =
           measureTrayOriginTrigger(rootTrayId) ?? NO_TRAY_ORIGIN_FRAME;
       }
@@ -260,18 +259,18 @@ export const useTrayOpenCloseLifecycle = ({
       markTrayOpenStarted(rootTrayId ?? trayId ?? "unknown", trayId);
       showLatestSnapshot();
       // measurement restarts after snapshot publication because content identity may change
-      // a tray growing out of its trigger opens on fixed footer geometry, the measured footer is never part of its open
+      // the measured footer is never part of an open that grows out of its trigger
       beginOpenMeasurement(!!footer, transition?.open === "expandFromTrigger");
       if (isTrayDebugLoggingEnabled()) {
         log("OPEN — waiting for measurement");
       }
     } else {
       setIsSurfaceReady(true);
-      // closing is a terminal snapshot boundary, so commit the latest props before the shell moves and the previous step cannot reappear
+      // commit the latest props before the shell moves so the previous step cannot reappear
       showLatestSnapshot();
       // close travel covers at least the current drag offset
       const currentTranslateY = shared.translateY.value;
-      // a tray the keyboard made shorter keeps that size and drops from where it stands, the keyboard leaves on its own
+      // a tray the keyboard made shorter keeps that size and drops from where it stands
       const heldRise = holdTrayOnKeyboard(rootTrayId);
       const closeTravel =
         resolveTrayCloseTravel(resolveClosedTranslateY, currentTranslateY) +
@@ -303,7 +302,7 @@ export const useTrayOpenCloseLifecycle = ({
         currentTranslateY < 8;
 
       if (shouldReverseExpand) {
-        // collapse onto where the trigger is now, it may have moved while the tray was open, one that is gone keeps the frame it opened from
+        // the trigger may have moved while the tray was open
         const closingOriginFrame = measureTrayOriginTrigger(rootTrayId);
 
         if (closingOriginFrame !== null && shared.originFrame) {
@@ -357,7 +356,7 @@ export const useTrayOpenCloseLifecycle = ({
         }
       };
 
-      // a tray sitting on the keyboard leaves with it, on the keyboard's own curve from its first frame, instead of sinking behind one that is still up
+      // a tray on the keyboard leaves with it on the keyboard's own curve
       shared.translateY.value =
         heldRise === null &&
         keyboardProgress !== undefined &&
@@ -375,10 +374,9 @@ export const useTrayOpenCloseLifecycle = ({
             )
           : withSpring(closeTravel, TRAY_SPRING_CONFIG, handleTravelFinished);
     }
-    // visibility bounds open and close work
   }, [visible]);
 
-  // starts in the commit that makes the open ready, before that frame paints, instead of a frame later after paint
+  // starts before the ready frame paints instead of a frame later
   useProfiledTrayLayoutEffect("useTrayOpenCloseLifecycle.openWhenReady", () => {
     if (!measurements.state.isReadyToOpen) {
       return;

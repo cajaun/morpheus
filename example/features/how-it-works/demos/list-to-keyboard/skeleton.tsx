@@ -17,7 +17,6 @@ import {
   ValueRows,
 } from "@/shared/skeleton";
 
-// the flag and the start of the number, then the number itself
 const NumberShape = () => (
   <Card style={{ height: 58, justifyContent: "center", paddingHorizontal: 18 }}>
     <Inline gap={12}>
@@ -41,7 +40,6 @@ const CODES = (
   </>
 );
 
-// what the drawing on the page plays, step by step
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 134,
@@ -69,7 +67,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <NumberShape />
-        <Lines widths={[273]} size="small" />
+        <Lines widths={[189]} size="small" />
       </>
     ),
   },

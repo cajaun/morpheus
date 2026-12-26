@@ -106,7 +106,7 @@ export const TraySurface = React.memo(
     const surfaceHeader = renderedHeader;
     const surfaceContent = renderedContent;
     const surfaceFooter = renderedFooter;
-    // per-step footer layers of trays that place Tray.Footer inside steps
+    // per-step footer layers of trays that place tray footer inside steps
     const stepFooterRegion = React.useContext(TrayStepFooterRegionContext);
     const footerInteraction = React.useContext(TrayFooterInteractionContext);
     const stepFooterHeight = useSharedValue(0);
@@ -126,7 +126,7 @@ export const TraySurface = React.memo(
     const stepFooterInteractive =
       footerInteraction?.interactive === true &&
       footerInteraction.isSurfaceReady;
-    // rendered before the sheet so the new footer measures first, its fixed frame keeps a leaving footer in place while it fades
+    // rendered before the sheet so the new footer measures first
     const stepFooterLayer = useMemo(
       () =>
         stepFooterRegion ? (
@@ -167,7 +167,7 @@ export const TraySurface = React.memo(
       [hasFooter, surfaceFooter],
     );
 
-    // fixed footers stay outside the layout-animated shell and follow the morph clock across a fullscreen boundary
+    // fixed footers stay outside the animated shell and follow its clock across a boundary
     const footerLayer = useMemo(
       () => (
         <TrayFooterSurface
@@ -211,7 +211,7 @@ export const TraySurface = React.memo(
       ],
     );
 
-    // the footers' backings, drawn inside the sheet so its one rounded edge draws the corners
+    // drawn inside the sheet so its one rounded edge draws the corners
     const footerBacking = useMemo(
       () =>
         stepFooterRegion || (surfaceFooter && footerBackdropColor != null) ? (

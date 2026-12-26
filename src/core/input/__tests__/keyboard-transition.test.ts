@@ -148,7 +148,7 @@ describe("keyboard at a fullscreen boundary", () => {
     expect(carries({ fromMode: "fullScreen", toKeyboardAware: true })).toBe(true);
     expect(carries({ fromKeyboardAware: true, toMode: "fullScreen" })).toBe(true);
 
-    // a fullscreen keyboard step moves its footer, never its shell
+    // a fullscreen keyboard step moves its footer
     expect(carries({ toMode: "fullScreen", toKeyboardAware: true })).toBe(false);
     expect(carries({ fromMode: "fullScreen", fromKeyboardAware: true })).toBe(false);
     expect(

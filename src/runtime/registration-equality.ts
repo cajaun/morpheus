@@ -32,7 +32,7 @@ const areRecordsEquivalent = (
   );
 };
 
-// structural equality for plain records so inline JSX options stop false definition updates
+// structural equality for plain records so inline jsx options stop false definition updates
 export const areAuthoredValuesEquivalent = (
   left: unknown,
   right: unknown,

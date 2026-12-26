@@ -1,4 +1,3 @@
-// static shell spacing shared by every tray surface
 export const HORIZONTAL_MARGIN = 8;
 export const BORDER_RADIUS = 40;
 export const BACKDROP_OPACITY = 1 / 3;
@@ -22,9 +21,9 @@ export const TRAY_FOOTER_PADDING_BOTTOM = 28;
 export const TRAY_SECTION_ACTION_GAP = TRAY_FOOTER_PADDING_TOP;
 export const TRAY_SECTION_ACTION_PADDING_BOTTOM = TRAY_FOOTER_PADDING_BOTTOM;
 export const TRAY_PRIMARY_BUTTON_HEIGHT = 50;
-// the tallest a sheet gets, its top edge stops this far below the safe area, measured from a reference recording
+// a sheet's top edge stops this far below the safe area
 export const TRAY_MAX_HEIGHT_TOP_GAP = 45;
-// with the keyboard up a tall sheet rises to this far below the safe area, from the same recording
+// a tall sheet rises to this far below the safe area with the keyboard up
 export const TRAY_KEYBOARD_TOP_GAP = 21;
 // two-point clearance above the keyboard
 export const TRAY_KEYBOARD_GAP = 2;

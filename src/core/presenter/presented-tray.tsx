@@ -1,4 +1,3 @@
-// runtime payloads adapted into the animated native shell
 import React, { useCallback, useMemo, useRef } from "react";
 import { useProfiledTrayLayoutEffect } from "../../telemetry/tray-layout-effect-profiler";
 import {
@@ -21,7 +20,6 @@ import {
 } from "./regions/payload-store";
 import { PresentedTrayRegion } from "./regions/presented-tray-region";
 
-// one resolved payload through the animated shell and content layers
 const PresentedTray = ({
   payload,
   assignmentId,
@@ -70,7 +68,7 @@ const PresentedTray = ({
 
   const stepFooterStore = stepFooterStoreRef.current.store;
 
-  // publish after the host commit so regions never see a payload the shell has not committed, closing hosts keep their last payload
+  // publish after the host commit so regions never see a payload the shell has not committed
   useProfiledTrayLayoutEffect("PresentedTray.publishPayload", () => {
     if (payload.visible) {
       // place the step's footer first so it renders in the same commit as the step's regions
@@ -85,7 +83,7 @@ const PresentedTray = ({
   const hasHeader = Boolean(payload.header);
   const hasContent = payload.content != null;
   const hasFooter = Boolean(payload.footer);
-  // fixed per registration, the tray renders footers per step
+  // fixed per registration so the layer never mounts mid transition
   const hasStepFooterLayer = payload.stepFooterKey !== undefined;
 
   const handleProfileRender = useCallback<React.ProfilerOnRenderCallback>(

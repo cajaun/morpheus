@@ -24,7 +24,7 @@ jest.mock("react-native-reanimated", () => {
   };
 });
 
-// the useAnimatedStyle mock returns plain style objects, read as plain records
+// the use animated style mock returns plain style objects
 type VisibilityStyles = {
   [K in keyof ReturnType<typeof useTrayVisibilityStyles>]: Record<
     string,

@@ -4,7 +4,6 @@ import { useSkeletonColors } from "../colors";
 import { BUTTON_HEIGHT } from "../metrics";
 import type { Tone } from "./text";
 
-// anything round, a flag, an icon or a button
 export const Dot = ({
   size,
   tone = "strong",
@@ -28,7 +27,6 @@ export const Dot = ({
   );
 };
 
-// a surface with something on it, an outlined one is the same card without a fill
 export const Card = ({
   children,
   outlined = false,
@@ -83,7 +81,6 @@ export const Inline = ({
   </View>
 );
 
-// a button that belongs to its step and leaves with it
 export const StepButton = ({
   tone = "accent",
 }: {

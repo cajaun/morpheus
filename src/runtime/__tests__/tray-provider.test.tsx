@@ -1,4 +1,4 @@
-import type { TrayNavigationState } from "../use-tray-navigation";
+import type { TrayNavigationState } from "../use-tray-navigation-state";
 import React, { useState } from "react";
 import {
   afterEach,

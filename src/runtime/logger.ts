@@ -13,7 +13,7 @@ export const log = (...args: any[]) => {
   }
 };
 
-// worklet diagnostics use the worklet console, scheduling the module logger can resolve a stale Metro worklet hash
+// scheduling the module logger can resolve a stale worklet hash
 export const logWorklet = (label: string, details?: unknown) => {
   "worklet";
 

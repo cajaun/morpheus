@@ -1,7 +1,6 @@
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { useSkeletonColors } from "../colors";
 
-// the line each text size takes up and the bar drawn on it
 const SIZES = {
   screen: { bar: 15, line: 38 },
   title: { bar: 13, line: 30 },
@@ -40,7 +39,6 @@ export const Bar = ({
   );
 };
 
-// a paragraph, one width for each of its lines
 export const Lines = ({
   widths,
   size = "large",
@@ -70,7 +68,6 @@ export const Heading = ({ width }: { width: number }) => (
   <Bar width={width} size="large" />
 );
 
-// a fullscreen page's title and the lines under it
 export const ScreenTitle = ({
   title,
   detail,

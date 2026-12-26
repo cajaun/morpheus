@@ -6,7 +6,6 @@ import { markTrayBoundaryShellLayout } from "../../telemetry/tray-boundary-timin
 import type { TrayTransitionContract } from "../../runtime/types";
 import type { useTrayGeometryOwnership } from "./use-tray-geometry-ownership";
 
-// the shell frame feeds geometry ownership and the timing traces
 export const useShellLayoutHandler = ({
   rootTrayId,
   renderedTrayIdRef,

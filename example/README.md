@@ -1,23 +1,49 @@
-# Example app
+# Morpheus demos
 
-```text
-app/                    Routes only, each one hands over to a feature
-features/
-  catalog/              The list of demos and the page that shows one
-  how-it-works/         One demo per tray behavior, all about sending a parcel
-    demos/<id>/         tray.tsx, skeleton.tsx, index.ts and the pieces only it uses
-    kit/                Headers, rows, fields and buttons with no idea what they are about
-    parcel/             Flags, routes and prices, what the demos are about
-shared/
-  demo/                 The Demo type and the button that opens every tray
-  skeleton/             The drawing that plays on a demo's page
-  theme/, ui/
+The demo app holds 27 trays about one subject, sending a parcel. You can open each one from the home screen and see its steps drawn on the page behind it.
+
+## Run it
+
+From the root of the repository:
+
+```sh
+npm install
+npm run ios
 ```
 
-Imports go one way: `app` → `catalog` → `how-it-works` → `shared`. `how-it-works/index.ts` sorts the demos into the catalog's tabs. A demo owns everything in its folder, so deleting the folder and its line there removes it. A piece moves to `kit` once a second demo needs it.
+The settings button switches the theme and turns haptics or the drawings off. `expo-file-system` saves your choices on the device.
 
-## Adding a demo
+`modules/theme-fade` crossfades the screen on a theme change. Run `pod install` in `ios/` after you pull it for the first time. The app switches without the fade until you do.
 
-1. Make `demos/<id>/tray.tsx` with the tray.
-2. Describe its steps in `skeleton.tsx` with the shapes from `shared/skeleton`. Widths are in the tray's own points and the heights follow from the content. Wrap what the tap lands on in `Tap`.
-3. Export a `Demo` from `index.ts` and add it to its group in `how-it-works/index.ts`.
+## Folders
+
+```text
+app/                    Routes
+features/
+  about/                The info tray on the home screen
+  catalog/              The list of demos and the page that shows one
+  how-it-works/
+    demos/<id>/         tray.tsx, skeleton.tsx, index.ts and the pieces that demo needs
+    parcel/             Flags, routes and prices
+  settings/             The settings tray
+modules/theme-fade/     Native crossfade for a theme change
+shared/
+  demo/                 The Demo type and the triggers
+  preferences/          Saved settings
+  skeleton/             The drawing on a demo's page
+  theme/                Colors and type sizes
+  tray/                 Headers, rows, fields and buttons for trays
+  ui/                   Pressables
+```
+
+Imports go one way, from `app` to `features` to `shared`. A demo owns what is in its folder. Move a piece to `shared/tray` once a second demo needs it.
+
+## Add a demo
+
+1. Write the tray in `demos/<id>/tray.tsx`. Open it with `DemoTrigger`.
+2. Draw its steps in `skeleton.tsx` with the shapes from `shared/skeleton`. Use the widths you see in the tray. Wrap the part a tap lands on in `Tap`.
+3. Export a `Demo` from `index.ts` and add it to a group in `how-it-works/index.ts`.
+
+## Credits
+
+The flags come from [circle-flags](https://github.com/HatScripts/circle-flags) by HatScripts, under the MIT license.

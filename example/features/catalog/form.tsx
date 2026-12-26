@@ -12,7 +12,6 @@ import { type Href, Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useDemoTheme } from "@/shared/theme/demo-theme";
 
-// one rounded card of rows with an inset hairline between them
 export const FormSection = ({
   children,
   style,
@@ -105,7 +104,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: 8,
-    // 44 of content plus 11 above and below
     minHeight: 66,
     paddingHorizontal: 20,
   },
@@ -113,7 +111,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   text: {
-    fontFamily: "Sf-semibold",
+    fontWeight: "600",
     fontSize: 17,
     lineHeight: 22,
   },

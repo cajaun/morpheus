@@ -1,7 +1,6 @@
 import React from "react";
 import { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 
-// content transitions share one motion language for every step swap
 export type TrayStepContentProps = {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -11,10 +10,10 @@ export type TrayStepContentProps = {
   fullScreenBoundaryExit?: boolean;
   stepKey?: string;
   skipEntering?: boolean;
-  // step content follows the transition's slide, headers and footers never do
+  // headers and footers never follow the transition's slide
   slides?: boolean;
   skipExiting?: boolean;
-  // TrayRevealedStepContent, the step stays rendered but hidden
+  // the step stays rendered but hidden
   hidden?: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
 };

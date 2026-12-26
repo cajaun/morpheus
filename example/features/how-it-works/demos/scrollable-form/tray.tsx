@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Tray } from "react-native-morpheus";
-import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Group, Row } from "@/features/how-it-works/kit/group";
-import { StepHeader } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import { Action, FinishAction } from "@/shared/tray/actions";
+import { Group, Row } from "@/shared/tray/group";
+import { StepHeader } from "@/shared/tray/step-header";
+import { Copy, Heading } from "@/shared/tray/text";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
-import { ExampleTrigger } from "@/shared/demo/example-trigger";
+import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
+import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { AddressForm, type Address, type AddressKey } from "./address-form";
 
 const EMPTY: Address = {
@@ -20,7 +20,6 @@ const EMPTY: Address = {
   note: "",
 };
 
-// more fields than fit above the keyboard, the form scrolls and the footer stays in reach
 export const ScrollableFormTray = () => {
   const [address, setAddress] = useState(EMPTY);
 
@@ -29,9 +28,7 @@ export const ScrollableFormTray = () => {
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
-      <Tray.Trigger haptics="feedback">
-        <ExampleTrigger />
-      </Tray.Trigger>
+      <DemoTrigger />
 
       <Tray.Step key="intro">
         <StepHeader title="New Address" />
@@ -40,7 +37,7 @@ export const ScrollableFormTray = () => {
             <FlagBadge code="ca" icon="house.fill" />
             <Heading>Somewhere new in Canada</Heading>
             <Copy>
-              Fill it in once and it stays in your address book for next time.
+              Fill it in once and we keep it in your address book for next time.
             </Copy>
           </Tray.Section>
         </Tray.Body>

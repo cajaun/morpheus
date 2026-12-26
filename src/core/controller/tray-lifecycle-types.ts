@@ -1,4 +1,3 @@
-// inputs shared by the shell lifecycle hooks
 import type { ReactNode } from "react";
 import type { RefObject } from "react";
 import type { SharedValue } from "react-native-reanimated";
@@ -45,7 +44,6 @@ export type TrayLifecycleParams = {
     };
   };
   originGeometryLeaseRef: RefObject<boolean>;
-  // geometry ownership's one reset, run once a close finishes
   resetGeometry?: () => void;
   shared: {
     translateY: SharedValue<number>;
@@ -63,9 +61,9 @@ export type TrayLifecycleParams = {
     nextFooterHeight?: number,
     nextContentHeight?: number,
   ) => number;
-  // the keyboard's progress while the current step owns the keyboard, its close then leaves together with the keyboard
+  // a close that owns the keyboard leaves together with it
   keyboardProgress?: SharedValue<number>;
-  // true until the keyboard is fully gone, its progress can already read closed when the close starts
+  // progress can read closed when the close starts so this holds until the keyboard is gone
   isKeyboardVisible?: () => boolean;
   transition?: TrayTransitionOptions;
   onTransitionPrepared?: (details?: Record<string, unknown>) => void;

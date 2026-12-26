@@ -49,7 +49,6 @@ export const FULL_SCREEN_CONTENT_EXIT_EASING = Easing.bezier(
   ...FULL_SCREEN_CONTENT_EXIT_EASING_POINTS,
 );
 
-// record the end of an entering animation for timing inspection
 export const logStepEnterFinished = (stepKey: string, finishedAt: number) => {
   if (!isTrayInstrumentationEnabled()) {
     return;
@@ -61,7 +60,7 @@ export const logStepEnterFinished = (stepKey: string, finishedAt: number) => {
   });
 };
 
-// record when incoming content releases its latch, joinDelayMs measures on the UI thread how late it joined the clock
+// the join delay is how late content joined the clock on the ui thread
 export const logStepEnterStarted = (stepKey: string, joinDelayMs: number) => {
   if (!isTrayInstrumentationEnabled()) {
     return;
@@ -157,7 +156,7 @@ export const buildMorphEnteringAnimations = (
 
   return {
     initialScale,
-    // a slide never fades, it starts a full width to the side
+    // a slide never fades and starts a full width to the side
     initialOpacity: slides ? 1 : 0,
     initialTranslateX: slides ? slide * SCREEN_WIDTH : 0,
     translateX: synchronizeWithLayout(
@@ -203,7 +202,6 @@ export const logEnterFinishedWorklet = (
   }
 };
 
-// entering animation on the shared transition clock
 export const createMorphEntering = (
   scale: boolean,
   stepKey: string,
@@ -247,7 +245,6 @@ export const createMorphEntering = (
   };
 };
 
-// exiting animation on the shared transition clock
 export const createMorphExiting = (
   scale: boolean,
   fullScreenBoundaryExit: boolean,

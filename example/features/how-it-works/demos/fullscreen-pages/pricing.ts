@@ -26,7 +26,6 @@ export const SPEEDS: readonly {
   },
 ];
 
-// the price covers this many kilograms
 export const INCLUDED = 5;
 
 export const EXTRA_KILOGRAM = 2;

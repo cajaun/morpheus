@@ -47,7 +47,7 @@ jest.mock("../../logger", () => ({
 
 const shared = <T,>(value: T) => ({ value }) as SharedValue<T>;
 
-// a host node whose Fabric measureInWindow answers synchronously
+// a host node whose fabric measure in window answers synchronously
 const triggerNode = (frame: TrayOriginFrame) => ({
   frame,
   measureInWindow(
@@ -120,7 +120,7 @@ const renderTriggerTray = (rootTrayId: string) => {
     originFrame,
     close: () => {
       params = makeParams(false);
-      // an open tray rests at translate zero, so the close reverses the expansion
+      // an open tray rests at translate zero so the close reverses the expansion
       params.shared.translateY = shared(0);
       params.shared.originFrame = originFrame;
       act(() => {
@@ -242,7 +242,7 @@ describe("trigger origin lifecycle", () => {
     const tray = renderTriggerTray("gone-root");
 
     forget();
-    // a remeasure would have moved it, so a kept frame proves the gone trigger was skipped
+    // a remeasure would have moved it so a kept frame proves the gone trigger was skipped
     node.frame = { x: 0, y: 0, width: 10, height: 10 };
     tray.close();
 

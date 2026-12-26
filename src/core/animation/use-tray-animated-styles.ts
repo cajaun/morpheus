@@ -3,7 +3,6 @@ import { useTrayDragStyle } from "./use-tray-drag-style";
 import { useTrayFrameStyles } from "./use-tray-frame-styles";
 import { useTrayVisibilityStyles } from "./use-tray-visibility-styles";
 
-// one animation contract for the shell view tree
 export const useTrayAnimatedStyles = ({
   translateY,
   contentHeight,

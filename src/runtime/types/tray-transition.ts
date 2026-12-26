@@ -127,7 +127,7 @@ export type TrayTransitionLifecycle = {
   get: (generation: number) => TrayTransitionLifecycleRecord | null;
   getActive: () => TrayTransitionLifecycleRecord | null;
   getHistory: () => readonly TrayTransitionLifecycleRecord[];
-  // called once a transition reaches completed, interrupted or cancelled
+  // called once a transition completes or is interrupted or cancelled
   subscribeSettled?: (
     listener: (generation: number, phase: TrayTransitionPhase) => void,
   ) => () => void;

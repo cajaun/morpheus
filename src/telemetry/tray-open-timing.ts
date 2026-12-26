@@ -12,7 +12,7 @@ type TrayOpenTrace = {
   openFinishedAt?: number;
 };
 
-// a local debug aid, no product analytics
+// a local debug aid and no product analytics
 type TrayOpenTimingSummary = {
   attemptId: number;
   rootTrayId: string;
@@ -33,7 +33,6 @@ const tracesByTrayId = new Map<string, TrayOpenTrace>();
 // a high-resolution clock when the platform provides one
 const now = () => globalThis.performance?.now?.() ?? Date.now();
 
-// keep the latest open timing summaries
 const writeSummary = (summary: TrayOpenTimingSummary) => {
   const existing =
     ((globalThis as typeof globalThis & {
@@ -50,7 +49,6 @@ const writeSummary = (summary: TrayOpenTimingSummary) => {
   ).__TRAY_OPEN_TIMINGS__ = nextSummaries;
 };
 
-// the mutable record of one open attempt
 const createTrace = (rootTrayId: string): TrayOpenTrace => ({
   attemptId: nextAttemptId++,
   rootTrayId,
@@ -58,7 +56,6 @@ const createTrace = (rootTrayId: string): TrayOpenTrace => ({
 
 // reuse the current open record for later lifecycle marks
 const getOrCreateTrace = (rootTrayId: string) => {
-  // later lifecycle marks attach to the same attempt
   const existing = tracesByTrayId.get(rootTrayId);
 
   if (existing) {
@@ -70,11 +67,9 @@ const getOrCreateTrace = (rootTrayId: string) => {
   return nextTrace;
 };
 
-// format optional durations without inventing a measurement
 const formatDuration = (value?: number) =>
   value == null ? "n/a" : `${value.toFixed(1)}ms`;
 
-// print the completed open timing breakdown
 const logSummary = (summary: TrayOpenTimingSummary) => {
   console.log(
     [
@@ -108,7 +103,6 @@ export const markTrayTriggerPressed = (rootTrayId: string) => {
   tracesByTrayId.set(rootTrayId, trace);
 };
 
-// navigation requests the open
 export const markTrayOpenRequested = (rootTrayId: string) => {
   if (!isTrayInstrumentationEnabled()) {
     return;
@@ -118,7 +112,6 @@ export const markTrayOpenRequested = (rootTrayId: string) => {
   trace.openRequestedAt = now();
 };
 
-// the visible open motion begins
 export const markTrayOpenStarted = (
   rootTrayId: string,
   presentedTrayId?: string,
@@ -132,7 +125,6 @@ export const markTrayOpenStarted = (
   trace.openStartedAt = now();
 };
 
-// measurements allow the open motion
 export const markTrayReadyToOpen = (
   rootTrayId: string,
   presentedTrayId?: string,
@@ -190,7 +182,6 @@ export const markTrayOpenFinished = (
           : undefined,
   };
 
-  // the finished stage computes the full span breakdown
   writeSummary(summary);
   logSummary(summary);
   // the effects between the press and the open becoming ready are the wait before any motion
