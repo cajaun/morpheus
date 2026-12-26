@@ -51,14 +51,16 @@ export const ExpandFromTriggerTray = () => (
           <View style={{ gap: 8, paddingBottom: 6 }}>
             <NotificationCard
               icon="shippingbox.fill"
+              country="ca"
               title="Out for delivery"
               body="Arriving in Toronto by 4 PM"
               time="now"
             />
             <NotificationCard
-              icon="checkmark.seal.fill"
-              title="Through customs"
-              body="Nothing to pay on this one"
+              icon="airplane"
+              country="jm"
+              title="On the plane"
+              body="It left Kingston on time"
               time="9:12"
             />
           </View>

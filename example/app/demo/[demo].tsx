@@ -8,9 +8,7 @@ export default function DemoRoute() {
 
   return (
     <>
-      <Stack.Screen
-        options={{ title: demo.label, headerShown: demo.scene !== "bare" }}
-      />
+      <Stack.Screen options={{ title: demo.label }} />
       {/* each demo starts from a closed tray and its own state */}
       <DemoScreen key={demo.id} demo={demo} />
     </>

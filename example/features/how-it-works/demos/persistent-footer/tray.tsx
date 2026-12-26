@@ -1,15 +1,19 @@
 import { useState } from "react";
-import type { SFSymbol } from "expo-symbols";
 import {
   Tray,
   useTrayNavigation,
   useTrayNavigationState,
 } from "react-native-morpheus";
-import { Option, Options } from "@/features/how-it-works/kit/option";
-import { Perk } from "@/features/how-it-works/kit/perk";
+import { Group, Row } from "@/features/how-it-works/kit/group";
 import { StepHeader } from "@/features/how-it-works/kit/step-header";
 import { Copy, Heading } from "@/features/how-it-works/kit/text";
-import { FlagStack } from "@/features/how-it-works/parcel/flag";
+import {
+  type CountryCode,
+  countryOf,
+  inDays,
+} from "@/features/how-it-works/parcel/countries";
+import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
+import { FlagBadge, FlagStack } from "@/features/how-it-works/parcel/flag";
 import {
   useTrayStepOptions,
   useTrayTheme,
@@ -17,40 +21,7 @@ import {
 import { ExampleTrigger } from "@/shared/demo/example-trigger";
 import { CleaveButton } from "@/shared/ui/cleave-button/cleave-button";
 
-type Choice = { id: string; title: string; detail: string; icon: SFSymbol };
-
-const SIZES: readonly Choice[] = [
-  {
-    id: "documents",
-    title: "Documents",
-    detail: "Letters and papers",
-    icon: "doc.text",
-  },
-  {
-    id: "small",
-    title: "Small Box",
-    detail: "Fits a pair of shoes",
-    icon: "shippingbox",
-  },
-  {
-    id: "medium",
-    title: "Medium Box",
-    detail: "Fits a winter coat",
-    icon: "shippingbox.fill",
-  },
-  {
-    id: "tube",
-    title: "Long Tube",
-    detail: "Posters and prints",
-    icon: "scroll",
-  },
-  {
-    id: "suitcase",
-    title: "Suitcase",
-    detail: "Up to 23 kg",
-    icon: "suitcase",
-  },
-];
+const COUNTRIES = ["ca", "gb", "us", "gh", "jp"] as const;
 
 // one footer on the root, it never leaves and its button splits in the middle step
 const ParcelFooter = () => {
@@ -86,7 +57,8 @@ const FOOTER = <ParcelFooter />;
 
 // a short step, a tall one and one in between, the footer holds still through all of it
 export const PersistentFooterTray = () => {
-  const [size, setSize] = useState(SIZES[1]!);
+  const [country, setCountry] = useState<CountryCode>("ca");
+  const { days, name, price } = countryOf(country);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()} footer={FOOTER}>
@@ -98,47 +70,41 @@ export const PersistentFooterTray = () => {
         <StepHeader title="Send a Parcel" />
         <Tray.Body>
           <Tray.Section>
-            <FlagStack codes={["jm", "ca", "gb", "jp", "br"]} />
+            <FlagStack codes={COUNTRIES} />
             <Heading>From your door to theirs</Heading>
             <Copy>
-              Tell us what you're sending and we'll collect it, take it through
-              customs and bring it to their door.
+              We collect it, take it through customs and bring it to their door.
             </Copy>
           </Tray.Section>
         </Tray.Body>
       </Tray.Step>
 
-      <Tray.Step key="size">
-        <StepHeader title="Your Parcel" back />
+      <Tray.Step key="country">
+        <StepHeader title="Where To?" back />
         <Tray.Body>
           <Tray.Section>
-            <Options>
-              {SIZES.map((item) => (
-                <Option
-                  key={item.id}
-                  icon={item.icon}
-                  title={item.title}
-                  detail={item.detail}
-                  selected={item.id === size.id}
-                  onPress={() => setSize(item)}
-                />
-              ))}
-            </Options>
+            <CountryOptions
+              codes={COUNTRIES}
+              selected={country}
+              onSelect={setCountry}
+            />
           </Tray.Section>
         </Tray.Body>
       </Tray.Step>
 
       <Tray.Step key="ready">
-        <StepHeader title="Collection" back />
+        <StepHeader title="Your Parcel" back />
         <Tray.Body>
           <Tray.Section>
-            <Heading>We'll come to you</Heading>
+            <FlagBadge code={country} icon="shippingbox.fill" />
+            <Heading>Off to {name}</Heading>
             <Copy>
-              The courier brings your label, so there's nothing to print.
+              The courier brings the label, so there's nothing to print.
             </Copy>
-            <Perk icon={size.icon} title={size.title} />
-            <Perk icon="clock" title="Tomorrow, 9 AM to 12 PM" />
-            <Perk icon="house" title="Someone needs to be home" />
+            <Group>
+              <Row label="At the door" value={`In ${inDays(days)}`} />
+              <Row label="Total" value={`$${price}`} strong />
+            </Group>
           </Tray.Section>
         </Tray.Body>
       </Tray.Step>

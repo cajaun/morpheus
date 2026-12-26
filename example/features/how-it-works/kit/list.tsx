@@ -17,19 +17,17 @@ export const LIST_CONTENT_STYLE = {
   paddingTop: 10,
 };
 
-// one line of a long list, a lead on the left and a check or a control on the right
+// one line of a long list, a lead on the left and a check on the right
 export const ListRow = ({
   title,
   detail,
   lead,
-  trailing,
   selected = false,
   onPress,
 }: {
   title: string;
   detail?: string;
   lead?: ReactNode;
-  trailing?: ReactNode;
   selected?: boolean;
   onPress: () => void;
 }) => {
@@ -50,12 +48,10 @@ export const ListRow = ({
         minHeight: 64,
       }}
     >
-      {trailing === undefined ? (
-        <SelectBackground
-          selected={selected}
-          style={{ bottom: 2, left: -LIST_BLEED, right: -LIST_BLEED, top: 2 }}
-        />
-      ) : null}
+      <SelectBackground
+        selected={selected}
+        style={{ bottom: 2, left: -LIST_BLEED, right: -LIST_BLEED, top: 2 }}
+      />
       {lead}
       <View style={{ flex: 1 }}>
         <Text
@@ -70,7 +66,7 @@ export const ListRow = ({
         </Text>
         {detail ? <Note lines={1}>{detail}</Note> : null}
       </View>
-      {trailing ?? <SelectTick selected={selected} />}
+      <SelectTick selected={selected} />
     </Pressable>
   );
 };

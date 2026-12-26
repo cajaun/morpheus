@@ -19,11 +19,6 @@ export const DemoScreen = ({ demo }: { demo: Demo }) => {
   const loop = useSkeletonLoop(demo.steps.length);
   const Content = demo.component;
 
-  // a scene is a whole screen of its own and places its trigger itself
-  if (demo.scene) {
-    return <Content />;
-  }
-
   return (
     <SafeAreaView
       edges={["left", "right", "bottom"]}

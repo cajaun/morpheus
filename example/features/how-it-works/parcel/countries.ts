@@ -42,6 +42,47 @@ export const COUNTRIES: readonly {
   days: number;
 }[] = LIST.map(([code, name, price, days]) => ({ code, name, price, days }));
 
+export const countryOf = (code: CountryCode) =>
+  COUNTRIES.find((country) => country.code === code)!;
+
+export const inDays = (days: number) =>
+  `${days} ${days === 1 ? "day" : "days"}`;
+
+// what a phone number there starts with
+export const DIAL_CODES: Record<CountryCode, string> = {
+  ar: "+54",
+  au: "+61",
+  bs: "+1 242",
+  bb: "+1 246",
+  be: "+32",
+  br: "+55",
+  ca: "+1",
+  cl: "+56",
+  co: "+57",
+  dk: "+45",
+  eg: "+20",
+  fr: "+33",
+  de: "+49",
+  gh: "+233",
+  in: "+91",
+  ie: "+353",
+  it: "+39",
+  jm: "+1 876",
+  jp: "+81",
+  ke: "+254",
+  mx: "+52",
+  nl: "+31",
+  ng: "+234",
+  no: "+47",
+  pt: "+351",
+  za: "+27",
+  kr: "+82",
+  es: "+34",
+  tt: "+1 868",
+  gb: "+44",
+  us: "+1",
+};
+
 // circle-flags by HatScripts, MIT
 export const FLAGS: Record<CountryCode, number> = {
   ar: require("@/assets/flags/ar.png"),

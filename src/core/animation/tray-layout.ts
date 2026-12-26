@@ -12,6 +12,7 @@ import {
   type TrayKeyboardGate,
   withTrayTransitionStart,
 } from "../transition-start";
+import { startTrayKeyboardRoomShift } from "./tray-keyboard-room";
 import { withTrayLayoutProgress } from "./with-tray-layout-progress";
 import { withTrayKeyboardFollow } from "./with-tray-keyboard-follow";
 import {
@@ -47,6 +48,8 @@ type TrayLayoutTransitionParams = {
   transitionGenerationValue?: SharedValue<number>;
   // armed for sheet steps that bring up or put away the keyboard
   keyboardGate?: TrayKeyboardGate;
+  // a sheet step with the keyboard up at both ends
+  keyboardStays?: boolean;
   onConfigure?: (configuredAt: number, transitionGeneration: number) => void;
   onStart?: (startedAt: number, transitionGeneration: number) => void;
   onComplete?: (finishedAt: number, transitionGeneration: number) => void;
@@ -65,6 +68,7 @@ export const createTrayLayoutTransition = ({
   morphProgress,
   transitionGenerationValue,
   keyboardGate,
+  keyboardStays = false,
   onConfigure,
   onStart,
   onComplete,
@@ -81,6 +85,18 @@ export const createTrayLayoutTransition = ({
       // configuration fires before the native animation starts so timing separates setup from motion
       scheduleOnRN(onConfigure, performance.now(), transitionGeneration);
     }
+
+    startTrayKeyboardRoomShift(
+      keyboardGate,
+      {
+        morphProgress,
+        startedGeneration: transitionStartedGeneration,
+        completedGeneration: transitionCompletedGeneration,
+      },
+      transitionGeneration,
+      values.targetHeight,
+      keyboardStays,
+    );
 
     const hold = keyboardGate?.hold;
     const armedTarget =
@@ -306,6 +322,17 @@ export const createTrayLayoutTransition = ({
       ...animation,
       initialValues: { ...animation.initialValues, originY: currentOriginY },
       callback: (finished) => {
+        const room = hold?.room;
+
+        if (
+          finished &&
+          room !== undefined &&
+          transitionGeneration > 0 &&
+          room.generation.value === transitionGeneration
+        ) {
+          scheduleOnRN(room.onLanded);
+        }
+
         if (finished && onComplete) {
           scheduleOnRN(
             onComplete,

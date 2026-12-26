@@ -1,14 +1,20 @@
 import { Text, View } from "react-native";
-import { type SFSymbol, SymbolView } from "expo-symbols";
 import { Note } from "@/features/how-it-works/kit/text";
 import { useTrayTheme } from "@/features/how-it-works/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
+import type { CountryCode } from "./countries";
+import { Flag } from "./flag";
 
 // the stops of a parcel in order
 export const Timeline = ({
   moments,
 }: {
-  moments: readonly { icon: SFSymbol; title: string; detail: string }[];
+  moments: readonly {
+    // its flag, for a stop that belongs to one country
+    country: CountryCode;
+    title: string;
+    detail: string;
+  }[];
 }) => {
   const theme = useTrayTheme();
 
@@ -18,24 +24,9 @@ export const Timeline = ({
         const last = index === moments.length - 1;
 
         return (
-          <View key={moment.icon} style={{ flexDirection: "row", gap: 16 }}>
+          <View key={moment.title} style={{ flexDirection: "row", gap: 16 }}>
             <View style={{ alignItems: "center" }}>
-              <View
-                style={{
-                  alignItems: "center",
-                  backgroundColor: theme.surface,
-                  borderRadius: 23,
-                  height: 46,
-                  justifyContent: "center",
-                  width: 46,
-                }}
-              >
-                <SymbolView
-                  name={moment.icon}
-                  tintColor={theme.text}
-                  size={20}
-                />
-              </View>
+              <Flag code={moment.country} size={46} />
               {last ? null : (
                 <View
                   style={{ backgroundColor: theme.line, height: 30, width: 3 }}

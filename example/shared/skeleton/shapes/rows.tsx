@@ -87,15 +87,12 @@ export const ListLine = ({
   title,
   detail,
   lead = 40,
-  trailing,
   selected = false,
   height = 64,
 }: {
   title: number;
   detail?: number;
   lead?: number;
-  // the width of a button at the end
-  trailing?: number;
   selected?: boolean;
   height?: number;
 }) => {
@@ -122,16 +119,6 @@ export const ListLine = ({
         {detail ? <Bar width={detail} size="small" tone="soft" /> : null}
       </View>
       {selected ? <Dot size={24} tone="accent" /> : null}
-      {trailing ? (
-        <View
-          style={{
-            backgroundColor: colors.accent,
-            borderRadius: 19,
-            height: 38,
-            width: trailing,
-          }}
-        />
-      ) : null}
     </Inline>
   );
 };

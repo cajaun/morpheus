@@ -1,6 +1,13 @@
 import React, { FC } from "react";
 import { LayoutChangeEvent, StyleSheet, View } from "react-native";
-import { type SharedValue, useSharedValue } from "react-native-reanimated";
+import Animated, {
+  interpolate,
+  scrollTo,
+  type SharedValue,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useDemoTheme } from "@/shared/theme/demo-theme";
 import { TabIndicator } from "./tab-indicator";
 import { TabItem } from "./tab-item";
@@ -30,6 +37,39 @@ export const TopTabs: FC<Props> = ({
   const tabOffsets = useSharedValue<number[]>(new Array(tabs.length).fill(0));
   const measurementsReady = useSharedValue(false);
   const measuredTabs = React.useRef(new Set<number>());
+  const barRef = useAnimatedRef<Animated.ScrollView>();
+  const barWidth = useSharedValue(0);
+  const contentWidth = useSharedValue(0);
+  const indexes = tabs.map((_, index) => index);
+
+  // the bar is wider than the screen, it moves with the pager and keeps the open tab near the middle
+  useAnimatedReaction(
+    () => {
+      const room = contentWidth.value - barWidth.value;
+
+      if (!measurementsReady.value || room <= 0) {
+        return 0;
+      }
+
+      const middle = interpolate(
+        indexDecimal.value,
+        indexes,
+        indexes.map(
+          (index) =>
+            TAB_BAR_OUTER_PADDING +
+            (tabOffsets.value[index] ?? 0) +
+            (tabWidths.value[index] ?? 0) / 2,
+        ),
+      );
+
+      return Math.min(room, Math.max(0, middle - barWidth.value / 2));
+    },
+    (offset, previous) => {
+      if (previous !== null && offset !== previous) {
+        scrollTo(barRef, offset, 0, false);
+      }
+    },
+  );
 
   const handleTabLayout = (index: number, event: LayoutChangeEvent) => {
     const {
@@ -61,7 +101,19 @@ export const TopTabs: FC<Props> = ({
   };
 
   return (
-    <View style={styles.outerContainer}>
+    <Animated.ScrollView
+      ref={barRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      onLayout={(event) => {
+        barWidth.value = event.nativeEvent.layout.width;
+      }}
+      onContentSizeChange={(width) => {
+        contentWidth.value = width;
+      }}
+      style={styles.bar}
+      contentContainerStyle={styles.outerContainer}
+    >
       <View
         style={[
           styles.innerContainer,
@@ -82,7 +134,7 @@ export const TopTabs: FC<Props> = ({
           tabWidths={tabWidths}
           tabHeights={tabHeights}
           tabOffsets={tabOffsets}
-          inputRange={tabs.map((_, index) => index)}
+          inputRange={indexes}
           measurementsReady={measurementsReady}
           isPagerScrolling={isPagerScrolling}
           hasPagerInteraction={hasPagerInteraction}
@@ -102,11 +154,14 @@ export const TopTabs: FC<Props> = ({
           />
         ))}
       </View>
-    </View>
+    </Animated.ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  bar: {
+    flexGrow: 0,
+  },
   outerContainer: {
     paddingHorizontal: TAB_BAR_OUTER_PADDING,
   },

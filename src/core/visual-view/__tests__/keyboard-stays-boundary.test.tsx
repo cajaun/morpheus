@@ -203,10 +203,24 @@ const createTray = (first: Mode) => {
       ),
     );
 
+  // the animated values each view hangs on
+  const valuesOf = () =>
+    renderer!.root
+      .findAllByType(Animated.View)
+      .map(
+        ({ props }) =>
+          (
+            StyleSheet.flatten(props.style)?.transform as
+              | { translateY?: unknown }[]
+              | undefined
+          )?.[0]?.translateY,
+      );
+
   render();
 
   return {
     clipOf,
+    valuesOf,
     switches: () => switches,
     look: () => ({
       sheet: offsetOf("sheet"),
@@ -354,5 +368,22 @@ describe("a fullscreen boundary with the keyboard up at both ends", () => {
     tray.land();
     tray.go("page");
     expect(tray.switches()).toBe(1);
+  });
+
+  it("keeps every view on the values it has, a view that gets new ones stands still until they reach native", () => {
+    const tray = start("page");
+    const values = tray.valuesOf();
+    expect(values.length).toBeGreaterThan(0);
+
+    (["sheet", "page"] as const).forEach((next) => {
+      tray.go(next);
+      tray.valuesOf().forEach((value, index) => {
+        expect(value === values[index]).toBe(true);
+      });
+      tray.land();
+      tray.valuesOf().forEach((value, index) => {
+        expect(value === values[index]).toBe(true);
+      });
+    });
   });
 });

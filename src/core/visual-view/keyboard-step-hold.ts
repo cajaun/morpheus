@@ -15,7 +15,11 @@ import {
   FULL_SCREEN_LAYOUT_DURATION,
   FULL_SCREEN_SHELL_EASING_POINTS,
 } from "../constants";
-import type { TrayKeyboardLayoutHold } from "../transition/keyboard-gate";
+import { TRAY_KEYBOARD_MAX_TRAVEL } from "../animation/tray-keyboard-room";
+import type {
+  TrayKeyboardLayoutHold,
+  TrayKeyboardRoomShift,
+} from "../transition/keyboard-gate";
 
 // the web has no keyboard to follow
 export const TRAY_KEYBOARD_HOLDS_LAYOUT = Platform.OS !== "web";
@@ -24,6 +28,13 @@ const REPORTS_KEYBOARD_FRAMES = Platform.OS === "android";
 
 type TrayClipGlideRef = {
   current: { value: RNAnimated.Value; to: number } | null;
+};
+
+// the fit region's side of a step that keeps the keyboard, see tray-keyboard-room
+type TrayKeyboardRoomHandlers = {
+  shifted: (room: number, change: number, back: number) => void;
+  landed: () => void;
+  skipped: () => void;
 };
 
 export type TrayKeyboardStepHold = {
@@ -40,6 +51,9 @@ export type TrayKeyboardStepHold = {
   layout?: TrayKeyboardLayoutHold;
   // the clip that glides along with the shell, see keyboard-fit
   clipGlideRef?: TrayClipGlideRef;
+  // the step whose sheet brings its room along, 0 for any other
+  roomStepRef?: { current: number };
+  roomHandlersRef?: { current: TrayKeyboardRoomHandlers | null };
 };
 
 export const TrayKeyboardStepHoldContext =
@@ -48,7 +62,10 @@ export const TrayKeyboardStepHoldContext =
 const valueOf = (value: RNAnimated.Value) =>
   (value as unknown as { __getValue: () => number }).__getValue();
 
-export const useTrayKeyboardStepHold = (stepGeneration: number) => {
+export const useTrayKeyboardStepHold = (
+  stepGeneration: number,
+  roomStepGeneration = 0,
+) => {
   const [up] = useState(() => new RNAnimated.Value(0));
   const [down] = useState(() => new RNAnimated.Value(0));
   const [contentUp] = useState(() => new RNAnimated.Value(0));
@@ -79,6 +96,29 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
   const glideGeneration = useSharedValue(0);
   const glideShift = useSharedValue(0);
   const glideShiftGeneration = useSharedValue(0);
+  const roomStepRef = useRef(0);
+  roomStepRef.current = roomStepGeneration;
+  const roomHandlersRef = useRef<TrayKeyboardRoomHandlers | null>(null);
+  const roomGeneration = useSharedValue(0);
+  const roomFrom = useSharedValue(0);
+  const roomTo = useSharedValue(0);
+  const roomValue = useSharedValue(TRAY_KEYBOARD_MAX_TRAVEL);
+  const roomChange = useSharedValue(0);
+  const roomSafeAreaTop = useSharedValue(0);
+  const room = useMemo<TrayKeyboardRoomShift>(
+    () => ({
+      generation: roomGeneration,
+      from: roomFrom,
+      to: roomTo,
+      room: roomValue,
+      change: roomChange,
+      safeAreaTop: roomSafeAreaTop,
+      onShifted: (...shifted) => roomHandlersRef.current?.shifted(...shifted),
+      onLanded: () => roomHandlersRef.current?.landed(),
+      onSkipped: () => roomHandlersRef.current?.skipped(),
+    }),
+    [roomChange, roomFrom, roomGeneration, roomSafeAreaTop, roomTo, roomValue],
+  );
   const generation = useSharedValue(0);
   const offset = useSharedValue(0);
   const compensation = useSharedValue(0);
@@ -323,6 +363,7 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
         shift: glideShift,
         shiftGeneration: glideShiftGeneration,
       },
+      room,
       onSettled: settle,
       onTurned: turn,
     }),
@@ -336,6 +377,7 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
       holdsFrame,
       rest,
       restContent,
+      room,
       turn,
       turnedTo,
       unfinished,
@@ -364,6 +406,8 @@ export const useTrayKeyboardStepHold = (stepGeneration: number) => {
       moving,
       layout,
       clipGlideRef,
+      roomStepRef,
+      roomHandlersRef,
     }),
     [compensation, contentDown, contentUp, down, layout, moving, up],
   );

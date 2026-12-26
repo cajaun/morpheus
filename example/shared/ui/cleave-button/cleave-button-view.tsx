@@ -5,7 +5,6 @@ import {
   type SharedValue,
   useDerivedValue,
 } from "react-native-reanimated";
-import { trayDemoColors } from "@/shared/theme/tokens";
 import { PressableScale } from "@/shared/ui/pressable-scale";
 import { CleavePill } from "./cleave-pill";
 import { BUTTON_HEIGHT, BUTTON_WIDTH, COLLAPSED_RATIO, GAP } from "./metrics";
@@ -29,7 +28,7 @@ export const CleaveButtonView = ({
   const height = BUTTON_HEIGHT;
   const primary: ResolvedAction = {
     label: "Continue",
-    backgroundColor: trayDemoColors.primaryAction,
+    backgroundColor: "#000000",
     textColor: "#FFFFFF",
     className: "font-bold",
     ...primaryAction,

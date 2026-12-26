@@ -48,6 +48,8 @@ export const TrayKeyboardOffsetView = ({
       }),
     [progress],
   );
+  // a view given new nodes stands still until they reach native, so a weighted one keeps its own through every switch
+  const moves = weight ? true : enabled;
   const offsetStyle = useMemo(() => {
     if (weight) {
       return {
@@ -66,9 +68,9 @@ export const TrayKeyboardOffsetView = ({
     const enabledOffset = RNAnimated.add(height, keyboardOffset);
 
     return {
-      transform: [{ translateY: enabled ? enabledOffset : disabledOffset }],
+      transform: [{ translateY: moves ? enabledOffset : disabledOffset }],
     };
-  }, [enabled, height, keyboardOffset, weight]);
+  }, [height, keyboardOffset, moves, weight]);
   const styles = useMemo(() => [offsetStyle, style], [offsetStyle, style]);
 
   return (

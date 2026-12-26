@@ -13,8 +13,6 @@ export type Demo = {
   caption?: string;
   // rows of the card under the drawing
   details: readonly (readonly [label: string, value: string])[];
-  // a demo that is a whole screen, "bare" also hides the navigation header
-  scene?: "header" | "bare";
 };
 
 export type DemoGroup = {

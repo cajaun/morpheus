@@ -153,6 +153,10 @@ export const TrayVisualShell = React.memo(
       isSheetStepTransition &&
       (keyboardTransitionIntent.sourceOwnsKeyboard ||
         keyboardTransitionIntent.targetOwnsKeyboard);
+    const keyboardStaysBetweenSheets =
+      isSheetStepTransition &&
+      keyboardTransitionIntent.sourceOwnsKeyboard &&
+      keyboardTransitionIntent.targetOwnsKeyboard;
     const instrumentationEnabled = isTrayInstrumentationEnabled();
     const shouldUseOriginTransition =
       transition?.open === "expandFromTrigger" && !presentationFullScreen;
@@ -369,6 +373,7 @@ export const TrayVisualShell = React.memo(
           morphProgress,
           transitionGenerationValue,
           keyboardGate: keyboardGate ?? undefined,
+          keyboardStays: keyboardStaysBetweenSheets,
           onConfigure: instrumentationEnabled
             ? handleLayoutTransitionConfigured
             : undefined,
@@ -386,6 +391,7 @@ export const TrayVisualShell = React.memo(
         morphProgress,
         transitionGenerationValue,
         keyboardGate,
+        keyboardStaysBetweenSheets,
         handleLayoutTransitionConfigured,
         handleLayoutTransitionComplete,
         handleLayoutTransitionStart,

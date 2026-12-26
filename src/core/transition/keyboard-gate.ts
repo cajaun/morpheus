@@ -27,9 +27,28 @@ export type TrayKeyboardLayoutHold = {
     shift: SharedValue<number>;
     shiftGeneration: SharedValue<number>;
   };
+  room?: TrayKeyboardRoomShift;
   onSettled: (offset: number, contentOffset: number) => void;
   // the offsets stay as they are until the keyboard has landed
   onTurned: (offset: number, contentOffset: number) => void;
+};
+
+// what a sheet too tall for the space above the keyboard gives back, across a step that keeps the keyboard up, see tray-keyboard-room
+export type TrayKeyboardRoomShift = {
+  // the step that carries it, and what the sheet takes back before and after it
+  generation: SharedValue<number>;
+  from: SharedValue<number>;
+  to: SharedValue<number>;
+  // the space the sheet can rise, and how much of that came from these steps
+  room: SharedValue<number>;
+  change: SharedValue<number>;
+  safeAreaTop: SharedValue<number>;
+  // the new room, the change and what is taken back, for native
+  onShifted: (room: number, change: number, back: number) => void;
+  // the step has landed
+  onLanded: () => void;
+  // the keyboard was not up after all
+  onSkipped: () => void;
 };
 
 // the stretch between the two offsets of the last step that held its height

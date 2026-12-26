@@ -7,9 +7,8 @@ const mockKeyboardVisible = { current: false };
 const mockListeners: Record<string, (event: { height: number }) => void> = {};
 
 jest.mock("react-native-keyboard-controller", () => {
-  const { Animated } = jest.requireActual<typeof import("react-native")>(
-    "react-native",
-  );
+  const { Animated } =
+    jest.requireActual<typeof import("react-native")>("react-native");
   const height = new Animated.Value(0);
   const progress = new Animated.Value(0);
 
@@ -43,6 +42,11 @@ import {
   TrayKeyboardSheetContext,
 } from "../keyboard-fit";
 import { TrayKeyboardLeavingContext } from "../contexts";
+import { TrayKeyboardRoomSwitchContext } from "../keyboard-room-switch";
+import {
+  type TrayKeyboardStepHold,
+  TrayKeyboardStepHoldContext,
+} from "../keyboard-step-hold";
 /* eslint-enable import/first */
 
 const { keyboard } = KeyboardMock as unknown as {
@@ -192,5 +196,76 @@ describe("tall sheet with the keyboard", () => {
     expect(heldBack.__getValue()).toBeCloseTo(
       Math.max(0, KEYBOARD - 2 - (SCREEN_HEIGHT - 8 - short - 68)),
     );
+  });
+
+  describe("on a step that keeps the keyboard up", () => {
+    const tall = resolveMaxSheetHeight(47);
+    const short = 330;
+    const start = () => {
+      const hold = {
+        layout: {
+          room: { room: { value: 0 }, safeAreaTop: { value: 0 } },
+        },
+        roomStepRef: { current: 0 },
+        roomHandlersRef: { current: null },
+      } as unknown as TrayKeyboardStepHold;
+      const seen: { report?: (height: number) => void; offset?: () => number } =
+        {};
+      const Probe = () => {
+        const heldBack = useContext(TrayKeyboardHeldBackContext) as never as {
+          __getValue: () => number;
+        };
+        const back = useContext(TrayKeyboardRoomSwitchContext)!
+          .back as never as { __getValue: () => number };
+        seen.offset = () => heldBack.__getValue() + back.__getValue();
+        seen.report = useContext(TrayKeyboardSheetContext)!.reportSheetHeight;
+        return null;
+      };
+
+      act(() => {
+        TestRenderer.create(
+          <TrayKeyboardStepHoldContext.Provider value={hold}>
+            <TrayKeyboardFitRegion enabled>
+              <Probe />
+            </TrayKeyboardFitRegion>
+          </TrayKeyboardStepHoldContext.Provider>,
+        );
+      });
+      act(() => seen.report!(tall));
+      mockKeyboardVisible.current = true;
+      act(() => mockListeners.keyboardWillShow!({ height: KEYBOARD }));
+      keyboard.height.setValue(-KEYBOARD);
+      keyboard.progress.setValue(1);
+
+      return { hold, seen };
+    };
+
+    it("waits for the sheet's own layout, whose room moves nothing", () => {
+      const { hold, seen } = start();
+      // lifted 292, room for 24
+      expect(seen.offset!()).toBeCloseTo(268);
+
+      hold.roomStepRef!.current = 2;
+      act(() => seen.report!(short));
+      expect(seen.offset!()).toBeCloseTo(268);
+
+      act(() => hold.roomHandlersRef!.current!.shifted(400, 376, 268));
+      expect(seen.offset!()).toBeCloseTo(268);
+      act(() => hold.roomHandlersRef!.current!.landed());
+
+      // and back
+      hold.roomStepRef!.current = 3;
+      act(() => hold.roomHandlersRef!.current!.shifted(24, 0, 0));
+      expect(seen.offset!()).toBeCloseTo(268);
+    });
+
+    it("sizes the sheet itself when no layout brings it", () => {
+      const { hold, seen } = start();
+      hold.roomStepRef!.current = 2;
+      act(() => seen.report!(short));
+      expect((hold.layout!.room!.room as { value: number }).value).toBe(24);
+      act(() => hold.roomHandlersRef!.current!.skipped());
+      expect((hold.layout!.room!.room as { value: number }).value).toBe(400);
+    });
   });
 });

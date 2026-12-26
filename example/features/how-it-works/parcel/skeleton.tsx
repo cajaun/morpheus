@@ -2,10 +2,13 @@ import { View } from "react-native";
 import {
   Bar,
   Card,
+  Choice,
   Dot,
   Inline,
   Lines,
   ListLine,
+  Stack,
+  Tap,
   useSkeletonColors,
 } from "@/shared/skeleton";
 
@@ -130,7 +133,7 @@ export const TimelineShape = ({
       {moments.map(([title, detail], index) => (
         <View key={index} style={{ flexDirection: "row", gap: 16 }}>
           <View style={{ alignItems: "center" }}>
-            <Dot size={46} tone="soft" />
+            <Dot size={46} />
             {index < moments.length - 1 ? (
               <View
                 style={{ backgroundColor: colors.soft, height: 30, width: 4 }}
@@ -147,26 +150,84 @@ export const TimelineShape = ({
   );
 };
 
+export const PlaceShape = ({
+  title,
+  detail,
+  value,
+}: {
+  title: number;
+  detail: number;
+  value?: number;
+}) => (
+  <Inline gap={14}>
+    <Dot size={40} />
+    <View style={{ flex: 1 }}>
+      <Bar width={title} />
+      <Bar width={detail} size="small" tone="soft" />
+    </View>
+    {value ? <Bar width={value} /> : null}
+  </Inline>
+);
+
+export const FlagNoteShape = ({ width }: { width: number }) => (
+  <Inline gap={10}>
+    <Dot size={22} />
+    <Bar width={width} size="small" tone="soft" />
+  </Inline>
+);
+
+// a few countries with their prices, one of them picked or the first one tapped
+export const CountryOptionsShape = ({
+  names,
+  detail,
+  selected,
+}: {
+  names: readonly number[];
+  detail: number;
+  selected?: number;
+}) => (
+  <Stack gap={10}>
+    {names.map((name, index) => {
+      const option = (
+        <Choice
+          key={index}
+          lead={40}
+          leadWidth={40}
+          title={name}
+          detail={detail}
+          selected={selected === undefined ? undefined : index === selected}
+        />
+      );
+
+      return selected === undefined && index === 0 ? (
+        <Tap key={index}>{option}</Tap>
+      ) : (
+        option
+      );
+    })}
+  </Stack>
+);
+
 // the names in the country list
 const COUNTRY_NAMES = [
-  96, 88, 90, 94, 80, 55, 75, 50, 93, 89, 57, 68, 88, 63, 48, 71, 41, 81, 59,
-  58,
+  81, 73, 77, 80, 67, 46, 64, 43, 79, 75, 48, 57, 76, 54, 40, 57, 35, 70, 51,
+  52,
 ];
 
 export const CountryRows = ({
   selected,
-  detailed = false,
+  detail,
 }: {
   selected: number;
-  // each one has its price under it
-  detailed?: boolean;
+  // the width of the line under each name
+  detail?: number;
 }) => (
   <>
     {COUNTRY_NAMES.map((name, index) => (
       <ListLine
         key={index}
         title={name}
-        detail={detailed ? 143 : undefined}
+        detail={detail}
         selected={index === selected}
       />
     ))}

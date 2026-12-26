@@ -1,6 +1,7 @@
+import type { ReactNode, Ref } from "react";
 import { type TextInputProps, View } from "react-native";
 import { SymbolView } from "expo-symbols";
-import { Tray } from "react-native-morpheus";
+import { Tray, type TrayTextInputRef } from "react-native-morpheus";
 import { useTrayTheme } from "@/features/how-it-works/theme";
 
 export const SearchField = ({
@@ -60,21 +61,29 @@ export const SearchField = ({
 };
 
 export const Field = ({
+  lead,
   multiline = false,
   ...props
-}: Omit<TextInputProps, "style">) => {
+}: Omit<TextInputProps, "style"> & {
+  // what the text belongs to, a flag or a button in front of it
+  lead?: ReactNode;
+  ref?: Ref<TrayTextInputRef>;
+}) => {
   const theme = useTrayTheme();
 
   return (
     <View
       style={{
+        alignItems: multiline ? "flex-start" : "center",
         backgroundColor: theme.surface,
         borderRadius: 22,
-        justifyContent: "center",
+        flexDirection: "row",
+        gap: 12,
         paddingHorizontal: 18,
         paddingVertical: 16,
       }}
     >
+      {lead}
       <Tray.TextInput
         autoComplete="off"
         autoCorrect={false}
@@ -86,6 +95,7 @@ export const Field = ({
         {...props}
         style={{
           color: theme.text,
+          flex: 1,
           fontSize: 20,
           fontWeight: "500",
           height: multiline ? 104 : 26,

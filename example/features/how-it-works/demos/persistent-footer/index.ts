@@ -7,7 +7,7 @@ export const persistentFooter: Demo = {
   label: "Persistent Footer",
   component: PersistentFooterTray,
   steps: STEPS,
-  caption: "the footer holds still while the height changes",
+  caption: "one footer holds still while the height changes",
   details: [
     ["Steps", "3"],
     ["Footer", "On the root"],

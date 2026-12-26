@@ -7,11 +7,14 @@ export const Field = ({
   width,
   height = 58,
   icon = false,
+  lead,
 }: {
   // the text in it
   width: number;
   height?: number;
   icon?: boolean;
+  // the size of a flag in front of the text
+  lead?: number;
 }) => (
   <Card
     style={{
@@ -23,6 +26,7 @@ export const Field = ({
     }}
   >
     {icon ? <Dot size={20} tone="soft" /> : null}
+    {lead ? <Dot size={lead} /> : null}
     <Bar width={width} tone="soft" />
   </Card>
 );

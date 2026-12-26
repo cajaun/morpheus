@@ -1,53 +1,77 @@
 import type { DemoGroup } from "@/shared/demo/types";
+import { changingKeyboards } from "./demos/changing-keyboards";
+import { collapseToKeyboard } from "./demos/collapse-to-keyboard";
+import { collapseWhileTyping } from "./demos/collapse-while-typing";
+import { conditionalFooter } from "./demos/conditional-footer";
 import { expandFromTrigger } from "./demos/expand-from-trigger";
-import { footerArrives } from "./demos/footer-arrives";
-import { footerComesAndGoes } from "./demos/footer-comes-and-goes";
-import { footerLeaves } from "./demos/footer-leaves";
-import { fullscreenKeyboardToStep } from "./demos/fullscreen-keyboard-to-step";
-import { fullscreenScrollable } from "./demos/fullscreen-scrollable";
-import { fullscreenToKeyboard } from "./demos/fullscreen-to-keyboard";
-import { fullscreenWithExpandingTray } from "./demos/fullscreen-with-expanding-tray";
-import { fullscreenWithFooter } from "./demos/fullscreen-with-footer";
-import { fullscreenWithPages } from "./demos/fullscreen-with-pages";
-import { fullscreenWithTray } from "./demos/fullscreen-with-tray";
-import { fullscreenWithoutFooter } from "./demos/fullscreen-without-footer";
+import { expandingNestedTray } from "./demos/expanding-nested-tray";
+import { footerAboveKeyboard } from "./demos/footer-above-keyboard";
+import { footerEntrance } from "./demos/footer-entrance";
+import { footerExit } from "./demos/footer-exit";
+import { fullscreenEditor } from "./demos/fullscreen-editor";
+import { fullscreenFooter } from "./demos/fullscreen-footer";
+import { fullscreenInputPage } from "./demos/fullscreen-input-page";
+import { fullscreenList } from "./demos/fullscreen-list";
+import { fullscreenPages } from "./demos/fullscreen-pages";
+import { fullscreenPicker } from "./demos/fullscreen-picker";
+import { fullscreenSequence } from "./demos/fullscreen-sequence";
 import { headerActions } from "./demos/header-actions";
-import { keyboardToKeyboard } from "./demos/keyboard-to-keyboard";
+import { keyboardEntry } from "./demos/keyboard-entry";
+import { keyboardHandoff } from "./demos/keyboard-handoff";
+import { listToKeyboard } from "./demos/list-to-keyboard";
+import { mixedSteps } from "./demos/mixed-steps";
+import { multiSelectList } from "./demos/multi-select-list";
+import { nestedTray } from "./demos/nested-tray";
 import { persistentFooter } from "./demos/persistent-footer";
-import { persistentFooterWithKeyboard } from "./demos/persistent-footer-with-keyboard";
-import { scrollable } from "./demos/scrollable";
-import { scrollableWithFooter } from "./demos/scrollable-with-footer";
-import { scrollableWithSearch } from "./demos/scrollable-with-search";
-import { stepToFullscreenKeyboard } from "./demos/step-to-fullscreen-keyboard";
-import { stepToKeyboard } from "./demos/step-to-keyboard";
-import { stepsFullscreenKeyboard } from "./demos/steps-fullscreen-keyboard";
+import { scrollableForm } from "./demos/scrollable-form";
+import { scrollableList } from "./demos/scrollable-list";
+import { searchableList } from "./demos/searchable-list";
 
-// a new demo needs a folder in demos and a line here
-export const howItWorks: DemoGroup = {
-  id: "how-it-works",
-  label: "How it works",
-  demos: [
-    persistentFooter,
-    footerLeaves,
-    footerArrives,
-    footerComesAndGoes,
-    headerActions,
-    expandFromTrigger,
-    fullscreenWithFooter,
-    fullscreenWithoutFooter,
-    stepToKeyboard,
-    keyboardToKeyboard,
-    fullscreenToKeyboard,
-    stepToFullscreenKeyboard,
-    fullscreenKeyboardToStep,
-    stepsFullscreenKeyboard,
-    fullscreenWithPages,
-    fullscreenWithTray,
-    fullscreenWithExpandingTray,
-    persistentFooterWithKeyboard,
-    scrollable,
-    scrollableWithFooter,
-    scrollableWithSearch,
-    fullscreenScrollable,
-  ],
-};
+// one tab each, a new demo needs a folder in demos and a line in the group it is about
+export const howItWorks: readonly DemoGroup[] = [
+  {
+    id: "footer",
+    label: "Footer",
+    demos: [persistentFooter, footerExit, footerEntrance, conditionalFooter],
+  },
+  {
+    id: "fullscreen",
+    label: "Fullscreen",
+    demos: [
+      fullscreenFooter,
+      fullscreenPicker,
+      fullscreenList,
+      fullscreenPages,
+      fullscreenSequence,
+      nestedTray,
+      expandingNestedTray,
+    ],
+  },
+  {
+    id: "keyboard",
+    label: "Keyboard",
+    demos: [
+      keyboardEntry,
+      keyboardHandoff,
+      changingKeyboards,
+      footerAboveKeyboard,
+      scrollableForm,
+      listToKeyboard,
+      collapseToKeyboard,
+      collapseWhileTyping,
+      fullscreenEditor,
+      fullscreenInputPage,
+      mixedSteps,
+    ],
+  },
+  {
+    id: "scroll",
+    label: "Scroll",
+    demos: [scrollableList, multiSelectList, searchableList],
+  },
+  {
+    id: "more",
+    label: "More",
+    demos: [expandFromTrigger, headerActions],
+  },
+];

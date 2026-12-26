@@ -1,38 +1,59 @@
 import { useState } from "react";
-import { View } from "react-native";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
 import { Action, FinishAction } from "@/features/how-it-works/kit/actions";
-import { Option, Options } from "@/features/how-it-works/kit/option";
+import { Group, Row } from "@/features/how-it-works/kit/group";
 import { Perk } from "@/features/how-it-works/kit/perk";
 import {
   HeaderAction,
   StepHeader,
 } from "@/features/how-it-works/kit/step-header";
-import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
+import { Copy, Heading } from "@/features/how-it-works/kit/text";
+import {
+  type CountryCode,
+  countryOf,
+  inDays,
+} from "@/features/how-it-works/parcel/countries";
+import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
+import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { useTrayStepOptions } from "@/features/how-it-works/theme";
 import { ExampleTrigger } from "@/shared/demo/example-trigger";
-import { BoxPicture } from "./box-picture";
-import { ChoiceRow } from "./choice-row";
 
-const BOXES = [
-  {
-    label: "S",
-    size: "20 × 15 × 10 cm",
-    fits: "A phone or a book",
-    scale: 0.55,
-  },
-  { label: "M", size: "35 × 25 × 15 cm", fits: "A pair of shoes", scale: 0.7 },
-  { label: "L", size: "45 × 35 × 25 cm", fits: "A winter coat", scale: 0.85 },
-  { label: "XL", size: "60 × 45 × 35 cm", fits: "A microwave", scale: 1 },
+const DESTINATIONS = ["ca", "gb", "gh", "br"] as const;
+
+// what each weight adds to the country's price
+const WEIGHTS = [
+  ["Up to 5 kg", 0],
+  ["Up to 10 kg", 10],
+  ["Up to 20 kg", 30],
 ] as const;
 
-const WEIGHTS = ["2 kg", "5 kg", "10 kg", "20 kg"] as const;
-
-// the right button steps on to an explanation, back from there returns to the box
-const InfoAction = () => {
+const CountryStep = ({
+  onSelect,
+}: {
+  onSelect: (country: CountryCode) => void;
+}) => {
   const { next } = useTrayNavigation();
 
-  return <HeaderAction icon="info" label="How to measure" onPress={next} />;
+  return (
+    <Tray.Body>
+      <Tray.Section>
+        <CountryOptions
+          codes={DESTINATIONS}
+          onSelect={(code) => {
+            onSelect(code);
+            next();
+          }}
+        />
+      </Tray.Section>
+    </Tray.Body>
+  );
+};
+
+// the right button steps on to the rules, back from there returns to the prices
+const RulesAction = () => {
+  const { next } = useTrayNavigation();
+
+  return <HeaderAction icon="info" label="What can't go" onPress={next} />;
 };
 
 const BackAction = () => {
@@ -41,41 +62,10 @@ const BackAction = () => {
   return <Action label="Got It" onPress={back} />;
 };
 
-const StartStep = () => {
-  const { close, next } = useTrayNavigation();
-
-  return (
-    <Tray.Body>
-      <Tray.Section>
-        <Heading>How big is it?</Heading>
-        <Copy>
-          The price depends on size and weight. A good guess is fine, we measure
-          it again when we collect it.
-        </Copy>
-        <Options>
-          <Option
-            icon="shippingbox"
-            title="Choose a Box"
-            detail="Four sizes, up to 20 kg"
-            onPress={next}
-          />
-          <Option
-            icon="doc.text"
-            title="It's Just Papers"
-            detail="One price for any envelope"
-            onPress={close}
-          />
-        </Options>
-      </Tray.Section>
-    </Tray.Body>
-  );
-};
-
 // the header holds back on the left and an action of the step's own on the right
 export const HeaderActionsTray = () => {
-  const [box, setBox] = useState(1);
-  const [weight, setWeight] = useState(1);
-  const { fits, scale, size } = BOXES[box]!;
+  const [country, setCountry] = useState<CountryCode>("ca");
+  const { days, name, price } = countryOf(country);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
@@ -83,48 +73,40 @@ export const HeaderActionsTray = () => {
         <ExampleTrigger />
       </Tray.Trigger>
 
-      <Tray.Step key="start">
-        <StepHeader title="Parcel Size" />
-        <StartStep />
+      <Tray.Step key="country">
+        <StepHeader title="Price Guide" />
+        <CountryStep onSelect={setCountry} />
       </Tray.Step>
 
-      <Tray.Step key="box">
-        <StepHeader title="Your Box" back right={<InfoAction />} />
+      <Tray.Step key="prices">
+        <StepHeader title="Prices" back right={<RulesAction />} />
         <Tray.Body>
-          <Tray.Section style={{ gap: 14 }}>
-            <BoxPicture scale={scale} />
-            <View style={{ alignItems: "center", gap: 2 }}>
-              <Heading>{fits}</Heading>
-              <Note>{size}</Note>
-            </View>
-            <ChoiceRow
-              labels={BOXES.map(({ label }) => label)}
-              selected={box}
-              onSelect={setBox}
-            />
-            <ChoiceRow
-              labels={WEIGHTS}
-              selected={weight}
-              onSelect={setWeight}
-            />
+          <Tray.Section>
+            <FlagBadge code={country} icon="scalemass.fill" />
+            <Heading>{name}, by weight</Heading>
+            <Copy>All of them get there in {inDays(days)}.</Copy>
+            <Group>
+              {WEIGHTS.map(([label, extra]) => (
+                <Row key={label} label={label} value={`$${price + extra}`} />
+              ))}
+            </Group>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer exit="withContent">
-          <FinishAction label="Use This Box" />
+          <FinishAction label="Send a Parcel" />
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="info">
-        <StepHeader title="How to Measure" back />
+      <Tray.Step key="rules">
+        <StepHeader title="What Can't Go" back />
         <Tray.Body>
           <Tray.Section>
-            <Heading>Measure the outside</Heading>
-            <Copy>
-              Close the box first, then measure its longest side, its width and
-              its height.
-            </Copy>
-            <Perk icon="ruler" title="Round up to the next centimetre" />
-            <Perk icon="scalemass" title="Weigh it on a bathroom scale" />
+            <FlagBadge code={country} icon="xmark" />
+            <Heading>Leave these at home</Heading>
+            <Copy>Customs in {name} turns back a parcel with any of them.</Copy>
+            <Perk icon="battery.100" title="Loose batteries" />
+            <Perk icon="flame" title="Perfume and sprays" />
+            <Perk icon="carrot" title="Fresh food and plants" />
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

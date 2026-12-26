@@ -107,28 +107,3 @@ export const StepHeader = ({
     </Tray.Header>
   );
 };
-
-// a large symbol beside a close button, for a tray with no title bar
-export const InfoTop = ({ icon }: { icon: SFSymbol }) => {
-  const theme = useTrayTheme();
-  const { close } = useTrayNavigation();
-
-  return (
-    <View
-      style={{
-        alignItems: "flex-start",
-        flexDirection: "row",
-        justifyContent: "space-between",
-        paddingBottom: 4,
-      }}
-    >
-      <SymbolView
-        name={icon}
-        tintColor={theme.text}
-        size={52}
-        weight="regular"
-      />
-      <HeaderAction icon="xmark" label="Close" onPress={close} />
-    </View>
-  );
-};

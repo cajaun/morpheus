@@ -4,7 +4,7 @@ import { HeaderActionsTray } from "./tray";
 
 export const headerActions: Demo = {
   id: "header-actions",
-  label: "Left and Right Actions",
+  label: "Header Actions",
   component: HeaderActionsTray,
   steps: STEPS,
   caption: "a header holds an action on each side",

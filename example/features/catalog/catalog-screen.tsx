@@ -84,9 +84,8 @@ export const CatalogScreen = () => {
         horizontal
         pagingEnabled
         bounces={false}
-        initialNumToRender={1}
-        maxToRenderPerBatch={1}
-        windowSize={3}
+        // the lists differ in length, all of them together keep the page from changing height on a swipe
+        initialNumToRender={demoGroups.length}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={scrollHandler}

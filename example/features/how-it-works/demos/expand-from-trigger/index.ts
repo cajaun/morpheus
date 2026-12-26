@@ -3,7 +3,7 @@ import { STEPS } from "./skeleton";
 import { ExpandFromTriggerTray } from "./tray";
 
 export const expandFromTrigger: Demo = {
-  id: "expand-from-trigger-basic",
+  id: "expand-from-trigger",
   label: "Expand From Trigger",
   component: ExpandFromTriggerTray,
   steps: STEPS,

@@ -35,7 +35,7 @@ const PageMark = ({
   return <Animated.View style={[{ borderRadius: 2, height: 4 }, style]} />;
 };
 
-// a fullscreen step's header, its button leaves the page or goes back one
+// a fullscreen step's header, its button leaves the step from any page
 export const ScreenHeader = ({
   progress = false,
   closesFromAnyPage = false,
@@ -48,18 +48,12 @@ export const ScreenHeader = ({
 }) => {
   const { close, requestClose } = useTrayNavigation();
   const pages = useTrayPages();
-  const isLaterPage = pages.pageIndex > 0;
-  const canGoBack = isLaterPage && !closesFromAnyPage;
+  // the pages are one step, so this leaves all of them, back to the tray they opened from
+  const leave = closesFromAnyPage && pages.pageIndex > 0 ? close : requestClose;
 
   return (
     <Tray.Header style={{ alignItems: "center", flexDirection: "row" }}>
-      <HeaderAction
-        icon={canGoBack ? "chevron.left" : "xmark"}
-        label={canGoBack ? "Back" : "Close"}
-        onPress={
-          canGoBack ? pages.backPage : isLaterPage ? close : requestClose
-        }
-      />
+      <HeaderAction icon="xmark" label="Close" onPress={leave} />
       <View
         style={{
           flex: 1,

@@ -79,6 +79,13 @@ export const TrayKeyboardCapableVisualView = React.memo(
           keyboardStays)
         ? (props.transitionContract?.generation ?? 0)
         : 0,
+      props.visible &&
+        props.state.layoutEnabled &&
+        keyboardTransitionIntent.isSheetStepTransition &&
+        keyboardTransitionIntent.sourceOwnsKeyboard &&
+        keyboardTransitionIntent.targetOwnsKeyboard
+        ? (props.transitionContract?.generation ?? 0)
+        : 0,
     );
     const holdGeneration = layoutHold.generation;
     // generation of a step that puts the keyboard away and has not dismissed it yet
