@@ -16,7 +16,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <FlagBadgeShape />
-        <Heading width={222} />
+        <Heading width={214} />
         <Lines widths={[306, 306, 130]} />
       </>
     ),
@@ -29,7 +29,7 @@ export const STEPS: readonly SkeletonStep[] = [
     page: { index: 0, count: 3 },
     body: (
       <>
-        <ScreenTitle title={[198]} detail={[285, 105]} />
+        <ScreenTitle title={[187]} detail={[285, 105]} />
         <Lines widths={[305, 62]} />
       </>
     ),

@@ -25,6 +25,7 @@ export const STEPS: readonly SkeletonStep[] = [
   },
   {
     screen: true,
+    info: true,
     footer: true,
     scrolls: true,
     body: (

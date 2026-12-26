@@ -112,7 +112,7 @@ export const SliderShape = () => {
 const SWITCHES = [
   [80, 162, false],
   [95, 174, true],
-  [93, 135, true],
+  [93, 129, true],
 ] as const;
 
 export const SwitchesShape = () => (

@@ -14,11 +14,11 @@ import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
 const PEOPLE: readonly [name: string, city: string, country: CountryCode][] = [
-  ["Jordan Lee", "Toronto", "ca"],
+  ["Justin Brown", "Toronto", "ca"],
   ["Priya Shah", "London", "gb"],
   ["Tom Ellis", "New York", "us"],
   ["Ana Costa", "Lisbon", "pt"],
-  ["Kofi Mensah", "Accra", "gh"],
+  ["Rafael Lima", "Recife", "br"],
   ["Lena Vogel", "Berlin", "de"],
   ["Omar Haddad", "Cairo", "eg"],
   ["Grace Kim", "Seoul", "kr"],
@@ -32,7 +32,10 @@ const PEOPLE: readonly [name: string, city: string, country: CountryCode][] = [
 ];
 
 export const FullScreenListTray = () => {
-  const [picked, setPicked] = useState<string[]>(["Jordan Lee", "Priya Shah"]);
+  const [picked, setPicked] = useState<string[]>([
+    "Justin Brown",
+    "Priya Shah",
+  ]);
 
   const countries = [
     ...new Set(

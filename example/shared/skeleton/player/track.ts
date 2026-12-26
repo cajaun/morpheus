@@ -1,3 +1,4 @@
+import { KEYBOARD_GAP, KEYBOARD_HEIGHT, SHEET_MARGIN } from "../metrics";
 import type { SkeletonStep } from "../types";
 
 export type Point = { x: number; y: number };
@@ -9,6 +10,9 @@ export type Track = {
   footer: number[];
   split: number[];
   keyboard: number[];
+  numbers: boolean[];
+  bottom: number[];
+  footerLift: number[];
   scrolls: boolean[];
   tapsInfo: boolean[];
   over: ("footer" | "body" | null)[];
@@ -22,7 +26,7 @@ export type Measured = {
 };
 
 export const createTrack = (steps: readonly SkeletonStep[]): Track => {
-  const flag = (test: (step: SkeletonStep) => boolean | undefined) =>
+  const flag = (test: (step: SkeletonStep) => unknown) =>
     steps.map((step) => (test(step) ? 1 : 0));
 
   return {
@@ -38,12 +42,25 @@ export const createTrack = (steps: readonly SkeletonStep[]): Track => {
     footer: flag((step) => step.footer),
     split: flag((step) => step.split),
     keyboard: flag((step) => step.keyboard),
+    numbers: steps.map((step) => step.keyboard === "numbers"),
+    bottom: steps.map(({ keyboard, screen }) =>
+      screen ? 0 : keyboard ? KEYBOARD_HEIGHT + KEYBOARD_GAP : SHEET_MARGIN,
+    ),
+    footerLift: steps.map(({ keyboard, screen }) =>
+      screen && keyboard ? KEYBOARD_HEIGHT : 0,
+    ),
     scrolls: steps.map((step) => step.scrolls === true),
     tapsInfo: steps.map((step) => step.tapsInfo === true),
     over: steps.map((step) =>
       step.over ? (step.over.footer ? "footer" : "body") : null,
     ),
   };
+};
+
+export const awayAt = (position: number, count: number) => {
+  "worklet";
+
+  return Math.max(0, 1 - position, position - count);
 };
 
 export const between = (

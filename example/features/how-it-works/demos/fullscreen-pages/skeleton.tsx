@@ -109,16 +109,9 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <RouteShape from={72} to={66} />
-        <Heading width={203} />
-        <Lines widths={[254, 306, 171]} />
-        <ValueRows
-          rows={[
-            [51, 139],
-            [56, 35],
-            [41, 32],
-          ]}
-        />
+        <FlagBadgeShape />
+        <Heading width={146} />
+        <Lines widths={[254, 295, 202]} />
       </>
     ),
   },

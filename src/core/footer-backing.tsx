@@ -5,7 +5,7 @@ import {
   TrayShellTransitionContext,
   TraySheetLayoutAnimationContext,
 } from "./visual-view/contexts";
-import { TrayFooterFade } from "./footer-backdrop";
+import { TrayFooterFade, TrayFooterTail } from "./footer-backdrop";
 
 type AnimatedStyle = React.ComponentProps<typeof Animated.View>["style"];
 
@@ -49,6 +49,7 @@ export const TrayFixedFooterBacking = ({
         style={[styles.backing, { backgroundColor: color }, frameStyle]}
       >
         <TrayFooterFade color={color} style={fadeStyle} />
+        <TrayFooterTail color={color} />
       </Animated.View>
     </TraySheetBottomAnchor>
   );

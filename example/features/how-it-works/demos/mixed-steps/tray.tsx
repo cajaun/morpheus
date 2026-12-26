@@ -8,7 +8,6 @@ import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { Action, FinishAction } from "@/shared/tray/actions";
 import { Field } from "@/shared/tray/fields";
 import { Group, Row } from "@/shared/tray/group";
-import { OnShow } from "@/shared/tray/on-show";
 import { PagesAction } from "@/shared/tray/pages-action";
 import { ScreenHeader } from "@/shared/tray/screen-header";
 import { StepHeader } from "@/shared/tray/step-header";
@@ -20,6 +19,7 @@ import {
   KEYBOARD_ON_FOCUS,
   useTrayStepOptions,
 } from "@/shared/tray/theme";
+import { type Address, AddressBody } from "./address-body";
 import { BackToBoxAction, BoxBody, SizesAction, SizesBody } from "./box-steps";
 import {
   type Box,
@@ -33,10 +33,10 @@ import { DetailsPages, REVIEW_PAGE } from "./details-pages";
 const MESSAGE_PAGE = 0;
 
 export const MixedStepsTray = () => {
-  const [destination, setDestination] = useState<Destination>("gh");
+  const [destination, setDestination] = useState<Destination>("ca");
   const [box, setBox] = useState<Box>(BOXES[0]);
   const [typedName, setTypedName] = useState("");
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState<Address>({});
   const [message, setMessage] = useState("");
   const [label, setLabel] = useState("");
   const [detailsPage, setDetailsPage] = useState(MESSAGE_PAGE);
@@ -101,21 +101,14 @@ export const MixedStepsTray = () => {
         options={{ ...KEYBOARD, keyboardType: "default" }}
       >
         <StepHeader title="Address" back />
-        <Tray.Body>
-          <Tray.Section>
-            <OnShow run={() => setDetailsPage(MESSAGE_PAGE)} />
-            <Field
-              autoCapitalize="words"
-              autoFocus
-              lead={<Flag code={destination} size={26} />}
-              multiline
-              onChangeText={setAddress}
-              placeholder={recipient.address}
-              value={address}
-            />
-            <Note>The courier calls when they reach the gate.</Note>
-          </Tray.Section>
-        </Tray.Body>
+        <AddressBody
+          destination={destination}
+          address={address}
+          onChange={(key, text) =>
+            setAddress((current) => ({ ...current, [key]: text }))
+          }
+          onShow={() => setDetailsPage(MESSAGE_PAGE)}
+        />
         <Tray.Footer>
           <Action label="Continue" />
         </Tray.Footer>
@@ -157,7 +150,7 @@ export const MixedStepsTray = () => {
               autoFocus
               lead={<Flag code={destination} size={26} />}
               onChangeText={setLabel}
-              placeholder="Birthday box"
+              placeholder="Congratulations box"
               value={label}
             />
             <Note>You see this name in your list of parcels.</Note>
@@ -179,7 +172,10 @@ export const MixedStepsTray = () => {
               by then.
             </Copy>
             <Group>
-              <Row label="Parcel" value={label.trim() || "Birthday box"} />
+              <Row
+                label="Parcel"
+                value={label.trim() || "Congratulations box"}
+              />
               <Row label="At the door" value={`In ${inDays(days)}`} />
               <Row label="Total" value={`$${price + box.extra}`} strong />
             </Group>

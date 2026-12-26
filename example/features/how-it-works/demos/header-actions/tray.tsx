@@ -15,7 +15,7 @@ import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { useTrayStepOptions } from "@/shared/tray/theme";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
 
-const DESTINATIONS = ["ca", "gb", "gh", "br"] as const;
+const DESTINATIONS = ["ca", "gb", "mx", "br"] as const;
 
 const WEIGHTS = [
   ["Up to 5 kg", 0],

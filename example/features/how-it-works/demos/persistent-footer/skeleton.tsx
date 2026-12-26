@@ -29,7 +29,7 @@ export const STEPS: readonly SkeletonStep[] = [
     split: true,
     body: (
       <CountryOptionsShape
-        names={[64, 134, 112, 54, 51]}
+        names={[64, 134, 112, 46, 51]}
         detail={123}
         selected={0}
       />

@@ -82,6 +82,18 @@ export const TrayFooterFade = ({
   );
 };
 
+// a fullscreen footer rests above the screen's edge so its color carries on past it
+export const TrayFooterTail = ({
+  color,
+}: {
+  color: ViewStyle["backgroundColor"];
+}) => (
+  <View
+    pointerEvents="none"
+    style={[styles.tail, { backgroundColor: color }]}
+  />
+);
+
 // the clipping frame bounds the backing's sides and bottom
 export const TrayFooterBackdrop = ({
   color,
@@ -104,6 +116,14 @@ const styles = StyleSheet.create({
     left: -SCREEN_WIDTH,
     right: -SCREEN_WIDTH,
     bottom: -SCREEN_HEIGHT,
+  },
+  tail: {
+    position: "absolute",
+    top: "100%",
+    left: 0,
+    right: 0,
+    height: SCREEN_HEIGHT,
+    marginTop: -FOOTER_FADE_OVERLAP,
   },
   fade: {
     position: "absolute",

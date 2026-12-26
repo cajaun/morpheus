@@ -28,7 +28,7 @@ const StartStep = () => {
   return (
     <Tray.Body>
       <Tray.Section>
-        <FlagStack codes={["jm", "ca", "gb", "gh", "jp"]} />
+        <FlagStack codes={["jm", "ca", "gb", "mx", "jp"]} />
         <Heading>One price to the door</Heading>
         <Copy>
           Pick a country and we'll tell you what it costs and how long it takes.

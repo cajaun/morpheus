@@ -32,7 +32,7 @@ export const STEPS: readonly SkeletonStep[] = [
   {
     title: 108,
     back: true,
-    keyboard: true,
+    keyboard: "numbers",
     footer: true,
     body: (
       <>

@@ -18,7 +18,7 @@ import { useTrayStepOptions, useTrayTheme } from "@/shared/tray/theme";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { CleaveButton } from "@/shared/ui/cleave-button/cleave-button";
 
-const COUNTRIES = ["ca", "gb", "us", "gh", "jp"] as const;
+const COUNTRIES = ["ca", "gb", "us", "br", "jp"] as const;
 
 const ParcelFooter = () => {
   const theme = useTrayTheme();

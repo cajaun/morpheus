@@ -43,7 +43,7 @@ export const SearchField = ({
         placeholder={placeholder}
         placeholderTextColor={theme.muted}
         returnKeyType="search"
-        selectionColor={theme.text}
+        selectionColor={theme.caret}
         spellCheck={false}
         value={value}
         style={{
@@ -89,7 +89,7 @@ export const Field = ({
         keyboardAppearance={theme.isDark ? "dark" : "light"}
         multiline={multiline}
         placeholderTextColor={theme.muted}
-        selectionColor={theme.text}
+        selectionColor={multiline ? theme.multilineCaret : theme.caret}
         spellCheck={false}
         {...props}
         style={{
@@ -120,7 +120,7 @@ export const PageField = ({
       keyboardAppearance={theme.isDark ? "dark" : "light"}
       multiline={multiline}
       placeholderTextColor={theme.placeholder}
-      selectionColor={theme.text}
+      selectionColor={multiline ? theme.multilineCaret : theme.caret}
       spellCheck={false}
       {...props}
       style={{

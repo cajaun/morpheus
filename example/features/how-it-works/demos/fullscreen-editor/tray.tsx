@@ -38,7 +38,7 @@ export const FullScreenEditorTray = () => {
         <Tray.Body>
           <Tray.Section>
             <FlagBadge code="ca" icon="gift.fill" />
-            <Heading>A few words for Jordan</Heading>
+            <Heading>A few words for Justin</Heading>
             <Copy>
               We print them on a card and tuck it in the top of the box, so it's
               the first thing they see.
@@ -59,7 +59,7 @@ export const FullScreenEditorTray = () => {
           <Tray.Page className="flex-1">
             <Tray.Body style={{ flex: 1 }}>
               <Tray.Section>
-                <ScreenTitle title="Write to Jordan">
+                <ScreenTitle title="Write to Justin">
                   The card holds about three lines, so keep it short.
                 </ScreenTitle>
                 <PageField

@@ -26,7 +26,7 @@ export const CollapseToKeyboardTray = () => {
         <Tray.Body>
           <Tray.Section>
             <Route from={KINGSTON} to={TORONTO} />
-            <Heading>Help the courier find Jordan</Heading>
+            <Heading>Help the courier find Justin</Heading>
             <Copy>
               Choose where to leave the parcel, then add anything that helps at
               the door.

@@ -26,7 +26,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <RouteShape from={74} to={62} />
-        <Heading width={257} />
+        <Heading width={249} />
         <Lines widths={[299, 307, 45]} />
       </>
     ),
@@ -40,7 +40,7 @@ export const STEPS: readonly SkeletonStep[] = [
         <Card style={{ borderRadius: 28, gap: 18, padding: 24 }}>
           <Inline style={{ justifyContent: "space-between" }}>
             <View>
-              <Bar width={116} size="title" />
+              <Bar width={135} size="title" />
               <Lines widths={[159, 115]} size="small" />
             </View>
             <Dot size={60} />

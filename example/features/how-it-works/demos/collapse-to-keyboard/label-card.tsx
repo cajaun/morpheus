@@ -16,7 +16,7 @@ export const PLACES = [
   "Reception",
   "Neighbour",
   "Garage",
-  "In Jordan's hands",
+  "In Justin's hands",
 ] as const;
 
 export const LabelCard = ({
@@ -43,7 +43,7 @@ export const LabelCard = ({
             className="font-bold"
             style={[trayDemoText.Title1, { color: theme.text }]}
           >
-            Jordan Lee
+            Justin Brown
           </Text>
           <Text
             className="font-medium"

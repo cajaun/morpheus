@@ -27,7 +27,7 @@ const LABELS = [
 ] as const;
 
 const PEOPLE = {
-  ca: { name: "Jordan Lee", city: "Toronto" },
+  ca: { name: "Justin Brown", city: "Toronto" },
   gb: { name: "Priya Shah", city: "London" },
   jp: { name: "Yuki Tanaka", city: "Tokyo" },
 } as const;

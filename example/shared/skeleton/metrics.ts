@@ -9,11 +9,13 @@ export const PHONE_RADIUS = 62;
 export const RING = 11;
 
 export const SHEET_MARGIN = 8;
-export const SHEET_RADIUS = 40;
+export const SHEET_RADIUS = 47;
 export const SHEET_PADDING = 28;
 export const SCREEN_PADDING = 32;
-export const SHEET_TOP_LIMIT = 67;
+export const SHEET_TOP = 92;
+export const TYPING_SHEET_TOP = 68;
 export const KEYBOARD_HEIGHT = 308;
+export const KEYBOARD_GAP = 6;
 
 export const HEADER_TOP = 29;
 export const HEADER_BUTTON = TRAY_HEADER_CLOSE_BUTTON_SIZE;
@@ -34,7 +36,6 @@ export const TRIGGER_BOTTOM = 40;
 export const TOUCH_SIZE = 58;
 
 export const maxSheetHeight = (keyboard: boolean) =>
-  PHONE_HEIGHT -
-  SHEET_TOP_LIMIT -
-  SHEET_MARGIN -
-  (keyboard ? KEYBOARD_HEIGHT : 0);
+  keyboard
+    ? PHONE_HEIGHT - TYPING_SHEET_TOP - KEYBOARD_HEIGHT - KEYBOARD_GAP
+    : PHONE_HEIGHT - SHEET_TOP - SHEET_MARGIN;

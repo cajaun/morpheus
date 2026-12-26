@@ -40,7 +40,7 @@ export const DetailsPages = ({
               autoFocus
               multiline
               onChangeText={onMessage}
-              placeholder={`Happy birthday, ${firstName}!`}
+              placeholder={`Congratulations, ${firstName}!`}
               value={message}
             />
           </Tray.Section>

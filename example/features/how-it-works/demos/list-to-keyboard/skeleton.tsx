@@ -14,6 +14,7 @@ import {
   Lines,
   ScrollArea,
   type SkeletonStep,
+  Tap,
   ValueRows,
 } from "@/shared/skeleton";
 
@@ -29,16 +30,12 @@ const NumberShape = () => (
   </Card>
 );
 
-const CODES = (
-  <>
-    <View style={{ marginTop: -4 }}>
-      <Field width={190} height={54} icon />
-    </View>
-    <ScrollArea>
-      <CountryRows detail={30} selected={17} />
-    </ScrollArea>
-  </>
+const LIST = (
+  <ScrollArea>
+    <CountryRows detail={30} selected={17} />
+  </ScrollArea>
 );
+const SEARCH = <Field width={190} height={54} icon />;
 
 export const STEPS: readonly SkeletonStep[] = [
   {
@@ -56,13 +53,31 @@ export const STEPS: readonly SkeletonStep[] = [
     title: 142,
     back: true,
     scrolls: true,
-    body: CODES,
+    body: (
+      <>
+        <View style={{ marginTop: -4 }}>
+          <Tap>{SEARCH}</Tap>
+        </View>
+        {LIST}
+      </>
+    ),
   },
-  { title: 142, back: true, keyboard: true, scrolls: true, body: CODES },
+  {
+    title: 142,
+    back: true,
+    keyboard: true,
+    scrolls: true,
+    body: (
+      <>
+        <View style={{ marginTop: -4 }}>{SEARCH}</View>
+        {LIST}
+      </>
+    ),
+  },
   {
     title: 152,
     back: true,
-    keyboard: true,
+    keyboard: "numbers",
     footer: true,
     body: (
       <>

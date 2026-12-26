@@ -9,6 +9,8 @@ const light = {
   line: "#E8E8E8",
   control: "#D6D6D6",
   text: "#000000",
+  caret: "#000000",
+  multilineCaret: "#010101",
   muted: "#737378",
   placeholder: "#A8A8A8",
   error: "#FF182B",
@@ -26,6 +28,8 @@ const dark: TrayTheme = {
   line: "#3D3D3D",
   control: "#525252",
   text: "#FFFFFF",
+  caret: "#FFFFFF",
+  multilineCaret: "#FEFEFE",
   muted: "#9A9A9A",
   placeholder: "#6B6B6B",
   error: "#FF453A",
@@ -49,7 +53,6 @@ export const useTrayStepOptions = () => {
 
 export const FULL_SCREEN = {
   fullScreen: true,
-  shouldScaleBackground: true,
   fullScreenSafeAreaTop: true,
   fullScreenDraggable: false,
   fullScreenCloseBehavior: "returnToShell",

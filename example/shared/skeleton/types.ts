@@ -12,7 +12,7 @@ export type SkeletonStep = SkeletonSheet & {
   info?: boolean;
   page?: { index: number; count: number };
   split?: boolean;
-  keyboard?: boolean;
+  keyboard?: boolean | "numbers";
   slides?: boolean;
   scrolls?: boolean;
   tapsInfo?: boolean;

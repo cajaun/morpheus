@@ -6,9 +6,8 @@ import { Group, Row } from "@/shared/tray/group";
 import { Option, Options } from "@/shared/tray/option";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading } from "@/shared/tray/text";
-import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
+import { countryOf } from "@/features/how-it-works/parcel/countries";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
-import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KINGSTON, TOKYO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
 import { useTrayStepOptions } from "@/shared/tray/theme";
@@ -127,11 +126,6 @@ export const ConditionalFooterTray = () => {
         <StepHeader title="Extras" back />
         <Tray.Body>
           <Tray.Section>
-            <PlaceLine
-              code="jp"
-              title="Tokyo, Japan"
-              detail={`${inDays(countryOf("jp").days)} on the way`}
-            />
             <Options>
               {EXTRAS.map(({ title, detail, icon }) => (
                 <Option

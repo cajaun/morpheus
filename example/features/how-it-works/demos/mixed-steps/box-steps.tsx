@@ -1,6 +1,6 @@
 import { Tray, useTrayNavigation } from "react-native-morpheus";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
-import { FlagBadge, FlagNote } from "@/features/how-it-works/parcel/flag";
+import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { Action } from "@/shared/tray/actions";
 import { Group, Row } from "@/shared/tray/group";
 import { tick } from "@/shared/tray/haptics";
@@ -54,11 +54,12 @@ export const BoxBody = ({
         </TileRow>
         <Group>
           <Row label="Holds" value={`Up to ${box.weight}`} />
+          <Row
+            label={`To ${RECIPIENTS[destination].place.city}`}
+            value={inDays(days)}
+          />
           <Row label="Price" value={`$${price + box.extra}`} strong />
         </Group>
-        <FlagNote code={destination}>
-          We get it to {RECIPIENTS[destination].place.city} in {inDays(days)}.
-        </FlagNote>
       </Tray.Section>
     </Tray.Body>
   );

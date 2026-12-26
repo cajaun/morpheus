@@ -8,6 +8,7 @@ import { ScreenHeader } from "@/shared/tray/screen-header";
 import { ScreenList } from "@/shared/tray/screen-list";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading } from "@/shared/tray/text";
+import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
@@ -61,7 +62,7 @@ export const FullScreenFooterTray = () => {
       </Tray.Step>
 
       <Tray.Step key="contents" options={FULL_SCREEN}>
-        <ScreenHeader />
+        <ScreenHeader right={<CountryInfo code="ca" />} />
         <ScreenList
           title="Pick the contents"
           detail="Tap what you packed. You can change it until we collect it."

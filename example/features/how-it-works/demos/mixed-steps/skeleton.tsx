@@ -2,7 +2,6 @@ import { View } from "react-native";
 import {
   CountryOptionsShape,
   FlagBadgeShape,
-  FlagNoteShape,
   RouteShape,
 } from "@/features/how-it-works/parcel/skeleton";
 import {
@@ -12,10 +11,13 @@ import {
   Heading,
   Lines,
   ScreenTitle,
+  ScrollArea,
   type SkeletonStep,
   useSkeletonColors,
   ValueRows,
 } from "@/shared/skeleton";
+
+const ADDRESS_WIDTHS = [186, 100, 60, 73, 265];
 
 const TILES = [
   [24, 46],
@@ -54,10 +56,10 @@ const BoxShape = () => {
       <ValueRows
         rows={[
           [48, 83],
-          [42, 35],
+          [86, 56],
+          [42, 34],
         ]}
       />
-      <FlagNoteShape width={193} />
     </>
   );
 };
@@ -67,7 +69,7 @@ export const STEPS: readonly SkeletonStep[] = [
     title: 114,
     footer: true,
     body: (
-      <CountryOptionsShape names={[54, 64, 70]} detail={123} selected={0} />
+      <CountryOptionsShape names={[64, 51, 70]} detail={123} selected={0} />
     ),
   },
   {
@@ -111,7 +113,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <Field width={99} lead={26} />
+        <Field width={103} lead={26} />
         <Lines widths={[258]} size="small" />
       </>
     ),
@@ -121,11 +123,13 @@ export const STEPS: readonly SkeletonStep[] = [
     back: true,
     keyboard: true,
     footer: true,
+    scrolls: true,
     body: (
-      <>
-        <Field width={170} height={136} lead={26} />
-        <Lines widths={[300]} size="small" />
-      </>
+      <ScrollArea gap={10}>
+        {ADDRESS_WIDTHS.map((width) => (
+          <Field key={width} width={width} />
+        ))}
+      </ScrollArea>
     ),
   },
   {
@@ -137,7 +141,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <ScreenTitle title={[198]} detail={[319, 85]} />
-        <Lines widths={[192]} />
+        <Lines widths={[220]} />
       </>
     ),
   },
@@ -150,13 +154,13 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <ScreenTitle title={[233]} detail={[286]} />
-        <RouteShape from={74} to={48} />
+        <RouteShape from={74} to={63} />
         <ValueRows
           rows={[
-            [19, 103],
+            [19, 108],
             [35, 81],
             [75, 44],
-            [40, 35],
+            [40, 34],
           ]}
         />
       </>
@@ -174,13 +178,13 @@ export const STEPS: readonly SkeletonStep[] = [
       body: (
         <>
           <FlagBadgeShape />
-          <Heading width={171} />
+          <Heading width={183} />
           <Lines widths={[291, 163]} />
           <ValueRows
             rows={[
               [42, 81],
-              [91, 73],
-              [130, 46],
+              [91, 75],
+              [130, 20],
             ]}
           />
         </>
@@ -195,7 +199,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <Field width={100} lead={26} />
+        <Field width={160} lead={26} />
         <Lines widths={[278]} size="small" />
       </>
     ),
@@ -210,9 +214,9 @@ export const STEPS: readonly SkeletonStep[] = [
         <Lines widths={[298, 307, 72]} />
         <ValueRows
           rows={[
-            [51, 105],
-            [91, 73],
-            [40, 35],
+            [51, 168],
+            [91, 75],
+            [40, 34],
           ]}
         />
       </>

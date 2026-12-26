@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import {
+  FlagBadgeShape,
   RouteShape,
   TimelineShape,
 } from "@/features/how-it-works/parcel/skeleton";
@@ -34,12 +35,12 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <ScreenTitle title={[197]} detail={[310, 84]} />
+        <ScreenTitle title={[197]} detail={[321, 66]} />
         <TimelineShape
           moments={[
             [43, 149],
             [46, 189],
-            [47, 148],
+            [47, 145],
           ]}
         />
         <View>
@@ -88,15 +89,9 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <RouteShape from={74} to={63} />
-        <Heading width={145} />
-        <Lines widths={[254, 286, 235]} />
-        <ValueRows
-          rows={[
-            [53, 66],
-            [40, 32],
-          ]}
-        />
+        <FlagBadgeShape />
+        <Heading width={146} />
+        <Lines widths={[254, 295, 202]} />
       </>
     ),
   },

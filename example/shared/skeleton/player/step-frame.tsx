@@ -138,7 +138,8 @@ export const StepFrame = ({
     () => ({ clock, frameRef, number, onTap }),
     [clock, number, onTap],
   );
-  const { footer = false, keyboard = false, screen = false, title } = frame;
+  const { footer = false, screen = false, title } = frame;
+  const keyboard = Boolean(frame.keyboard);
   const buttonBottom = screen ? SCREEN_BUTTON_BOTTOM : SHEET_BUTTON_BOTTOM;
   const limit = maxSheetHeight(keyboard);
 

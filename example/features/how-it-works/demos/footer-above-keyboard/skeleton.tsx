@@ -43,7 +43,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <Field width={88} lead={26} />
+        <Field width={103} lead={26} />
         <Lines widths={[274, 177]} size="small" />
       </>
     ),
@@ -57,7 +57,7 @@ export const STEPS: readonly SkeletonStep[] = [
         <RouteShape from={74} to={63} />
         <ValueRows
           rows={[
-            [19, 92],
+            [19, 108],
             [91, 75],
             [40, 34],
           ]}

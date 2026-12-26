@@ -2,11 +2,12 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Tray } from "react-native-morpheus";
 import { Action, FinishAction } from "@/shared/tray/actions";
-import { Group, Row, SwitchRow } from "@/shared/tray/group";
+import { Group, SwitchRow } from "@/shared/tray/group";
 import { PagesAction } from "@/shared/tray/pages-action";
 import { ScreenHeader } from "@/shared/tray/screen-header";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading, ScreenTitle } from "@/shared/tray/text";
+import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { KINGSTON, TORONTO } from "@/features/how-it-works/parcel/places";
 import { Route } from "@/features/how-it-works/parcel/route";
 import { FULL_SCREEN, useTrayStepOptions } from "@/shared/tray/theme";
@@ -107,7 +108,7 @@ export const FullScreenPagesTray = () => {
                   />
                   <SwitchRow
                     label="At the Door"
-                    detail="When Jordan has it"
+                    detail="When Justin has it"
                     value={alerts.door}
                     onChange={(door) =>
                       setAlerts((current) => ({ ...current, door }))
@@ -127,17 +128,12 @@ export const FullScreenPagesTray = () => {
         <StepHeader title="You're Booked" />
         <Tray.Body>
           <Tray.Section>
-            <Route from={KINGSTON} to={TORONTO} />
-            <Heading>We'll take it from here</Heading>
+            <FlagBadge code="ca" icon="checkmark" />
+            <Heading>There in {speed.days}</Heading>
             <Copy>
-              The courier comes tomorrow between 9 AM and noon. We'll text you
-              an hour before.
+              The courier comes tomorrow between 9 AM and noon. You pay ${total}{" "}
+              when they have it.
             </Copy>
-            <Group>
-              <Row label="Speed" value={`${speed.label}, ${speed.days}`} />
-              <Row label="Weight" value={`${weight} kg`} />
-              <Row label="Total" value={`$${total}`} strong />
-            </Group>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

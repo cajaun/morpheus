@@ -1,5 +1,5 @@
 // a preloaded pager opens on the page its step asks for
-import { describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 
@@ -36,6 +36,14 @@ const render = (initialPage: number) => {
 };
 
 describe("initial page", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("follows a change that arrives before the first move", () => {
     const update = render(1);
     update(0);
@@ -45,11 +53,16 @@ describe("initial page", () => {
     expect(pager.transitionFromIndex).toBeNull();
   });
 
-  it("leaves the page alone after the first move", () => {
+  it("leaves the page alone after the first move", async () => {
     const update = render(0);
     act(() => pager.nextPage());
-    update(2);
+    // the move has to end before the test does or its last update logs too late
+    await act(async () => {
+      await jest.runAllTimersAsync();
+    });
+    expect(pager.transitionFromIndex).toBeNull();
 
+    update(2);
     expect(pager.pageIndex).toBe(1);
   });
 });

@@ -20,7 +20,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <FlagBadgeShape />
-        <Heading width={226} />
+        <Heading width={218} />
         <Lines widths={[294, 273, 163]} />
       </>
     ),
@@ -35,7 +35,7 @@ export const STEPS: readonly SkeletonStep[] = [
         <Lines widths={[302, 47]} />
         <ValueRows
           rows={[
-            [41, 90],
+            [41, 108],
             [51, 100],
             [56, 36],
             [49, 122],

@@ -4,27 +4,33 @@ import { Action, FinishAction } from "@/shared/tray/actions";
 import { Group, Row } from "@/shared/tray/group";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading } from "@/shared/tray/text";
+import {
+  type AddressField,
+  AddressForm,
+} from "@/features/how-it-works/parcel/address-form";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
-import { AddressForm, type Address, type AddressKey } from "./address-form";
 
-const EMPTY: Address = {
-  name: "",
-  street: "",
-  apartment: "",
-  city: "",
-  postcode: "",
-  phone: "",
-  note: "",
-};
+const FIELDS = [
+  { key: "name", placeholder: "Full name", capitalize: "words" },
+  { key: "street", placeholder: "Street and number", capitalize: "words" },
+  { key: "apartment", placeholder: "Apartment", capitalize: "words" },
+  { key: "city", placeholder: "City", capitalize: "words" },
+  { key: "postcode", placeholder: "Postcode", capitalize: "characters" },
+  { key: "phone", placeholder: "Phone number", keyboard: "phone-pad" },
+  {
+    key: "note",
+    placeholder: "Anything the courier should know",
+    capitalize: "sentences",
+  },
+] as const satisfies readonly AddressField[];
+
+type Address = Partial<Record<(typeof FIELDS)[number]["key"], string>>;
 
 export const ScrollableFormTray = () => {
-  const [address, setAddress] = useState(EMPTY);
-
-  const change = (key: AddressKey, text: string) =>
-    setAddress((current) => ({ ...current, [key]: text }));
+  const [address, setAddress] = useState<Address>({});
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
@@ -51,7 +57,13 @@ export const ScrollableFormTray = () => {
         options={{ ...KEYBOARD, keyboardType: "default" }}
       >
         <StepHeader title="Address" back />
-        <AddressForm address={address} onChange={change} />
+        <AddressForm
+          fields={FIELDS}
+          address={address}
+          onChange={(key, text) =>
+            setAddress((current) => ({ ...current, [key]: text }))
+          }
+        />
         <Tray.Footer>
           <Action label="Save Address" />
         </Tray.Footer>
@@ -63,17 +75,17 @@ export const ScrollableFormTray = () => {
           <Tray.Section>
             <PlaceLine
               code="ca"
-              title={address.name.trim() || "Jordan Lee"}
-              detail={`${address.city.trim() || "Toronto"}, Canada`}
+              title={address.name?.trim() || "Justin Brown"}
+              detail={`${address.city?.trim() || "Toronto"}, Canada`}
             />
             <Group>
               <Row
                 label="Street"
-                value={address.street.trim() || "48 Palmerston Ave"}
+                value={address.street?.trim() || "48 Palmerston Ave"}
               />
               <Row
                 label="Postcode"
-                value={address.postcode.trim() || "M6J 2J4"}
+                value={address.postcode?.trim() || "M6J 2J4"}
               />
             </Group>
           </Tray.Section>

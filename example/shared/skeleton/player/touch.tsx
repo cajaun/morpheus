@@ -79,7 +79,8 @@ const tapAt = (beat: number, track: Track, measured: Measured): Point => {
   }
 
   const screen = track.screen[index] === 1;
-  const lift = track.keyboard[index] ? KEYBOARD_HEIGHT : 0;
+  const base =
+    screen && track.keyboard[index] ? KEYBOARD_HEIGHT : track.bottom[index]!;
   const margin = screen ? 0 : SHEET_MARGIN;
   const shown = track.shown[index]!;
   const height = measured.heights[shown] ?? 0;
@@ -89,7 +90,7 @@ const tapAt = (beat: number, track: Track, measured: Measured): Point => {
     return {
       x: PHONE_WIDTH - margin - SHEET_PADDING - HEADER_BUTTON / 2,
       y:
-        (screen ? 0 : PHONE_HEIGHT - margin - lift - height) +
+        (screen ? 0 : PHONE_HEIGHT - base - height) +
         HEADER_TOP +
         HEADER_BUTTON / 2,
     };
@@ -97,7 +98,7 @@ const tapAt = (beat: number, track: Track, measured: Measured): Point => {
 
   const point = inSheet(
     height,
-    margin + lift,
+    base,
     margin,
     held ? null : measured.taps[shown],
     track.footer[index]

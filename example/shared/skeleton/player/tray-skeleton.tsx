@@ -8,7 +8,6 @@ import Animated, {
 import { useSkeletonColors } from "../colors";
 import {
   BUTTON_HEIGHT,
-  KEYBOARD_HEIGHT,
   PHONE_HEIGHT,
   PHONE_RADIUS,
   PHONE_WIDTH,
@@ -27,7 +26,7 @@ import { Phone } from "./phone";
 import { StepLayer } from "./step-layer";
 import { positionAt } from "./timing";
 import { Touch } from "./touch";
-import { between, createTrack } from "./track";
+import { awayAt, between, createTrack } from "./track";
 import { TrayOver } from "./tray-over";
 import { useMeasured } from "./use-measured";
 import type { SkeletonLoop } from "./use-skeleton-loop";
@@ -81,16 +80,17 @@ export const TraySkeleton = memo(function TraySkeleton({
 
     const screen = at(track.screen);
     const margin = SHEET_MARGIN * (1 - screen);
-    const away = Math.max(0, 1 - position.value, position.value - count);
+    const bottom = at(track.bottom);
+    const away = awayAt(position.value, count);
 
     return {
       borderRadius: interpolate(screen, [0, 1], [SHEET_RADIUS, PHONE_RADIUS]),
-      bottom: margin + KEYBOARD_HEIGHT * at(track.keyboard) * (1 - screen),
+      bottom,
       height,
       left: margin,
       opacity: 1,
       right: margin,
-      transform: [{ translateY: away * (height + margin) }],
+      transform: [{ translateY: away * (height + bottom) }],
     };
   });
 

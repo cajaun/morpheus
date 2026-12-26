@@ -13,7 +13,7 @@ import {
 export const STEPS: readonly SkeletonStep[] = [
   {
     title: 117,
-    body: <CountryOptionsShape names={[64, 134, 54, 46]} detail={123} />,
+    body: <CountryOptionsShape names={[64, 134, 60, 46]} detail={123} />,
   },
   {
     title: 63,

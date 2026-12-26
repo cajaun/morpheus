@@ -101,7 +101,7 @@ export const NestedTray = () => {
         <Tray.Body style={{ flex: 1 }}>
           <Tray.Section>
             <ScreenTitle title={`There in ${speed.days} days`}>
-              From your door in Kingston to Jordan's in Toronto.
+              From your door in Kingston to Justin's in Toronto.
             </ScreenTitle>
             <Timeline
               moments={[
@@ -118,7 +118,7 @@ export const NestedTray = () => {
                 {
                   country: "ca",
                   title: `Day ${speed.days}`,
-                  detail: "Jordan has it by 4 PM",
+                  detail: "Justin has it by 4 PM",
                 },
               ]}
             />
@@ -143,16 +143,12 @@ export const NestedTray = () => {
         <StepHeader title="You're Booked" />
         <Tray.Body>
           <Tray.Section>
-            <Route from={KINGSTON} to={TORONTO} icon="checkmark" />
+            <FlagBadge code="ca" icon="checkmark" />
             <Heading>There in {speed.days} days</Heading>
             <Copy>
-              The courier comes tomorrow between 9 AM and noon. Have it packed
-              and taped by then.
+              The courier comes tomorrow between 9 AM and noon. You pay{" "}
+              {speed.price} when they have it.
             </Copy>
-            <Group>
-              <Row label="Speed" value={speed.title} />
-              <Row label="Total" value={speed.price} strong />
-            </Group>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

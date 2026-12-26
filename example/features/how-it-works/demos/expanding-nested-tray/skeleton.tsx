@@ -47,7 +47,7 @@ export const STEPS: readonly SkeletonStep[] = [
     body: (
       <>
         <ScreenTitle title={[224]} detail={[282, 73]} />
-        <PlaceShape title={92} detail={193} />
+        <PlaceShape title={108} detail={193} />
         <ValueRows
           rows={[
             [59, 150],
@@ -109,15 +109,9 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <RouteShape from={74} to={63} />
+        <FlagBadgeShape />
         <Heading width={172} />
-        <Lines widths={[287, 242]} />
-        <ValueRows
-          rows={[
-            [67, 124],
-            [59, 75],
-          ]}
-        />
+        <Lines widths={[316, 280, 209]} />
       </>
     ),
   },

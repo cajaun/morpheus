@@ -170,7 +170,7 @@ export const ExpandingNestedTray = () => {
                 </ScreenTitle>
                 <PlaceLine
                   code="ca"
-                  title="Jordan Lee"
+                  title="Justin Brown"
                   detail="48 Palmerston Ave, Toronto"
                 />
                 <Group>
@@ -210,20 +210,12 @@ export const ExpandingNestedTray = () => {
         <StepHeader title="Tracking" />
         <Tray.Body>
           <Tray.Section>
-            <Route
-              from={KINGSTON}
-              to={TORONTO}
-              icon="shippingbox.fill"
-              travelled={0.1}
-            />
+            <FlagBadge code="ca" icon="shippingbox.fill" />
             <Heading>It starts tomorrow</Heading>
             <Copy>
-              Follow your parcel along the line. Jordan sees the same map.
+              Follow it with JM 4821 6094. Justin gets the same map, so you both
+              know when to expect it.
             </Copy>
-            <Group>
-              <Row label="Number" value="JM 4821 6094" />
-              <Row label="Arrives" value="In 4 days" />
-            </Group>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

@@ -51,7 +51,7 @@ export const FooterExitTray = () => {
         <Tray.Body>
           <Tray.Section>
             <FlagBadge code="jm" icon="checkmark" />
-            <Heading>Jordan sent you a parcel</Heading>
+            <Heading>Justin sent you a parcel</Heading>
             <Copy>
               It landed in Kingston this morning and cleared customs. You have
               nothing left to pay.
@@ -70,7 +70,7 @@ export const FooterExitTray = () => {
             <Route from={TORONTO} to={KINGSTON} />
             <Copy>Four days on the way, and one day early.</Copy>
             <Group>
-              <Row label="From" value="Jordan Lee" />
+              <Row label="From" value="Justin Brown" />
               <Row label="Parcel" value="Medium box" />
               <Row label="Weight" value="4 kg" />
               <Row label="Inside" value="Clothes, books" />

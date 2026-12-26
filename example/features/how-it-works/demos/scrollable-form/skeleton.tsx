@@ -33,7 +33,6 @@ export const STEPS: readonly SkeletonStep[] = [
     scrolls: true,
     body: (
       <ScrollArea gap={10}>
-        <PlaceShape title={64} detail={144} />
         {FIELDS.map((width) => (
           <Field key={width} width={width} />
         ))}
@@ -46,7 +45,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <PlaceShape title={92} detail={115} />
+        <PlaceShape title={108} detail={115} />
         <ValueRows
           rows={[
             [51, 156],

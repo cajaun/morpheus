@@ -1,7 +1,4 @@
-import {
-  PlaceShape,
-  RouteShape,
-} from "@/features/how-it-works/parcel/skeleton";
+import { RouteShape } from "@/features/how-it-works/parcel/skeleton";
 import {
   Choice,
   Heading,
@@ -30,7 +27,6 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <PlaceShape title={108} detail={126} />
         <Stack gap={10}>
           <Choice title={82} detail={143} selected />
           <Choice title={80} detail={153} selected={false} />

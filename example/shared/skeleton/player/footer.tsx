@@ -6,7 +6,6 @@ import Animated, {
 import { useSkeletonColors } from "../colors";
 import {
   BUTTON_HEIGHT,
-  KEYBOARD_HEIGHT,
   SCREEN_BUTTON_BOTTOM,
   SHEET_BUTTON_BOTTOM,
   SHEET_PADDING,
@@ -43,7 +42,7 @@ export const Footer = ({
         (SHEET_BUTTON_BOTTOM +
           (SCREEN_BUTTON_BOTTOM - SHEET_BUTTON_BOTTOM) * screen) *
           inset +
-        KEYBOARD_HEIGHT * at(track.keyboard) * screen,
+        at(track.footerLift),
       left: SHEET_PADDING * inset,
       opacity: at(track.footer),
       right: SHEET_PADDING * inset,

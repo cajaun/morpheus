@@ -28,18 +28,18 @@ const CITIES = {
     ["Bristol", 1],
     ["Glasgow", 2],
   ],
-  gh: [
-    ["Accra", 0],
-    ["Tema", 0],
-    ["Kumasi", 1],
-    ["Cape Coast", 1],
-    ["Tamale", 2],
+  br: [
+    ["São Paulo", 0],
+    ["Rio de Janeiro", 0],
+    ["Brasília", 1],
+    ["Salvador", 1],
+    ["Recife", 2],
   ],
 } as const;
 
 type Destination = keyof typeof CITIES;
 
-const DESTINATIONS = ["ca", "gb", "gh"] as const;
+const DESTINATIONS = ["ca", "gb", "br"] as const;
 
 const CountryStep = ({
   onSelect,

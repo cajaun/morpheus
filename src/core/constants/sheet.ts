@@ -1,5 +1,5 @@
 export const HORIZONTAL_MARGIN = 8;
-export const BORDER_RADIUS = 40;
+export const BORDER_RADIUS = 47;
 export const BACKDROP_OPACITY = 1 / 3;
 
 export const TRAY_HEADER_HORIZONTAL_PADDING = 28;

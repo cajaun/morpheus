@@ -1,22 +1,46 @@
 import type { CountryCode } from "@/features/how-it-works/parcel/countries";
 import {
-  ACCRA,
   LISBON,
   type Place,
+  TOKYO,
   TORONTO,
 } from "@/features/how-it-works/parcel/places";
 
-export type Destination = Extract<CountryCode, "ca" | "gh" | "pt">;
+export type Destination = Extract<CountryCode, "ca" | "jp" | "pt">;
 
-export const DESTINATIONS = ["gh", "ca", "pt"] as const;
+export const DESTINATIONS = ["ca", "jp", "pt"] as const;
 
 export const RECIPIENTS: Record<
   Destination,
-  { place: Place; name: string; address: string }
+  {
+    place: Place;
+    name: string;
+    street: string;
+    apartment: string;
+    postcode: string;
+  }
 > = {
-  gh: { place: ACCRA, name: "Kofi Mensah", address: "14 Oxford Street, Osu" },
-  ca: { place: TORONTO, name: "Jordan Lee", address: "220 Queen Street West" },
-  pt: { place: LISBON, name: "Ana Costa", address: "Rua Augusta 58" },
+  ca: {
+    place: TORONTO,
+    name: "Justin Brown",
+    street: "220 Queen Street West",
+    apartment: "Apartment 4",
+    postcode: "M5V 1Z4",
+  },
+  jp: {
+    place: TOKYO,
+    name: "Yuki Tanaka",
+    street: "2-11-3 Meguro",
+    apartment: "Room 502",
+    postcode: "153-0063",
+  },
+  pt: {
+    place: LISBON,
+    name: "Ana Costa",
+    street: "Rua Augusta 58",
+    apartment: "Third floor",
+    postcode: "1100-053",
+  },
 };
 
 export const BOXES = [

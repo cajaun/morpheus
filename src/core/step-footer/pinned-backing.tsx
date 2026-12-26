@@ -4,6 +4,7 @@ import {
   resolveFooterBackingHeight,
   splitFooterBackdrop,
   TrayFooterFade,
+  TrayFooterTail,
 } from "../footer-backdrop";
 import { TraySheetBottomAnchor } from "../footer-backing";
 import { TrayRevealedStepContent } from "../../tray-step-content";
@@ -63,6 +64,7 @@ export const TrayStepFooterBacking = ({
             ]}
           >
             <TrayFooterFade color={backdropColor} />
+            <TrayFooterTail color={backdropColor} />
           </Animated.View>
         </TrayRevealedStepContent>
       ) : null}

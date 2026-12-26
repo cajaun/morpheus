@@ -11,6 +11,7 @@ import {
   ListLine,
   ScrollArea,
   type SkeletonStep,
+  Tap,
   ValueRows,
 } from "@/shared/skeleton";
 
@@ -31,22 +32,18 @@ const CITY_ROWS = [
   [88, 64],
 ] as const;
 
-const CITIES = (
-  <>
-    <View style={{ marginTop: -4 }}>
-      <Field width={105} height={54} icon />
-    </View>
-    <ScrollArea>
-      {CITY_ROWS.map(([city, country], index) => (
-        <ListLine
-          key={index}
-          title={city}
-          detail={country}
-          selected={index === 9}
-        />
-      ))}
-    </ScrollArea>
-  </>
+const SEARCH = <Field width={105} height={54} icon />;
+const LIST = (
+  <ScrollArea>
+    {CITY_ROWS.map(([city, country], index) => (
+      <ListLine
+        key={index}
+        title={city}
+        detail={country}
+        selected={index === 9}
+      />
+    ))}
+  </ScrollArea>
 );
 
 export const STEPS: readonly SkeletonStep[] = [
@@ -67,7 +64,14 @@ export const STEPS: readonly SkeletonStep[] = [
     back: true,
     footer: true,
     scrolls: true,
-    body: CITIES,
+    body: (
+      <>
+        <View style={{ marginTop: -4 }}>
+          <Tap>{SEARCH}</Tap>
+        </View>
+        {LIST}
+      </>
+    ),
   },
   {
     title: 138,
@@ -75,7 +79,12 @@ export const STEPS: readonly SkeletonStep[] = [
     keyboard: true,
     footer: true,
     scrolls: true,
-    body: CITIES,
+    body: (
+      <>
+        <View style={{ marginTop: -4 }}>{SEARCH}</View>
+        {LIST}
+      </>
+    ),
   },
   {
     title: 65,
