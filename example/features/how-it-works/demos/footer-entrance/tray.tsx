@@ -131,7 +131,7 @@ export const FooterEntranceTray = () => {
             </Copy>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action label="Continue" />
         </Tray.Footer>
       </Tray.Step>
@@ -149,7 +149,7 @@ export const FooterEntranceTray = () => {
             </Group>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <FinishAction label="Done" />
         </Tray.Footer>
       </Tray.Step>

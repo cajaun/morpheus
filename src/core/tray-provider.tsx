@@ -16,11 +16,12 @@ import { useTrayRuntime } from "../runtime/use-tray-runtime";
 export const TrayProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { dismissKeyboard, anticipateKeyboard } = useTrayKeyboard();
+  const { dismissKeyboard, anticipateKeyboard, isKeyboardVisible } = useTrayKeyboard();
   const { registerFocusable, dismissFocusedInputs } =
     useTrayFocusManager(dismissKeyboard);
   const runtime = useTrayRuntime({
     anticipateKeyboard,
+    isKeyboardVisible,
     dismissFocusedInputs,
     registerFocusable,
   });

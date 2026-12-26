@@ -43,13 +43,60 @@ describe("step footer exit with content", () => {
     expect(store.getSnapshot().exiting).toBeNull();
   });
 
-  it("keeps the in place fade by default", () => {
+  it("leaves with its content by default", () => {
     const store = createStepFooterStore();
     store.commit(payload("tray-three", "id:continue", 0));
     store.commit(payload("tray-four", null, 4));
 
+    expect(store.getSnapshot().exiting?.hostTrayId).toBe("tray-three");
+  });
+
+  it("fades in place when asked to", () => {
+    const store = createStepFooterStore();
+    store.commit(payload("tray-three", "id:continue", 0, "inPlace"));
     expect(store.getSnapshot().exit).toBe("inPlace");
+    store.commit(payload("tray-four", null, 4));
+
     expect(store.getSnapshot().exiting).toBeNull();
+  });
+
+  it("fades a fullscreen footer in place by default", () => {
+    const store = createStepFooterStore();
+    store.commit({
+      ...payload("tray-three", "id:continue", 0),
+      fullScreen: true,
+    });
+    expect(store.getSnapshot().exit).toBe("inPlace");
+    store.commit(payload("tray-four", null, 4));
+
+    expect(store.getSnapshot().exiting).toBeNull();
+  });
+
+  it("renders a fade before a step drops its own footer", () => {
+    const store = createStepFooterStore();
+    store.commit(payload("tray-three", "id:continue", 0));
+    store.commit(payload("tray-three", null, 4));
+
+    expect(store.getSnapshot()).toMatchObject({
+      key: "id:continue",
+      exit: "inPlace",
+    });
+
+    store.finishRemoval();
+    expect(store.getSnapshot().key).toBeNull();
+  });
+
+  it("keeps a footer its step brings back before the removal finishes", () => {
+    const store = createStepFooterStore();
+    store.commit(payload("tray-three", "id:continue", 0));
+    store.commit(payload("tray-three", null, 4));
+    store.commit(payload("tray-three", "id:continue", 4));
+    store.finishRemoval();
+
+    expect(store.getSnapshot()).toMatchObject({
+      key: "id:continue",
+      exit: "withContent",
+    });
   });
 
   it("never hands off a footer that has not settled into the pinned layer", () => {

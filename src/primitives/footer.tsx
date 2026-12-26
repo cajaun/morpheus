@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 
-// how a footer leaves when the next step shows another footer or none, inPlace fades it where it is, withContent leaves with its step's content the way an entering footer arrives
+// how a footer leaves when the next step shows another footer or none, withContent leaves with its step's content the way an entering footer arrives, inPlace fades it where it is
 export type TrayFooterExit = "inPlace" | "withContent";
 
 export type TrayFooterProps = {
@@ -10,7 +10,7 @@ export type TrayFooterProps = {
   className?: string;
   // consecutive steps with a footer keep one on screen, a different id marks a different footer that enters and leaves with its step
   id?: string;
-  // defaults to inPlace
+  // defaults to withContent, a fullscreen step's footer defaults to inPlace
   exit?: TrayFooterExit;
 };
 

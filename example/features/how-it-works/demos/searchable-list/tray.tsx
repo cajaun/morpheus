@@ -8,13 +8,17 @@ import {
   LIST_CONTENT_STYLE,
   LIST_STYLE,
   ListRow,
+  useTopOnSearch,
 } from "@/features/how-it-works/kit/list";
 import { Perk } from "@/features/how-it-works/kit/perk";
 import { StepHeader } from "@/features/how-it-works/kit/step-header";
 import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
-import { KEYBOARD, useTrayStepOptions } from "@/features/how-it-works/theme";
+import {
+  KEYBOARD_ON_FOCUS,
+  useTrayStepOptions,
+} from "@/features/how-it-works/theme";
 import { ExampleTrigger } from "@/shared/demo/example-trigger";
 
 const CITIES = [
@@ -60,6 +64,7 @@ const CityList = ({
   onSelect: (city: string) => void;
 }) => {
   const [query, setQuery] = useState("");
+  const scrollRef = useTopOnSearch(query);
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
 
@@ -77,6 +82,7 @@ const CityList = ({
       />
       <Tray.Section
         scrollable
+        scrollRef={scrollRef}
         style={LIST_STYLE}
         contentContainerStyle={LIST_CONTENT_STYLE}
       >
@@ -129,7 +135,7 @@ export const SearchableListTray = () => {
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="city" options={KEYBOARD}>
+      <Tray.Step key="city" options={KEYBOARD_ON_FOCUS}>
         <StepHeader title="Choose a City" back />
         <CityList city={city} onSelect={setCity} />
         <Tray.Footer>

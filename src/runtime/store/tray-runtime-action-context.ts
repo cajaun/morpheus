@@ -8,6 +8,7 @@ import type {
 
 export type TrayRuntimeDependencies = {
   anticipateKeyboard: () => void;
+  isKeyboardVisible?: () => boolean;
   dismissFocusedInputs: (trayId?: string | null) => void | Promise<void>;
   registerFocusable: TrayHostActionsValue["registerFocusable"];
 };

@@ -60,4 +60,7 @@ export const FULL_SCREEN = {
 
 export const KEYBOARD = { keyboardAware: true } as const;
 
+// for a search over a list, the keyboard waits for a tap
+export const KEYBOARD_ON_FOCUS = { keyboardAware: "onFocus" } as const;
+
 export const FULL_SCREEN_KEYBOARD = { ...FULL_SCREEN, ...KEYBOARD } as const;

@@ -296,6 +296,10 @@ export const TrayStepFooterLayers = ({
     ...state.covered.map((footer) => footer.generation),
   );
 
+  useProfiledTrayLayoutEffect("core/step-footer#4", () => {
+    store?.finishRemoval();
+  }, [state, store]);
+
   // a step without a footer releases the reserve before the sheet measures the new content
   useProfiledTrayLayoutEffect("core/step-footer#3", () => {
     if (state.key == null) {

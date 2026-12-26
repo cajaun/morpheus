@@ -228,7 +228,7 @@ the sheet, and the sheet reserves room for it.
   <Tray.Step>
     <StepHeader title="Review" canGoBack />
     <ReviewBody />
-    <Tray.Footer exit="withContent">
+    <Tray.Footer>
       <ContinueButton label="Done" />
     </Tray.Footer>
   </Tray.Step>
@@ -249,8 +249,8 @@ the sheet, and the sheet reserves room for it.
   one leaves.
 - **Entering and leaving.** A footer that arrives with a step comes in with that
   step's content. When the next step has another footer or none, the leaving
-  footer fades in place by default, or leaves with its step's content when it
-  has `exit="withContent"`.
+  footer goes with its step's content too. `exit="inPlace"` fades it where it is
+  instead, which is what a fullscreen step's footer does by default.
 - **Root footer.** A `footer` on `Tray.Root` is the default for every step that
   doesn't declare its own.
 
@@ -264,7 +264,9 @@ step's `footerStyle` background color; set `fadeColor` for another color at the
 top. On a `keyboardAware` step a tray too tall for the space above the keyboard
 rises to 21pt below the safe area and its scrolling section gets shorter, with
 the footer kept above the keyboard. It keeps that height while results come and
-go, and fits its content again once the keyboard closes. `maxHeight` and `maxHeightRatio` still set a fixed section height. A
+go, and fits its content again once the keyboard closes. Pass a `scrollRef` to
+reach the section's scroll view, for example to go back to the top when a search
+changes its rows. `maxHeight` and `maxHeightRatio` still set a fixed section height. A
 custom list needs `flexShrink: 1`, as does any plain `View` you put around it.
 
 ## Slide or crossfade
@@ -304,6 +306,11 @@ Inside `Tray.Footer`, `useTrayFooterWidth()` returns `{ width, restWidth }`:
 `width` is the footer row's width as an animated value, moving from the
 trigger's width to `restWidth` as the tray expands, for footer content that
 morphs with the footer.
+
+A step whose field waits for a tap, like a search over a list, takes
+`options={{ keyboardAware: "onFocus" }}`. The tray then knows that no keyboard
+comes with the step, so one that is up leaves as the step opens, and `true` stays
+for steps with an `autoFocus` field.
 
 A step can set the keyboard its fields use with
 `options={{ keyboardType: "email-address" }}`. `Tray.TextInput` fields in the

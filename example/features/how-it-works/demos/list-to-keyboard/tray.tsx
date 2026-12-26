@@ -8,6 +8,7 @@ import {
   LIST_CONTENT_STYLE,
   LIST_STYLE,
   ListRow,
+  useTopOnSearch,
 } from "@/features/how-it-works/kit/list";
 import { StepHeader } from "@/features/how-it-works/kit/step-header";
 import { Copy, Heading, Note } from "@/features/how-it-works/kit/text";
@@ -23,6 +24,7 @@ import {
 } from "@/features/how-it-works/parcel/flag";
 import {
   KEYBOARD,
+  KEYBOARD_ON_FOCUS,
   useTrayStepOptions,
   useTrayTheme,
 } from "@/features/how-it-works/theme";
@@ -38,11 +40,15 @@ const CountryList = ({
 }) => {
   const { next } = useTrayNavigation();
   const [query, setQuery] = useState("");
+  const scrollRef = useTopOnSearch(query);
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
 
-    return COUNTRIES.filter(({ code, name }) =>
-      `${name} ${DIAL_CODES[code]}`.toLowerCase().includes(needle),
+    return COUNTRIES.filter(
+      ({ code, name }) =>
+        `${name} ${DIAL_CODES[code]}`.toLowerCase().includes(needle) ||
+        // people type US and UK, not the whole name
+        needle === (code === "gb" ? "uk" : code),
     );
   }, [query]);
 
@@ -55,6 +61,7 @@ const CountryList = ({
       />
       <Tray.Section
         scrollable
+        scrollRef={scrollRef}
         style={LIST_STYLE}
         contentContainerStyle={LIST_CONTENT_STYLE}
       >
@@ -122,7 +129,7 @@ export const ListToKeyboardTray = () => {
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="country" options={KEYBOARD}>
+      <Tray.Step key="country" options={KEYBOARD_ON_FOCUS}>
         <StepHeader title="Country Code" back />
         <CountryList country={country} onSelect={setCountry} />
       </Tray.Step>

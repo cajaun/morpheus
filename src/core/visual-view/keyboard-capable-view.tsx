@@ -381,6 +381,7 @@ export const TrayKeyboardCapableVisualView = React.memo(
       interactive: props.interactive,
       boundaryDismissesKeyboard: boundaryLeavesKeyboard,
       sheetStepTransition: keyboardTransitionIntent.isSheetStepTransition,
+      stepLeavesKeyboard: keyboardTransitionIntent.leavesKeyboard,
       transitionGeneration: props.transitionContract?.generation,
     });
     const isFullScreenBoundaryTransition =

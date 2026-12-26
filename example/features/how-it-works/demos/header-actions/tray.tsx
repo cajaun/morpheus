@@ -92,7 +92,7 @@ export const HeaderActionsTray = () => {
             </Group>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <FinishAction label="Send a Parcel" />
         </Tray.Footer>
       </Tray.Step>

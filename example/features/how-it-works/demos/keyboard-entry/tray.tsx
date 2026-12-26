@@ -74,7 +74,7 @@ export const KeyboardEntryTray = () => {
             <Note>The first two letters are the country it left from.</Note>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <FinishAction label="Track It" />
         </Tray.Footer>
       </Tray.Step>

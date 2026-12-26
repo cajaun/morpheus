@@ -58,20 +58,28 @@ export const EMPTY_STEP_FOOTER_STATE: TrayStepFooterState = {
   hostTrayId: null,
   generation: 0,
   settled: false,
-  exit: "inPlace",
+  exit: "withContent",
   exiting: null,
   shared: false,
   layer: 0,
   covered: NO_COVERED_FOOTERS,
 };
 
-// the exit prop of the Tray.Footer element a step declares
+// a footer leaves with its content unless its exit prop says otherwise, a fullscreen footer sits at the screen's bottom edge away from the content so it fades there
 export const resolveStepFooterExit = (
   node: React.ReactNode,
-): TrayStepFooterExitMode =>
-  isValidElement<{ exit?: unknown }>(node) && node.props.exit === "withContent"
-    ? "withContent"
-    : "inPlace";
+  fullScreen: boolean,
+): TrayStepFooterExitMode => {
+  const exit = isValidElement<{ exit?: unknown }>(node)
+    ? node.props.exit
+    : undefined;
+
+  if (exit === "inPlace" || exit === "withContent") {
+    return exit;
+  }
+
+  return fullScreen ? "inPlace" : "withContent";
+};
 
 export type TrayStepFooterPayload = {
   trayId: string;
@@ -99,7 +107,7 @@ export const resolveStepFooterState = (
     node: key != null ? (payload.stepFooter ?? null) : null,
     style: payload.footerStyle,
     hostTrayId: payload.trayId,
-    exit: resolveStepFooterExit(payload.stepFooter),
+    exit: resolveStepFooterExit(payload.stepFooter, payload.fullScreen),
     shared: payload.stepFooterShared === true,
   };
 
@@ -200,6 +208,8 @@ export type TrayStepFooterStore = {
   subscribe: (listener: () => void) => () => void;
   // place the footer of a committed step
   commit: (payload: TrayStepFooterPayload) => void;
+  // finish removing a footer its own step dropped, called once the pinned layer has rendered its fade
+  finishRemoval: () => void;
   // pin an entering footer and drop an exiting one once their transition completes
   settle: (generation: number) => void;
   // a finger on the entering footer defers its pin, moving it remounts the button and drops the tap, the returned release pins it if its transition already completed, a step change drops every hold
@@ -215,6 +225,8 @@ export const createStepFooterStore = (): TrayStepFooterStore => {
   const listeners = new Set<() => void>();
   let holds = 0;
   let pendingPin: number | null = null;
+  // the state after a footer its own step dropped, held for one render
+  let afterRemoval: TrayStepFooterState | null = null;
   // holds belong to one step change, a release from an earlier one does nothing
   let holdEpoch = 0;
   const set = (next: TrayStepFooterState) => {
@@ -242,7 +254,24 @@ export const createStepFooterStore = (): TrayStepFooterStore => {
         holdEpoch += 1;
       }
 
-      set(next);
+      // no content leaves when a step drops its own footer, and a view exits with the animation it last rendered, so the footer renders its fade before it goes
+      const fadesFirst =
+        state.key !== null &&
+        next.key !== state.key &&
+        state.placement === "pinned" &&
+        state.hostTrayId === payload.trayId &&
+        !payload.isFirstRender &&
+        (state.exit === "withContent" || afterRemoval !== null);
+
+      afterRemoval = fadesFirst ? next : null;
+      set(fadesFirst ? { ...state, exit: "inPlace" } : next);
+    },
+    finishRemoval: () => {
+      if (afterRemoval !== null) {
+        const next = afterRemoval;
+        afterRemoval = null;
+        set(next);
+      }
     },
     settle: (generation) => {
       let next = state;

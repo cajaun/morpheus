@@ -43,7 +43,7 @@ export const getTrayMotionCapabilities = (
   // scan every step so a transition never changes the motion component tree midway
   const capabilities = {
     keyboardStickyCapable: registration.steps.some(
-      (step) => step.options?.keyboardAware === true,
+      (step) => Boolean(step.options?.keyboardAware),
     ),
     fullScreenMotionCapable: registration.steps.some(
       (step) => step.options?.fullScreen === true,

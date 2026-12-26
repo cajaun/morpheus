@@ -9,6 +9,7 @@ export const DEFAULT_TRAY_STEP_OPTIONS: ResolvedTrayStepOptions = {
   hasFooter: false,
   scale: true,
   keyboardAware: false,
+  keyboardOnFocus: false,
   fullScreen: false,
   shouldScaleBackground: false,
   fullScreenBackgroundScale: 1,
@@ -47,6 +48,8 @@ export const resolveTrayStepOptions = (
     // fill every option so callers never branch on missing fields
     ...DEFAULT_TRAY_STEP_OPTIONS,
     ...options,
+    keyboardAware: Boolean(options?.keyboardAware),
+    keyboardOnFocus: options?.keyboardAware === "onFocus",
     fullScreen,
     shouldScaleBackground,
     fullScreenBackgroundScale: resolvedBackgroundScale,

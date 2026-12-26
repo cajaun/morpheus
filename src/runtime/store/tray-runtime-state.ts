@@ -39,12 +39,14 @@ export const withActiveTrayFromStack = (
 // the presentation endpoint of the active stack entry
 export const resolveActiveTrayEndpoint = (
   state: TrayHostStateValue,
+  keyboardVisible = false,
 ) => {
   const entry = state.stack[state.stack.length - 1];
 
   return resolveTrayPresentationEndpoint({
     entry,
     registration: entry ? state.registry[entry.trayId] : undefined,
+    keyboardVisible,
   });
 };
 
@@ -129,8 +131,9 @@ export const withTrayTransition = (
   next: TrayHostStateValue,
   reason: TrayTransitionReason,
   generation: number,
+  keyboardVisible = false,
 ): TrayHostStateValue => {
-  const from = resolveActiveTrayEndpoint(current);
+  const from = resolveActiveTrayEndpoint(current, keyboardVisible);
   const to = resolveActiveTrayEndpoint(next);
 
   return {

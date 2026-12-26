@@ -38,9 +38,15 @@ export const useTrayKeyboard = () => {
     return KeyboardController.dismiss();
   }, []);
 
+  const isKeyboardVisible = useCallback(
+    () => KeyboardController.isVisible(),
+    [],
+  );
+
   return {
     anticipateKeyboard,
     dismissKeyboard,
+    isKeyboardVisible,
   };
 };
 
@@ -56,6 +62,8 @@ type SheetKeyboardParams = {
   // the fullscreen boundary dismisses the keyboard when it starts moving, see useBoundaryClockStart
   boundaryDismissesKeyboard?: boolean;
   sheetStepTransition: boolean;
+  // the step puts the keyboard away even if it may bring one up later
+  stepLeavesKeyboard?: boolean;
   transitionGeneration?: number;
 };
 
@@ -69,6 +77,7 @@ export const useSheetTrayKeyboard = ({
   interactive = true,
   boundaryDismissesKeyboard = false,
   sheetStepTransition,
+  stepLeavesKeyboard = false,
   transitionGeneration,
 }: SheetKeyboardParams) => {
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
@@ -95,6 +104,13 @@ export const useSheetTrayKeyboard = ({
     !targetOwnsKeyboard &&
     ((fullScreenKeyboardAware && interactive) ||
       (fullScreenLeaseRef.current && keyboardVisible));
+
+  // the last step seen with the keyboard down, one that comes back up in it is that step's own
+  const loweredGenerationRef = useRef<number | undefined>(undefined);
+
+  if (!keyboardVisible) {
+    loweredGenerationRef.current = transitionGeneration;
+  }
 
   keyboardIntentRef.current = {
     rootTrayId,
@@ -215,7 +231,11 @@ export const useSheetTrayKeyboard = ({
   return {
     stickyEnabled,
     // the keyboard is on its way out with the step that owned it
-    leavingKeyboard: stickyEnabled && !targetOwnsKeyboard,
+    leavingKeyboard:
+      stickyEnabled &&
+      (!targetOwnsKeyboard ||
+        (stepLeavesKeyboard &&
+          loweredGenerationRef.current !== transitionGeneration)),
     fullScreenFooterFollows,
   };
 };

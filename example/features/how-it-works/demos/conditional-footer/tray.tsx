@@ -122,7 +122,7 @@ export const ConditionalFooterTray = () => {
             </Copy>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action label="See Extras" />
         </Tray.Footer>
       </Tray.Step>
@@ -150,7 +150,7 @@ export const ConditionalFooterTray = () => {
             </Options>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action label="Continue" />
         </Tray.Footer>
       </Tray.Step>
@@ -184,7 +184,7 @@ export const ConditionalFooterTray = () => {
             </Group>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <FinishAction label="Book It" />
         </Tray.Footer>
       </Tray.Step>

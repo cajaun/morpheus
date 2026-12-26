@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Pressable, type ScrollView, Text, View } from "react-native";
 import { useTrayTheme } from "@/features/how-it-works/theme";
 import { trayDemoText } from "@/shared/theme/tokens";
 import { tick } from "./haptics";
@@ -15,6 +15,17 @@ export const LIST_CONTENT_STYLE = {
   gap: 0,
   paddingHorizontal: LIST_BLEED,
   paddingTop: 10,
+};
+
+// new results start at the top, wherever the list was scrolled to
+export const useTopOnSearch = (query: string) => {
+  const scrollRef = useRef<ScrollView>(null);
+
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [query]);
+
+  return scrollRef;
 };
 
 // one line of a long list, a lead on the left and a check on the right

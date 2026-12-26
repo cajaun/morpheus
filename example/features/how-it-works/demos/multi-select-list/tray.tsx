@@ -97,7 +97,7 @@ export const MultiSelectListTray = () => {
             ))}
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action
             label={
               selected.length === 0
@@ -128,7 +128,7 @@ export const MultiSelectListTray = () => {
             ))}
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <FinishAction label="Done" />
         </Tray.Footer>
       </Tray.Step>

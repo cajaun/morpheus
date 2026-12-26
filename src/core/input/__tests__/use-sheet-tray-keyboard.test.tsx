@@ -172,4 +172,37 @@ describe("useSheetTrayKeyboard on a fullscreen keyboard step", () => {
     // the keyboard belongs to the nested tray
     expect(latest.fullScreenFooterFollows).toBe(false);
   });
+
+  it("treats the keyboard as leaving until it is down, even on a step that may bring one up", () => {
+    const seen: boolean[] = [];
+    const Leaving = (props: Params) => {
+      seen.push(useSheetTrayKeyboard(props).leavingKeyboard);
+      return null;
+    };
+    const step = {
+      visible: true,
+      keyboardAware: true,
+      targetKeyboardAware: false,
+      sheetStepTransition: true,
+      stepLeavesKeyboard: true,
+      transitionGeneration: 5,
+    };
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = TestRenderer.create(<Leaving {...step} />);
+    });
+    expect(seen.at(-1)).toBe(true);
+
+    try {
+      mockKeyboardVisible = false;
+      act(() => renderer.update(<Leaving {...step} />));
+      expect(seen.at(-1)).toBe(false);
+      // the search is tapped
+      mockKeyboardVisible = true;
+      act(() => renderer.update(<Leaving {...step} />));
+      expect(seen.at(-1)).toBe(false);
+    } finally {
+      mockKeyboardVisible = true;
+    }
+  });
 });

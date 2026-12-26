@@ -17,13 +17,16 @@ export const resolveTrayPresentationEndpoint = ({
   entry,
   registration,
   resolvedStepOptions,
+  keyboardVisible = false,
 }: {
   entry: TrayStackEntry | undefined;
   registration: TrayRegistration | undefined;
   resolvedStepOptions?: Pick<
     ResolvedTrayStepOptions,
-    "fullScreen" | "keyboardAware" | "contentTransition"
+    "fullScreen" | "keyboardAware" | "keyboardOnFocus" | "contentTransition"
   >;
+  // for the step being left, a step on its way in starts without one it only brings up on a tap
+  keyboardVisible?: boolean;
 }): TrayPresentationEndpoint | null => {
   if (!entry || !registration) {
     return null;
@@ -47,7 +50,9 @@ export const resolveTrayPresentationEndpoint = ({
     stepKey: step.key,
     pageIndex,
     mode: stepOptions.fullScreen ? "fullScreen" : "sheet",
-    keyboardAware: stepOptions.keyboardAware,
+    keyboardAware:
+      stepOptions.keyboardAware &&
+      (!stepOptions.keyboardOnFocus || keyboardVisible),
     ...(stepOptions.contentTransition === "slide"
       ? { contentTransition: "slide" as const }
       : undefined),

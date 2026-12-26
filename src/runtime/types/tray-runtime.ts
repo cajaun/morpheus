@@ -29,7 +29,8 @@ export type TrayStepOptions = {
   scale?: boolean;
   /** how this step's content arrives, fade by default, slide moves it in from the side and going back slides it out again */
   contentTransition?: TrayContentTransition;
-  keyboardAware?: boolean;
+  /** the tray moves with the keyboard on this step, true for one that brings it up as it opens, "onFocus" for one whose field waits for a tap, like a search over a list */
+  keyboardAware?: boolean | "onFocus";
   fullScreen?: boolean;
   shouldScaleBackground?: boolean;
   fullScreenBackgroundScale?: number;
@@ -97,6 +98,8 @@ export type ResolvedTrayStepOptions = {
   scale: boolean;
   contentTransition?: TrayContentTransition;
   keyboardAware: boolean;
+  // the keyboard only comes once a field is tapped
+  keyboardOnFocus: boolean;
   fullScreen: boolean;
   shouldScaleBackground: boolean;
   fullScreenBackgroundScale: number;
@@ -156,6 +159,7 @@ export type TrayRuntimeStore = {
   transitions: TrayTransitionLifecycle;
   setDependencies: (params: {
     anticipateKeyboard: () => void;
+    isKeyboardVisible?: () => boolean;
     dismissFocusedInputs: (trayId?: string | null) => void | Promise<void>;
     registerFocusable: TrayHostActionsValue["registerFocusable"];
   }) => void;

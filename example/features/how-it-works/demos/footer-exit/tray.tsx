@@ -62,7 +62,7 @@ export const FooterExitTray = () => {
             </Copy>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action label="See Details" />
         </Tray.Footer>
       </Tray.Step>
@@ -81,7 +81,7 @@ export const FooterExitTray = () => {
             </Group>
           </Tray.Section>
         </Tray.Body>
-        <Tray.Footer exit="withContent">
+        <Tray.Footer>
           <Action label="Get My Parcel" />
         </Tray.Footer>
       </Tray.Step>

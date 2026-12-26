@@ -34,7 +34,7 @@ export type TrayPresentationEndpoint = {
   readonly stepKey: string;
   readonly pageIndex?: number;
   readonly mode: TrayPresentationMode;
-  /** whether this endpoint keeps the sheet attached to the software keyboard */
+  /** whether the software keyboard is up at this endpoint */
   readonly keyboardAware?: boolean;
   /** set when this step slides in from the side instead of fading */
   readonly contentTransition?: "slide";

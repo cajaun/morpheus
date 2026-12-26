@@ -6,6 +6,7 @@ import {
   StyleProp,
   ViewStyle,
   type ColorValue,
+  type ScrollView,
 } from "react-native";
 import {
   TRAY_FOOTER_PADDING_TOP,
@@ -28,6 +29,8 @@ type TraySectionProps = {
   maxHeightRatio?: number;
   // the color scrolled content dissolves into at the top edge, the step's footer color by default
   fadeColor?: ColorValue;
+  // the scroll view of a scrollable section
+  scrollRef?: React.Ref<ScrollView>;
 
   style?: StyleProp<ViewStyle>;
   className?: string;
@@ -89,6 +92,7 @@ export const TraySection: React.FC<TraySectionProps> = ({
   maxHeight,
   maxHeightRatio,
   fadeColor,
+  scrollRef,
 
   style,
   className,
@@ -156,6 +160,7 @@ export const TraySection: React.FC<TraySectionProps> = ({
           ]}
           className={contentClassName}
           fadeColor={fadeColor ?? footerColor}
+          scrollRef={scrollRef}
         >
           {contentChildren}
         </TrayScrollView>

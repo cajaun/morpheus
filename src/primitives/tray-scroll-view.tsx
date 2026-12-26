@@ -1,4 +1,9 @@
-import React, { useCallback, useContext, useRef } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import {
   Platform,
   ScrollView,
@@ -24,16 +29,18 @@ export const TrayScrollView = ({
   contentContainerStyle,
   className,
   fadeColor,
+  scrollRef: forwardedRef,
   children,
 }: {
   style: StyleProp<ViewStyle>;
   contentContainerStyle: StyleProp<ViewStyle>;
   className?: string;
   fadeColor?: ColorValue;
+  scrollRef?: React.Ref<ScrollView>;
   children: React.ReactNode;
 }) => {
   const overlap = useContext(TrayKeyboardOverlapContext);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollRef = useRef<ScrollView>(null);
   const offsetRef = useRef(0);
   const viewportRef = useRef(0);
   const contentRef = useRef(0);
@@ -66,14 +73,20 @@ export const TrayScrollView = ({
     contentRef.current = height;
   }, []);
 
-  // the room under the last row goes away with the keyboard, a list resting in it comes back to its end
-  useProfiledTrayEffect("primitives/tray-scroll-view#1", () => {
-    const end = Math.max(0, contentRef.current - viewportRef.current);
+  useImperativeHandle(forwardedRef, () => scrollRef.current!, []);
 
-    if (overlap === 0 && offsetRef.current > end + 1) {
-      scrollRef.current?.scrollTo({ y: end, animated: true });
-    }
-  }, [overlap]);
+  // the room under the last row goes away with the keyboard, a list resting in it comes back to its end
+  useProfiledTrayEffect(
+    "primitives/tray-scroll-view#1",
+    () => {
+      const end = Math.max(0, contentRef.current - viewportRef.current);
+
+      if (overlap === 0 && offsetRef.current > end + 1) {
+        scrollRef.current?.scrollTo({ y: end, animated: true });
+      }
+    },
+    [overlap],
+  );
 
   return (
     <>

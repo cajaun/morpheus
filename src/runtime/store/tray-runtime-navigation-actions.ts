@@ -43,8 +43,9 @@ const shouldAnticipateKeyboard = (
   const nextOptions = resolveTrayStepOptions(nextStep.options);
 
   return (
-    !currentOptions.keyboardAware &&
+    (!currentOptions.keyboardAware || currentOptions.keyboardOnFocus) &&
     nextOptions.keyboardAware &&
+    !nextOptions.keyboardOnFocus &&
     !currentOptions.fullScreen &&
     !nextOptions.fullScreen
   );
@@ -98,6 +99,9 @@ export const createTrayRuntimeNavigationActions = (
     dropHeldNavigation,
   } = context;
 
+  const isKeyboardVisible = () =>
+    getDependencies().isKeyboardVisible?.() ?? false;
+
   // one shell clock drives a boundary, so a same-mode step change waits for it rather than snapping it to its end
   const holdForBoundary = (targetIndex: number, run: () => void) => {
     const state = getState();
@@ -136,6 +140,7 @@ export const createTrayRuntimeNavigationActions = (
         }),
         "open",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       ),
     );
   },
@@ -162,6 +167,7 @@ export const createTrayRuntimeNavigationActions = (
         }),
         "openNested",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       ),
     );
   },
@@ -186,6 +192,7 @@ export const createTrayRuntimeNavigationActions = (
         next,
         current.stack.length > 1 ? "closeNested" : "dismiss",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       );
     });
   },
@@ -226,6 +233,7 @@ export const createTrayRuntimeNavigationActions = (
           }),
           "returnToShell",
           allocateTransitionGeneration(),
+          isKeyboardVisible(),
         );
       });
       return;
@@ -248,6 +256,7 @@ export const createTrayRuntimeNavigationActions = (
         next,
         current.stack.length > 1 ? "closeNested" : "dismiss",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       );
     });
   },
@@ -294,6 +303,7 @@ export const createTrayRuntimeNavigationActions = (
         }),
         "nextStep",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       );
     });
   },
@@ -333,6 +343,7 @@ export const createTrayRuntimeNavigationActions = (
         }),
         "previousStep",
         allocateTransitionGeneration(),
+        isKeyboardVisible(),
       );
     });
   },
