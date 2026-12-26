@@ -21,6 +21,8 @@ export type TrayKeyboardKeptLift = {
   // the clock moves the sheet by the difference and the last value stays
   from: number;
   to: number;
+  // a tall sheet rises less than its clip
+  clipTo: number;
 };
 
 export const TrayKeyboardKeptLiftContext =

@@ -1,9 +1,10 @@
 // a step between a fullscreen page and a sheet that both type
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 
+const mockKeyboardVisible = { current: true };
 const mockListeners: Record<string, (event: { height: number }) => void> = {};
 
 jest.mock("react-native-reanimated", () => {
@@ -27,7 +28,7 @@ jest.mock("react-native-keyboard-controller", () => {
   return {
     keyboard: { height, progress },
     useKeyboardAnimation: () => ({ height, progress }),
-    KeyboardController: { isVisible: () => true },
+    KeyboardController: { isVisible: () => mockKeyboardVisible.current },
     KeyboardEvents: {
       addListener: (
         name: string,
@@ -46,6 +47,7 @@ jest.mock("react-native-safe-area-context", () => ({
 /* eslint-disable import/first */
 import { Animated } from "react-native";
 import * as KeyboardMock from "react-native-keyboard-controller";
+import { SCREEN_HEIGHT } from "../../constants";
 import {
   NO_KEYBOARD_BOUNDARY,
   NO_KEYBOARD_BOUNDARY_FULL_SCREEN,
@@ -58,6 +60,7 @@ import {
 import {
   TrayKeyboardFitFooterBacking,
   TrayKeyboardFitSheet,
+  TrayKeyboardSheetContext,
 } from "../keyboard-fit";
 import {
   type TrayKeyboardStepHold,
@@ -98,6 +101,14 @@ const HOLD = {
 };
 
 type Mode = "page" | "sheet";
+
+let reportSheetHeight: (height: number) => void = () => {};
+const Sheet = () => {
+  reportSheetHeight = React.useContext(
+    TrayKeyboardSheetContext,
+  )!.reportSheetHeight;
+  return <View testID="sheet" />;
+};
 
 const createTray = (first: Mode) => {
   let mode = first;
@@ -143,7 +154,7 @@ const createTray = (first: Mode) => {
               >
                 <TrayKeyboardStickyRegion capable enabled={!page && !moving}>
                   <TrayKeyboardFitSheet>
-                    <View testID="sheet" />
+                    <Sheet />
                     <TrayKeyboardFitFooterBacking>
                       <TrayFooterKeyboardRegion>
                         <View testID="backing" />
@@ -357,6 +368,69 @@ describe("a fullscreen boundary with the keyboard up at both ends", () => {
     HOLD.moving = false;
     tray.land();
     expect(tray.look().sheet).toBeCloseTo(-LIFT);
+  });
+
+  describe("with a sheet that reaches behind the keyboard", () => {
+    const ROOM = 24;
+    const goTall = (first: Mode) => {
+      const tray = start(first);
+      mockKeyboardVisible.current = false;
+      act(() => reportSheetHeight(SCREEN_HEIGHT - 8 - 68 - ROOM));
+      mockKeyboardVisible.current = true;
+      tray.redraw();
+      HOLD.moving = true;
+      HOLD.clipGlideRef.current!.value.setValue(
+        HOLD.clipGlideRef.current!.to,
+      );
+      tray.redraw();
+      return tray;
+    };
+
+    afterEach(() => {
+      HOLD.moving = false;
+      mockKeyboardVisible.current = true;
+    });
+
+    it("opens the bottom edge from where the keyboard held it", () => {
+      const tray = goTall("sheet");
+      expect(tray.clipOf()).toBeCloseTo(-LIFT);
+      expect(tray.look().sheet).toBeCloseTo(-ROOM);
+
+      tray.go("page");
+      expect(tray.switches()).toBe(1);
+      expect(tray.clipOf()).toBeCloseTo(-LIFT);
+      expect(tray.look().sheet).toBeCloseTo(-ROOM);
+
+      const { to, value } = HOLD.clipGlideRef.current!;
+      [0.3, 0.8, 1].forEach((share) => {
+        act(() => value.setValue(to * share));
+        tray.redraw();
+        expect(tray.clipOf()).toBeCloseTo(-LIFT * (1 - share));
+      });
+      tray.land();
+      expect(tray.clipOf()).toBeCloseTo(0);
+    });
+
+    it("brings the bottom edge back up from the screen's", () => {
+      const tray = goTall("sheet");
+      tray.go("page");
+      HOLD.clipGlideRef.current!.value.setValue(
+        HOLD.clipGlideRef.current!.to,
+      );
+      tray.land();
+
+      tray.go("sheet");
+      expect(tray.clipOf()).toBeCloseTo(0);
+      expect(tray.look().sheet).toBeCloseTo(0);
+
+      const { to, value } = HOLD.clipGlideRef.current!;
+      const from = (value as unknown as { __getValue: () => number }).__getValue();
+      [0.3, 1].forEach((share) => {
+        act(() => value.setValue(from + (to - from) * share));
+        tray.redraw();
+        expect(tray.clipOf()).toBeCloseTo(-LIFT * share);
+      });
+    });
   });
 
   it("switches the sheet, the footer and what is taken back in one write", () => {

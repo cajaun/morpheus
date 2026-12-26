@@ -76,7 +76,7 @@ export const useTrayKeyboardLiftNodes = ({
       ? RNAnimated.add(
           nodes.clipDrop,
           RNAnimated.subtract(
-            liftSwitch.kept as RNAnimated.AnimatedInterpolation<number>,
+            liftSwitch.clipKept as RNAnimated.AnimatedInterpolation<number>,
             clipKept,
           ),
         )

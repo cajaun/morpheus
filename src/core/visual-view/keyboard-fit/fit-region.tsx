@@ -97,7 +97,7 @@ export const TrayKeyboardFitRegion = ({
     "core/visual-view/keyboard-fit#6",
     () => {
       if (clipGlideRef) {
-        clipGlideRef.current = { value: clipKept, to: keptLift.to };
+        clipGlideRef.current = { value: clipKept, to: keptLift.clipTo };
       }
 
       if (glide && keptLift.from !== keptLift.to) {
@@ -114,10 +114,10 @@ export const TrayKeyboardFitRegion = ({
     () => {
       // a tray closing on the keyboard keeps its place and catches up if it opens again
       if (!heldRef.current) {
-        liftSwitch?.set(liftMode, keptLift.to);
+        liftSwitch?.set(liftMode, keptLift.to, keptLift.clipTo);
       }
     },
-    [keptLift.to, liftMode, liftSwitch, visible],
+    [keptLift.clipTo, keptLift.to, liftMode, liftSwitch, visible],
   );
 
   // cuts the sheet along the raised bottom edge
