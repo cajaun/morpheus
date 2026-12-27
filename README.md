@@ -4,7 +4,7 @@ Morpheus is a dynamic tray library for React Native and Expo. You write the step
 
 Read the documentation at [morpheus.cajaun.com](https://morpheus.cajaun.com), with a clip for each part of the library.
 
-https://github.com/user-attachments/assets/aa49c08d-9cb2-44d3-97d9-a939df2117da
+https://github.com/user-attachments/assets/ce32677e-d99a-48f2-be6b-0ff3ab75220a
 
 ## Installation
 
@@ -154,7 +154,7 @@ const index = useTrayNavigationState((state) => state.index);
 
 ## Footers
 
-https://github.com/user-attachments/assets/56eb08dc-2227-4e96-a276-db85f9d8b149
+https://github.com/user-attachments/assets/f57603d8-b3bd-4e93-96c2-cfb3e8161c57
 
 Put a `Tray.Footer` inside a step, after its content. Morpheus pins it to the bottom of the tray and leaves room for it.
 
@@ -181,7 +181,7 @@ You can fix a section's height with `maxHeight` or `maxHeightRatio`. Give your o
 
 ## Keyboard
 
-https://github.com/user-attachments/assets/4b629ed4-88ee-4e73-86c8-10c5ad814f3b
+https://github.com/user-attachments/assets/b974feff-2cd6-44d4-8b2b-ac870a20b919
 
 Set `keyboardAware` in a step's `options`:
 
@@ -204,7 +204,7 @@ Use `Tray.TextInput` for your fields. It takes the step's `keyboardType` unless 
 
 The tray rises with the keyboard and keeps its footer above it. A tray too tall for that space rises to 21pt below the safe area, and its scrollable section gets shorter.
 
-https://github.com/user-attachments/assets/4c0909de-5fc4-4e4f-a3d9-0f5a3546b152
+https://github.com/user-attachments/assets/d23d08b9-5036-4b74-9751-e8f1e383da66
 
 ## Fullscreen and pages
 
