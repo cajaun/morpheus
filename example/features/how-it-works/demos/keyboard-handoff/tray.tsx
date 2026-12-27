@@ -1,42 +1,37 @@
-import { useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { Tray, useTrayNavigation } from "react-native-morpheus";
 import { Action } from "@/shared/tray/actions";
-import { CodeField } from "@/shared/tray/code-field/code-field";
 import { Field } from "@/shared/tray/fields";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading, Note } from "@/shared/tray/text";
-import { Flag, FlagNote } from "@/features/how-it-works/parcel/flag";
+import { Flag } from "@/features/how-it-works/parcel/flag";
 import { NotificationCard } from "@/features/how-it-works/parcel/notification-card";
 import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
-import { buzzError } from "@/shared/tray/haptics";
 import { DemoTrigger } from "@/shared/demo/demo-trigger";
-
-const CODE = "482160";
+import { CodeEntry, type CodeEntryRef } from "./code-entry";
 
 const ConfirmAction = ({
-  code,
-  onReject,
+  entry,
 }: {
-  code: string;
-  onReject: () => void;
+  entry: RefObject<CodeEntryRef | null>;
 }) => {
   const { close } = useTrayNavigation();
 
-  return <Action label="Confirm" onPress={code === CODE ? close : onReject} />;
+  return (
+    <Action
+      label="Confirm"
+      onPress={() => {
+        if (entry.current?.confirm()) {
+          close();
+        }
+      }}
+    />
+  );
 };
 
 export const KeyboardHandoffTray = () => {
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [rejections, setRejections] = useState(0);
-  const [rejected, setRejected] = useState(false);
-
-  const reject = () => {
-    buzzError();
-    setCode("");
-    setRejected(true);
-    setRejections((count) => count + 1);
-  };
+  const entry = useRef<CodeEntryRef>(null);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
@@ -94,29 +89,11 @@ export const KeyboardHandoffTray = () => {
         <StepHeader title="Enter Code" back />
         <Tray.Body>
           <Tray.Section>
-            <CodeField
-              value={code}
-              onChange={(next) => {
-                setCode(next);
-                setRejected(false);
-              }}
-              onFilled={() => {
-                if (code !== CODE) {
-                  reject();
-                }
-              }}
-              rejected={rejected}
-              rejections={rejections}
-            />
-            <FlagNote code="jm" tone={rejected ? "error" : "muted"}>
-              {rejected
-                ? "That's not the one. Try 482 160."
-                : `Sent to ${phone.trim() || "your phone"}. It's 482 160.`}
-            </FlagNote>
+            <CodeEntry ref={entry} phone={phone} />
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>
-          <ConfirmAction code={code} onReject={reject} />
+          <ConfirmAction entry={entry} />
         </Tray.Footer>
       </Tray.Step>
     </Tray.Root>

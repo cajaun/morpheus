@@ -1,3 +1,4 @@
+import { scheduleOnRN } from "react-native-worklets";
 import { TRAY_KEYBOARD_CURVE_DURATION } from "../constants";
 import { TRAY_KEYBOARD_FOLLOW_MAX_MS } from "./with-tray-keyboard-follow";
 import type {
@@ -34,6 +35,36 @@ export const isTrayKeyboardHoldSettled = (
     (Math.abs(hold.offset.value + hold.compensation.value) < 0.001 &&
       hold.journey.turnedTo.value < 0)
   );
+};
+
+// every value here cancels another so the sheet stays while native does the same on its side
+export const foldTrayKeyboardOffsets = (
+  hold: TrayKeyboardLayoutHold,
+  kept: number,
+  roomBack: number,
+  onFolded: (folded: boolean, kept: number, roomBack: number) => void,
+) => {
+  "worklet";
+
+  // a move that has begun goes by the offset it found
+  const rests =
+    isTrayKeyboardHoldSettled(hold) && hold.journey.unfinished.value !== 1;
+
+  if (rests) {
+    hold.offset.value += kept + roomBack;
+    hold.compensation.value -= kept + roomBack;
+
+    if (hold.keptBase) {
+      hold.keptBase.value += kept;
+    }
+
+    if (hold.room) {
+      hold.room.from.value -= roomBack;
+      hold.room.to.value -= roomBack;
+    }
+  }
+
+  scheduleOnRN(onFolded, rests, kept, roomBack);
 };
 
 // null when the boundary has its own frame

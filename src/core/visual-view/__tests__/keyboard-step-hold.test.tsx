@@ -83,14 +83,17 @@ describe("keyboard step hold", () => {
     const test = setup();
     expect(test.hold.context.moving).toBe(true);
     test.hold.aim(1, 208, undefined, () => {});
-    act(() => test.hold.keyboardLanded());
+    act(() => test.hold.keyboardLanded(1));
     expect(test.hold.context.moving).toBe(true);
     act(() => test.hold.layout.onSettled(208, 0));
     expect(test.hold.context.moving).toBe(false);
     expect(test.valueOf(test.hold.context.down)).toBe(208);
     test.step(2);
     expect(test.hold.context.moving).toBe(true);
-    act(() => test.hold.keyboardLanded());
+    // the step before reports its keyboard late
+    act(() => test.hold.keyboardLanded(1));
+    expect(test.hold.context.moving).toBe(true);
+    act(() => test.hold.keyboardLanded(2));
     expect(test.hold.context.moving).toBe(false);
   });
 

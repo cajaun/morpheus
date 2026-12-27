@@ -1,31 +1,38 @@
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import type { KeyboardTypeOptions, TextInputProps } from "react-native";
 import { Tray, type TrayTextInputRef } from "react-native-morpheus";
 import { Field } from "@/shared/tray/fields";
 
-export type AddressField = {
+const FORM_STYLE = { gap: 10, paddingTop: 22 } as const;
+
+export type FormField = {
   key: string;
   placeholder: string;
   capitalize?: TextInputProps["autoCapitalize"];
   keyboard?: KeyboardTypeOptions;
 };
 
-export const AddressForm = <Fields extends readonly AddressField[]>({
+export const FieldForm = <Fields extends readonly FormField[]>({
   fields,
-  address,
+  values,
   onChange,
+  scrollable = false,
+  children,
 }: {
   fields: Fields;
-  address: Partial<Record<Fields[number]["key"], string>>;
+  values: Partial<Record<Fields[number]["key"], string>>;
   onChange: (key: Fields[number]["key"], text: string) => void;
+  scrollable?: boolean;
+  children?: ReactNode;
 }) => {
   const inputs = useRef<(TrayTextInputRef | null)[]>([]);
 
   return (
     <Tray.Body>
       <Tray.Section
-        scrollable
-        contentContainerStyle={{ gap: 10, paddingTop: 22 }}
+        scrollable={scrollable}
+        style={scrollable ? undefined : FORM_STYLE}
+        contentContainerStyle={FORM_STYLE}
       >
         {fields.map((field, index) => {
           const isLast = index === fields.length - 1;
@@ -45,10 +52,11 @@ export const AddressForm = <Fields extends readonly AddressField[]>({
               placeholder={field.placeholder}
               returnKeyType={isLast ? "done" : "next"}
               submitBehavior={isLast ? "blurAndSubmit" : "submit"}
-              value={address[key] ?? ""}
+              value={values[key] ?? ""}
             />
           );
         })}
+        {children}
       </Tray.Section>
     </Tray.Body>
   );

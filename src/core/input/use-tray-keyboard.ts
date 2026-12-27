@@ -38,8 +38,25 @@ export const useTrayKeyboard = () => {
     return KeyboardController.dismiss();
   }, []);
 
+  // the controller counts the keyboard as visible until long after it has left the screen
+  const keyboardLeavingRef = useRef(false);
+
+  useProfiledTrayEffect("core/input/use-tray-keyboard#4", () => {
+    const show = KeyboardEvents.addListener("keyboardWillShow", () => {
+      keyboardLeavingRef.current = false;
+    });
+    const hide = KeyboardEvents.addListener("keyboardWillHide", () => {
+      keyboardLeavingRef.current = true;
+    });
+
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
   const isKeyboardVisible = useCallback(
-    () => KeyboardController.isVisible(),
+    () => KeyboardController.isVisible() && !keyboardLeavingRef.current,
     [],
   );
 

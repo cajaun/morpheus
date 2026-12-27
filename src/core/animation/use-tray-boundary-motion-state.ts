@@ -277,8 +277,13 @@ export const useTrayBoundaryMotionState = ({
     contentCommittedGeneration !== undefined &&
     shouldBoundaryWaitForContentCommit(transitionContract);
 
+  const shellReady =
+    !fullScreenChanged ||
+    (boundaryGeometryReady && presentationFullScreen === entersFullScreen);
+
   useBoundaryClockStart({
     boundaryActive,
+    shellReady,
     morphStartedGeneration,
     morphProgress,
     transitionStartedGeneration,

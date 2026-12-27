@@ -28,6 +28,8 @@ export type TrayKeyboardLayoutHold = {
     shiftGeneration: SharedValue<number>;
   };
   room?: TrayKeyboardRoomShift;
+  // how much of the kept lift the offset has already
+  keptBase?: SharedValue<number>;
   onSettled: (offset: number, contentOffset: number) => void;
   // the offsets stay as they are until the keyboard has landed
   onTurned: (offset: number, contentOffset: number) => void;

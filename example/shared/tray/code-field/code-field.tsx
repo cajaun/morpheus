@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
 import { Tray } from "react-native-morpheus";
 import Animated, {
@@ -44,7 +44,7 @@ export const CodeField = ({
   const position = useSharedValue(target);
   const shake = useSharedValue(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     position.value = withSpring(target, SPRING);
   }, [position, target]);
 

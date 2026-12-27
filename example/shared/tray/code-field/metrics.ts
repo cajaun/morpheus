@@ -20,8 +20,6 @@ export const RISE = 25;
 
 export const FADE = { duration: 180, easing: Easing.bezier(0, 0, 0.58, 1) };
 
-export const PLACEHOLDER_OUT = { ...FADE, duration: 100 };
-
 export const SHAKE = [-4, 3, -2, 0] as const;
 
 export const SHAKE_SWING = { duration: 85, easing: Easing.inOut(Easing.quad) };

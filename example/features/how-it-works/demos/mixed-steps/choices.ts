@@ -15,31 +15,27 @@ export const RECIPIENTS: Record<
   {
     place: Place;
     name: string;
+    email: string;
     street: string;
-    apartment: string;
-    postcode: string;
   }
 > = {
   ca: {
     place: TORONTO,
     name: "Justin Brown",
+    email: "justin@example.com",
     street: "220 Queen Street West",
-    apartment: "Apartment 4",
-    postcode: "M5V 1Z4",
   },
   jp: {
     place: TOKYO,
     name: "Yuki Tanaka",
+    email: "yuki@example.com",
     street: "2-11-3 Meguro",
-    apartment: "Room 502",
-    postcode: "153-0063",
   },
   pt: {
     place: LISBON,
     name: "Ana Costa",
+    email: "ana@example.com",
     street: "Rua Augusta 58",
-    apartment: "Third floor",
-    postcode: "1100-053",
   },
 };
 

@@ -43,6 +43,7 @@ export type TrayKeyboardHoldSheet = {
 // the shell starts the clock so frame and footer and content share one timestamp
 export const useBoundaryClockStart = ({
   boundaryActive,
+  shellReady = true,
   morphStartedGeneration,
   morphProgress,
   transitionStartedGeneration,
@@ -64,6 +65,8 @@ export const useBoundaryClockStart = ({
   onTransitionComplete,
 }: {
   boundaryActive: SharedValue<boolean>;
+  // false in the renders before the shell has its new mode and frame
+  shellReady?: boolean;
   morphStartedGeneration: SharedValue<number>;
   morphProgress: SharedValue<number>;
   transitionStartedGeneration: SharedValue<number>;
@@ -90,7 +93,8 @@ export const useBoundaryClockStart = ({
 }) => {
   useAnimatedReaction(
     () => ({
-      active: boundaryActive.value,
+      // an earlier render still listens when the boundary turns active and would start without the frame
+      active: shellReady && boundaryActive.value,
       startedGeneration: transitionStartedGeneration.value,
       completedGeneration: transitionCompletedGeneration.value,
       contentCommitted:
@@ -360,6 +364,7 @@ export const useBoundaryClockStart = ({
       onTransitionComplete,
       onTransitionStart,
       safeAreaTop,
+      shellReady,
       transitionCompletedGeneration,
       transitionGeneration,
       transitionLayoutStartedGeneration,

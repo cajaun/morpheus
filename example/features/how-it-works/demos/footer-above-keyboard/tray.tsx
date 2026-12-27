@@ -9,7 +9,7 @@ import { Field } from "@/shared/tray/fields";
 import { Group, Row } from "@/shared/tray/group";
 import { Option, Options } from "@/shared/tray/option";
 import { StepHeader } from "@/shared/tray/step-header";
-import { Note } from "@/shared/tray/text";
+import { Copy, Heading, Note } from "@/shared/tray/text";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
 import { CountryOptions } from "@/features/how-it-works/parcel/country-options";
 import { Flag, FlagBadge } from "@/features/how-it-works/parcel/flag";
@@ -24,6 +24,7 @@ const LABELS = [
   "Review",
   "Book It",
   "Send Link",
+  "Done",
 ] as const;
 
 const PEOPLE = {
@@ -74,6 +75,8 @@ export const FooterAboveKeyboardTray = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const person = PEOPLE[country];
+  const [firstName] = person.name.toLowerCase().split(" ");
+  const exampleEmail = `${firstName}@example.com`;
   const speeds = speedsTo(country);
   const speed = speeds[speedIndex]!;
 
@@ -160,12 +163,27 @@ export const FooterAboveKeyboardTray = () => {
               autoFocus
               lead={<Flag code={country} size={26} />}
               onChangeText={setEmail}
-              placeholder={`${person.name.split(" ")[0]!.toLowerCase()}@example.com`}
+              placeholder={exampleEmail}
               value={email}
             />
             <Note>
               They get a link that shows where it is, without the price.
             </Note>
+          </Tray.Section>
+        </Tray.Body>
+      </Tray.Step>
+
+      <Tray.Step key="sent">
+        <StepHeader title="Link Sent" />
+        <Tray.Body>
+          <Tray.Section>
+            <FlagBadge code={country} icon="link" />
+            <Heading>They can follow it now</Heading>
+            <Copy>The link works until the parcel is at the door.</Copy>
+            <Group>
+              <Row label="Sent to" value={email.trim() || exampleEmail} />
+              <Row label="At the door" value={`In ${inDays(speed.days)}`} />
+            </Group>
           </Tray.Section>
         </Tray.Body>
       </Tray.Step>

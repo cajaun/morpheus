@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Tray } from "react-native-morpheus";
 import { countryOf, inDays } from "@/features/how-it-works/parcel/countries";
 import { CountryInfo } from "@/features/how-it-works/parcel/country-info";
@@ -8,6 +8,7 @@ import { DemoTrigger } from "@/shared/demo/demo-trigger";
 import { Action, FinishAction } from "@/shared/tray/actions";
 import { Field } from "@/shared/tray/fields";
 import { Group, Row } from "@/shared/tray/group";
+import { OnShow } from "@/shared/tray/on-show";
 import { PagesAction } from "@/shared/tray/pages-action";
 import { ScreenHeader } from "@/shared/tray/screen-header";
 import { StepHeader } from "@/shared/tray/step-header";
@@ -19,7 +20,6 @@ import {
   KEYBOARD_ON_FOCUS,
   useTrayStepOptions,
 } from "@/shared/tray/theme";
-import { type Address, AddressBody } from "./address-body";
 import { BackToBoxAction, BoxBody, SizesAction, SizesBody } from "./box-steps";
 import {
   type Box,
@@ -29,21 +29,23 @@ import {
   RECIPIENTS,
 } from "./choices";
 import { DetailsPages, REVIEW_PAGE } from "./details-pages";
+import { type Recipient, RecipientBody } from "./recipient-body";
 
 const MESSAGE_PAGE = 0;
 
 export const MixedStepsTray = () => {
   const [destination, setDestination] = useState<Destination>("ca");
   const [box, setBox] = useState<Box>(BOXES[0]);
-  const [typedName, setTypedName] = useState("");
-  const [address, setAddress] = useState<Address>({});
+  const [recipient, setRecipient] = useState<Recipient>({});
+  const [address, setAddress] = useState("");
   const [message, setMessage] = useState("");
   const [label, setLabel] = useState("");
   const [detailsPage, setDetailsPage] = useState(MESSAGE_PAGE);
-  const recipient = RECIPIENTS[destination];
+  const { name: exampleName, place, street } = RECIPIENTS[destination];
   const { days, price } = countryOf(destination);
-  const name = typedName.trim() || recipient.name;
+  const name = recipient.name?.trim() || exampleName;
   const typesOnPage = detailsPage === MESSAGE_PAGE;
+  const showMessage = useCallback(() => setDetailsPage(MESSAGE_PAGE), []);
 
   return (
     <Tray.Root stepOptions={useTrayStepOptions()}>
@@ -78,19 +80,13 @@ export const MixedStepsTray = () => {
         options={{ ...KEYBOARD, keyboardType: "default" }}
       >
         <StepHeader title="Recipient" back />
-        <Tray.Body>
-          <Tray.Section>
-            <Field
-              autoCapitalize="words"
-              autoFocus
-              lead={<Flag code={destination} size={26} />}
-              onChangeText={setTypedName}
-              placeholder={recipient.name}
-              value={typedName}
-            />
-            <Note>The courier checks it against their ID.</Note>
-          </Tray.Section>
-        </Tray.Body>
+        <RecipientBody
+          destination={destination}
+          recipient={recipient}
+          onChange={(key, text) =>
+            setRecipient((current) => ({ ...current, [key]: text }))
+          }
+        />
         <Tray.Footer>
           <Action label="Continue" />
         </Tray.Footer>
@@ -101,14 +97,20 @@ export const MixedStepsTray = () => {
         options={{ ...KEYBOARD, keyboardType: "default" }}
       >
         <StepHeader title="Address" back />
-        <AddressBody
-          destination={destination}
-          address={address}
-          onChange={(key, text) =>
-            setAddress((current) => ({ ...current, [key]: text }))
-          }
-          onShow={() => setDetailsPage(MESSAGE_PAGE)}
-        />
+        <Tray.Body>
+          <OnShow run={showMessage} />
+          <Tray.Section>
+            <Field
+              autoCapitalize="words"
+              autoFocus
+              lead={<Flag code={destination} size={26} />}
+              onChangeText={setAddress}
+              placeholder={street}
+              value={address}
+            />
+            <Note>The courier goes to this door in {place.city}.</Note>
+          </Tray.Section>
+        </Tray.Body>
         <Tray.Footer>
           <Action label="Continue" />
         </Tray.Footer>

@@ -95,9 +95,9 @@ export const HeaderActionsTray = () => {
         <StepHeader title="Not Allowed" back />
         <Tray.Body>
           <Tray.Section>
-            <FlagBadge code={country} icon="xmark" />
-            <Heading>Leave these at home</Heading>
-            <Copy>Customs in {name} turns back a parcel with any of them.</Copy>
+            <Copy>
+              Customs in {name} turns back a parcel with any of these.
+            </Copy>
             <Perk icon="battery.100" title="Loose batteries" />
             <Perk icon="flame" title="Perfume and sprays" />
             <Perk icon="carrot" title="Fresh food and plants" />

@@ -5,9 +5,9 @@ import { Group, Row } from "@/shared/tray/group";
 import { StepHeader } from "@/shared/tray/step-header";
 import { Copy, Heading } from "@/shared/tray/text";
 import {
-  type AddressField,
-  AddressForm,
-} from "@/features/how-it-works/parcel/address-form";
+  FieldForm,
+  type FormField,
+} from "@/features/how-it-works/parcel/field-form";
 import { FlagBadge } from "@/features/how-it-works/parcel/flag";
 import { PlaceLine } from "@/features/how-it-works/parcel/place-line";
 import { KEYBOARD, useTrayStepOptions } from "@/shared/tray/theme";
@@ -25,7 +25,7 @@ const FIELDS = [
     placeholder: "Anything the courier should know",
     capitalize: "sentences",
   },
-] as const satisfies readonly AddressField[];
+] as const satisfies readonly FormField[];
 
 type Address = Partial<Record<(typeof FIELDS)[number]["key"], string>>;
 
@@ -57,9 +57,10 @@ export const ScrollableFormTray = () => {
         options={{ ...KEYBOARD, keyboardType: "default" }}
       >
         <StepHeader title="Address" back />
-        <AddressForm
+        <FieldForm
           fields={FIELDS}
-          address={address}
+          values={address}
+          scrollable
           onChange={(key, text) =>
             setAddress((current) => ({ ...current, [key]: text }))
           }

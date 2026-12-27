@@ -197,13 +197,64 @@ describe("tall sheet with the keyboard", () => {
     );
   });
 
+  it("gives a field tapped right after the last keyboard left the room of its own step", () => {
+    const tall = resolveMaxSheetHeight(47);
+    let report!: (height: number) => void;
+    let heldBack!: { __getValue: () => number };
+    const Probe = () => {
+      heldBack = useContext(TrayKeyboardHeldBackContext) as never;
+      report = useContext(TrayKeyboardSheetContext)!.reportSheetHeight;
+      return null;
+    };
+    const tree = (leaving: boolean) => (
+      <TrayKeyboardLeavingContext.Provider value={leaving}>
+        <TrayKeyboardFitRegion enabled>
+          <Probe />
+        </TrayKeyboardFitRegion>
+      </TrayKeyboardLeavingContext.Provider>
+    );
+    const move = (progress: number) => {
+      keyboard.height.setValue(-KEYBOARD * progress);
+      keyboard.progress.setValue(progress);
+    };
+    let renderer!: TestRenderer.ReactTestRenderer;
+
+    act(() => {
+      renderer = TestRenderer.create(tree(false));
+    });
+    act(() => report(330));
+    mockKeyboardVisible.current = true;
+    act(() => mockListeners.keyboardWillShow!({ height: KEYBOARD }));
+    move(1);
+
+    // a list comes in and puts the keyboard away
+    act(() => renderer.update(tree(true)));
+    act(() => report(tall));
+    expect(heldBack.__getValue()).toBe(0);
+    move(0);
+    act(() => mockListeners.keyboardWillHide!({ height: 0 }));
+
+    // its search is tapped before the keyboard is reported gone
+    act(() => renderer.update(tree(false)));
+    act(() => mockListeners.keyboardWillShow!({ height: KEYBOARD }));
+    move(1);
+
+    expect(
+      SCREEN_HEIGHT - 8 - tall - (KEYBOARD - 2) + heldBack.__getValue(),
+    ).toBeCloseTo(68);
+  });
+
   describe("on a step that keeps the keyboard up", () => {
     const tall = resolveMaxSheetHeight(47);
     const short = 330;
     const start = () => {
       const hold = {
         layout: {
-          room: { room: { value: 0 }, safeAreaTop: { value: 0 } },
+          room: {
+            room: { value: 0 },
+            change: { value: 0 },
+            safeAreaTop: { value: 0 },
+          },
         },
         roomStepRef: { current: 0 },
         roomHandlersRef: { current: null },

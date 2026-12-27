@@ -47,7 +47,8 @@ const TrayKeyboardStepCompensation = ({
           translateY: value
             ? sign *
               (value.value -
-                resolveKeptLift(lift, clock, hold) -
+                resolveKeptLift(lift, clock, hold) +
+                (hold?.keptBase?.value ?? 0) -
                 resolveTrayKeyboardRoomBack(hold?.room, clock))
             : 0,
         },

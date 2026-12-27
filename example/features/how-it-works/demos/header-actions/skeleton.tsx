@@ -42,9 +42,7 @@ export const STEPS: readonly SkeletonStep[] = [
     footer: true,
     body: (
       <>
-        <FlagBadgeShape />
-        <Heading width={198} />
-        <Lines widths={[286, 211]} />
+        <Lines widths={[286, 215]} />
         <Bullet width={128} />
         <Bullet width={165} />
         <Bullet width={178} />

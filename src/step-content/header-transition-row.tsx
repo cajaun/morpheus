@@ -24,12 +24,12 @@ import {
 } from "../core/constants";
 import { type TrayStepContentProps } from "./types";
 import { TrayStepContent } from "./step-content";
-import { useProfiledTrayEffect } from "../telemetry/tray-layout-effect-profiler";
 import {
   type TrayTitleAnchor,
   resolveTitleAnchor,
   resolveCenteredTitleOffset,
   resolveSettledTitleStartWidth,
+  resolveTitleSlide,
 } from "./header-title-motion";
 
 export type TrayHeaderTransitionRowProps = {
@@ -49,9 +49,20 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   const rowWidth = useSharedValue(0);
   const titleStartWidth = useSharedValue(0);
   const titleWidth = useSharedValue(0);
-  const previousLeftVisibleRef = useRef<boolean | null>(null);
   const centered = left != null;
-  const sourceCentered = previousLeftVisibleRef.current ?? centered;
+  const [slide, setSlide] = useState({
+    stepKey: transition.stepKey,
+    centered,
+    sourceCentered: centered,
+  });
+  // kept for the whole step because one that renders again on its way still slides from where it started
+  const nextSlide = resolveTitleSlide(slide, transition.stepKey, centered);
+
+  if (nextSlide !== slide) {
+    setSlide(nextSlide);
+  }
+
+  const { sourceCentered } = nextSlide;
   const measuredWidthsRef = useRef({ row: 0, title: 0 });
   const [mountedStepKey] = useState(transition.stepKey);
   const [anchor, setAnchor] = useState<TrayTitleAnchor>(
@@ -75,14 +86,6 @@ export const TrayHeaderTransitionRowImpl: React.FC<
   const leftIdentity = resolveHeaderActionIdentity(left);
   const rightIdentity = resolveHeaderActionIdentity(right);
   const actionTransitionKey = `${left == null ? "none" : (leftIdentity ?? "left")}:${right == null ? "none" : (rightIdentity ?? "right")}`;
-
-  useProfiledTrayEffect(
-    "step-content/header-transition-row#1",
-    () => {
-      previousLeftVisibleRef.current = centered;
-    },
-    [centered],
-  );
 
   // keep the slide's source width equal to the on-screen width when a transition settles or restarts
   useAnimatedReaction(

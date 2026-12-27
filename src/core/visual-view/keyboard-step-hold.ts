@@ -49,6 +49,8 @@ export type TrayKeyboardStepHold = {
   // the sheet reaches past its bottom edge right now
   moving: boolean;
   layout?: TrayKeyboardLayoutHold;
+  // adds to both ends of a sheet at rest
+  shift?: (amount: number) => void;
   // the clip that glides along with the shell
   clipGlideRef?: TrayClipGlideRef;
   // 0 for any step that brings no room along
@@ -119,6 +121,7 @@ export const useTrayKeyboardStepHold = (
     }),
     [roomChange, roomFrom, roomGeneration, roomSafeAreaTop, roomTo, roomValue],
   );
+  const keptBase = useSharedValue(0);
   const generation = useSharedValue(0);
   const offset = useSharedValue(0);
   const compensation = useSharedValue(0);
@@ -299,6 +302,15 @@ export const useTrayKeyboardStepHold = (
     [contentUp, settle, up],
   );
 
+  const shift = useCallback(
+    (amount: number) => {
+      offsetRef.current += amount;
+      up.setValue(offsetRef.current);
+      down.setValue(offsetRef.current);
+    },
+    [down, up],
+  );
+
   const turn = useCallback((nextOffset: number, nextContentOffset: number) => {
     offsetRef.current = nextOffset;
     contentOffsetRef.current = nextContentOffset;
@@ -315,9 +327,8 @@ export const useTrayKeyboardStepHold = (
   }, []);
 
   // a step that kept its height has nothing to land
-  const keyboardLanded = useCallback(() => {
-    if (inFlightRef.current === null) {
-      const step = stepGenerationRef.current;
+  const keyboardLanded = useCallback((step: number) => {
+    if (inFlightRef.current === null && step === stepGenerationRef.current) {
       setLanded((last) => (last.generation === step ? last : { generation: step }));
     }
   }, []);
@@ -364,6 +375,7 @@ export const useTrayKeyboardStepHold = (
         shiftGeneration: glideShiftGeneration,
       },
       room,
+      keptBase,
       onSettled: settle,
       onTurned: turn,
     }),
@@ -375,6 +387,7 @@ export const useTrayKeyboardStepHold = (
       glideShiftGeneration,
       heading,
       holdsFrame,
+      keptBase,
       rest,
       restContent,
       room,
@@ -405,11 +418,12 @@ export const useTrayKeyboardStepHold = (
       contentDown,
       moving,
       layout,
+      shift,
       clipGlideRef,
       roomStepRef,
       roomHandlersRef,
     }),
-    [compensation, contentDown, contentUp, down, layout, moving, up],
+    [compensation, contentDown, contentUp, down, layout, moving, shift, up],
   );
 
   return { layout, context, aim, glide, passed, finish, keyboardLanded };

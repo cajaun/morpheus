@@ -364,10 +364,24 @@ export const TrayKeyboardCapableVisualView = React.memo(
             );
           }
 
-          scheduleOnRN(keyboardLanded);
+          // ios reports the end so late that it can be the last step's keyboard
+          if (
+            !keyboardStays &&
+            Math.abs(event.progress - keyboardArmedTarget.value) < 0.01
+          ) {
+            scheduleOnRN(keyboardLanded, keyboardArmedGeneration.value);
+          }
         },
       },
-      [keyboardGate, keyboardHeight, keyboardLanded, layoutHold],
+      [
+        keyboardArmedGeneration,
+        keyboardArmedTarget,
+        keyboardGate,
+        keyboardHeight,
+        keyboardLanded,
+        keyboardStays,
+        layoutHold,
+      ],
     );
     const keyboard = useSheetTrayKeyboard({
       rootTrayId: props.rootTrayId,

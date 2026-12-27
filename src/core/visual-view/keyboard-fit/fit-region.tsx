@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useCallback, useContext, useRef, useState } from "react";
 import { Animated as RNAnimated } from "react-native";
 import Animated from "react-native-reanimated";
 import { useProfiledTrayLayoutEffect } from "../../../telemetry/tray-layout-effect-profiler";
@@ -27,6 +27,7 @@ import { styles, translate } from "./styles";
 import { useTrayKeyboardClipStyles } from "./use-clip-styles";
 import { useTrayKeyboardKeptLift } from "./use-kept-lift";
 import { useTrayKeyboardLiftNodes } from "./use-lift-nodes";
+import { MOST_KEPT, useTrayKeyboardOffsetFold } from "./use-offset-fold";
 import { useTrayKeyboardSheetRoom } from "./use-sheet-room";
 
 // a tall sheet keeps its size while the keyboard lifts its bottom edge and the rest is held back
@@ -52,6 +53,8 @@ export const TrayKeyboardFitRegion = ({
     room,
     roomRef,
     roomSwitch,
+    roomChangeRef,
+    roomBackRef,
     keyboardHeightRef,
     heldRef,
     tall,
@@ -78,6 +81,9 @@ export const TrayKeyboardFitRegion = ({
   });
   // the clip hangs on the sheet's lift and stays at the shell's bottom edge
   const [clipKept] = useState(() => new RNAnimated.Value(0));
+  // the parts of the two that are off the switch
+  const keptBaseRef = useRef(0);
+  const clipBaseRef = useRef(0);
   const follows = enabled || heldRef.current;
   const { heldBack, clipMoves, stepOffset, contentOffset } =
     useTrayKeyboardLiftNodes({
@@ -97,7 +103,10 @@ export const TrayKeyboardFitRegion = ({
     "core/visual-view/keyboard-fit#6",
     () => {
       if (clipGlideRef) {
-        clipGlideRef.current = { value: clipKept, to: keptLift.clipTo };
+        clipGlideRef.current = {
+          value: clipKept,
+          to: keptLift.clipTo - clipBaseRef.current,
+        };
       }
 
       if (glide && keptLift.from !== keptLift.to) {
@@ -108,16 +117,26 @@ export const TrayKeyboardFitRegion = ({
     [clipGlideRef, clipKept, glide, keptLift],
   );
 
+  const switchLift = useCallback(
+    () =>
+      liftSwitch?.set(
+        liftMode,
+        keptLift.to - keptBaseRef.current,
+        keptLift.clipTo - clipBaseRef.current,
+      ),
+    [keptLift.clipTo, keptLift.to, liftMode, liftSwitch],
+  );
+
   // the one write that switches everything
   useProfiledTrayLayoutEffect(
     "core/visual-view/keyboard-fit#7",
     () => {
       // a tray closing on the keyboard keeps its place and catches up if it opens again
       if (!heldRef.current) {
-        liftSwitch?.set(liftMode, keptLift.to, keptLift.clipTo);
+        switchLift();
       }
     },
-    [keptLift.clipTo, keptLift.to, liftMode, liftSwitch, visible],
+    [heldRef, switchLift, visible],
   );
 
   // cuts the sheet along the raised bottom edge
@@ -128,6 +147,47 @@ export const TrayKeyboardFitRegion = ({
       // with the keyboard staying up the shell brings its own bottom edge along
       !(boundary.stays && boundary.moving) &&
       (stepHold !== null || !boundary.moving));
+
+  useProfiledTrayLayoutEffect(
+    "core/visual-view/keyboard-fit#11",
+    () => {
+      if (
+        clips ||
+        heldRef.current ||
+        Math.abs(keptLift.clipTo - clipBaseRef.current) <= MOST_KEPT
+      ) {
+        return;
+      }
+
+      // the two moves around a clip that is off cancel out so both start over
+      clipBaseRef.current = keptLift.clipTo;
+
+      if (clipGlideRef?.current) {
+        clipGlideRef.current.to = 0;
+      }
+
+      clipKept.setValue(0);
+      switchLift();
+    },
+    [clipGlideRef, clipKept, clips, heldRef, keptLift.clipTo, switchLift],
+  );
+
+  useTrayKeyboardOffsetFold({
+    stepHold,
+    keptTo: keptLift.to,
+    keptBaseRef,
+    roomBackRef,
+    heldRef,
+    onFolded: useCallback(
+      (kept, roomBack) => {
+        keptBaseRef.current += kept;
+        roomBackRef.current -= roomBack;
+        switchLift();
+        roomSwitch.set(roomChangeRef.current, roomBackRef.current);
+      },
+      [roomBackRef, roomChangeRef, roomSwitch, switchLift],
+    ),
+  });
   const { clipDragStyle, contentDragStyle } = useTrayKeyboardClipStyles(
     clips,
     boundary,

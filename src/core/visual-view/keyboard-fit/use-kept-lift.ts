@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TRAY_KEYBOARD_GAP } from "../../constants";
 import type { TrayTransitionStart } from "../../transition-start";
 import type { TrayKeyboardBoundary } from "../contexts";
 import type { TrayKeyboardStepHold } from "../keyboard-step-hold";
 import type { TrayKeyboardKeptLift } from "./contexts";
+import { limitTrayKeyboardRoom } from "./sheet-room";
 
 type KeptLiftParams = {
   enabled: boolean;
@@ -23,6 +25,7 @@ export const useTrayKeyboardKeptLift = ({
   keyboardHeightRef,
   roomRef,
 }: KeptLiftParams) => {
+  const { top: safeAreaTop } = useSafeAreaInsets();
   const [keptLift, setKeptLift] = useState<TrayKeyboardKeptLift>({
     follows: enabled,
     generation: 0,
@@ -37,7 +40,12 @@ export const useTrayKeyboardKeptLift = ({
       boundary.stays && stepHold !== null && keyboardHeightRef.current > 0
         ? Math.round(keyboardHeightRef.current - TRAY_KEYBOARD_GAP)
         : 0;
-    const lifted = Math.min(raised, Math.round(roomRef.current));
+    // the sheet that comes in reports its room only after this render
+    const room =
+      enabled && boundary.sheetHeight !== null
+        ? limitTrayKeyboardRoom(boundary.sheetHeight, safeAreaTop)
+        : roomRef.current;
+    const lifted = Math.min(raised, Math.round(room));
 
     setKeptLift({
       follows: enabled,

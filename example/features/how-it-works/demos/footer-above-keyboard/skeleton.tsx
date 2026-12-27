@@ -1,10 +1,12 @@
 import {
   CountryOptionsShape,
+  FlagBadgeShape,
   RouteShape,
 } from "@/features/how-it-works/parcel/skeleton";
 import {
   Choice,
   Field,
+  Heading,
   Lines,
   type SkeletonStep,
   Stack,
@@ -74,6 +76,23 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <Field width={172} lead={26} />
         <Lines widths={[316, 66]} size="small" />
+      </>
+    ),
+  },
+  {
+    title: 94,
+    footer: true,
+    body: (
+      <>
+        <FlagBadgeShape />
+        <Heading width={213} />
+        <Lines widths={[301, 79]} />
+        <ValueRows
+          rows={[
+            [59, 173],
+            [91, 75],
+          ]}
+        />
       </>
     ),
   },

@@ -9,7 +9,7 @@ export const footerAboveKeyboard: Demo = {
   steps: STEPS,
   caption: "one footer rides the keyboard up and down",
   details: [
-    ["Steps", "5"],
+    ["Steps", "6"],
     ["Footer", "On the root"],
     ["Keyboard", "Steps 3 and 5"],
   ],

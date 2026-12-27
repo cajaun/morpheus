@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -12,7 +12,6 @@ import {
   BORDER,
   DIGIT_STYLE,
   FADE,
-  PLACEHOLDER_OUT,
   RISE,
   SLOT_HEIGHT,
   SLOT_RADIUS,
@@ -41,7 +40,7 @@ export const Slot = ({
     setShown(digit);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (wasFilledRef.current === filled) {
       return;
     }
@@ -55,9 +54,8 @@ export const Slot = ({
           scheduleOnRN(arrive);
         }
       });
-      opacity.value = 0;
-      opacity.value = withTiming(1, FADE);
-      placeholder.value = withTiming(0, PLACEHOLDER_OUT);
+      opacity.value = 1;
+      placeholder.value = 0;
     } else {
       offset.value = withSpring(SLOT_HEIGHT, SPRING);
       placeholder.value = withTiming(1, FADE);

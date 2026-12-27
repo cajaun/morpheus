@@ -1,3 +1,4 @@
+import { TRAY_KEYBOARD_MAX_TRAVEL } from "../../animation/tray-keyboard-room";
 import {
   HORIZONTAL_MARGIN,
   SCREEN_HEIGHT,
@@ -15,6 +16,15 @@ export const resolveTrayKeyboardRoom = (
   sheetHeight -
   safeAreaTop -
   TRAY_KEYBOARD_TOP_GAP;
+
+export const limitTrayKeyboardRoom = (
+  sheetHeight: number,
+  safeAreaTop: number,
+) =>
+  Math.min(
+    TRAY_KEYBOARD_MAX_TRAVEL,
+    resolveTrayKeyboardRoom(sheetHeight, safeAreaTop),
+  );
 
 // 0 when the whole sheet fits above the keyboard
 export const resolveTrayKeyboardOverlap = (

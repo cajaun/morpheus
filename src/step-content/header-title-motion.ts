@@ -44,3 +44,19 @@ export const resolveTitleAnchor = ({
   layoutOffset: number;
 }): TrayTitleAnchor =>
   anchor === "center" && (titleChanged || !centered) ? layoutOffset : anchor;
+
+export type TrayTitleSlide = {
+  stepKey: string;
+  centered: boolean;
+  // where the title was in the step before
+  sourceCentered: boolean;
+};
+
+export const resolveTitleSlide = (
+  slide: TrayTitleSlide,
+  stepKey: string,
+  centered: boolean,
+): TrayTitleSlide =>
+  slide.stepKey === stepKey && slide.centered === centered
+    ? slide
+    : { stepKey, centered, sourceCentered: slide.centered };

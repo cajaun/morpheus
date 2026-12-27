@@ -11,13 +11,11 @@ import {
   Heading,
   Lines,
   ScreenTitle,
-  ScrollArea,
   type SkeletonStep,
+  Stack,
   useSkeletonColors,
   ValueRows,
 } from "@/shared/skeleton";
-
-const ADDRESS_WIDTHS = [186, 100, 60, 73, 265];
 
 const TILES = [
   [24, 46],
@@ -112,10 +110,11 @@ export const STEPS: readonly SkeletonStep[] = [
     keyboard: true,
     footer: true,
     body: (
-      <>
-        <Field width={103} lead={26} />
-        <Lines widths={[258]} size="small" />
-      </>
+      <Stack gap={10}>
+        <Field width={103} />
+        <Field width={165} />
+        <Lines widths={[223]} size="small" />
+      </Stack>
     ),
   },
   {
@@ -123,13 +122,11 @@ export const STEPS: readonly SkeletonStep[] = [
     back: true,
     keyboard: true,
     footer: true,
-    scrolls: true,
     body: (
-      <ScrollArea gap={10}>
-        {ADDRESS_WIDTHS.map((width) => (
-          <Field key={width} width={width} />
-        ))}
-      </ScrollArea>
+      <>
+        <Field width={186} lead={26} />
+        <Lines widths={[277]} size="small" />
+      </>
     ),
   },
   {

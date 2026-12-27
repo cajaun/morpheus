@@ -21,8 +21,8 @@ import { useTrayKeyboardRoomSwitch } from "../keyboard-room-switch";
 import type { TrayKeyboardStepHold } from "../keyboard-step-hold";
 import type { TrayKeyboardSheet } from "./contexts";
 import {
+  limitTrayKeyboardRoom,
   resolveTrayKeyboardOverlap,
-  resolveTrayKeyboardRoom,
 } from "./sheet-room";
 
 type SheetRoomParams = {
@@ -52,6 +52,8 @@ export const useTrayKeyboardSheetRoom = ({
   const roomSwitch = useTrayKeyboardRoomSwitch();
   // the part of the room that sits on the switch
   const roomChangeRef = useRef(0);
+  // what the switch takes back for it
+  const roomBackRef = useRef(0);
   const roomShift = stepHold?.layout?.room;
   const roomStepRef = stepHold?.roomStepRef;
   // the step that went without its layout animation and the height it reported meanwhile
@@ -66,10 +68,36 @@ export const useTrayKeyboardSheetRoom = ({
   const [overlap, setOverlap] = useState(0);
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
+  // the last commit's sheet rose with the keyboard
+  const liftedRef = useRef(false);
   const leavingRef = useRef(false);
   leavingRef.current = useContext(TrayKeyboardLeavingContext);
+  // set as the keyboard starts to go because it counts as visible until long after
+  const keyboardGoingRef = useRef(false);
+  const reportsFrames = stepHold?.layout?.reportsFrames === true;
   // the next step's room waits for the keyboard to be gone
   const pendingRoomRef = useRef<number | null>(null);
+
+  // with nothing held the room goes back to one value so the switch never runs out
+  const placeRoom = useCallback(
+    (next: number) => {
+      roomRef.current = next;
+
+      if (roomShift) {
+        roomShift.room.value = next;
+        roomShift.change.value = 0;
+      }
+
+      if (roomChangeRef.current !== 0) {
+        roomChangeRef.current = 0;
+        roomSwitch.set(0, roomBackRef.current);
+      }
+
+      room.setValue(next);
+      setTall(next < TRAY_KEYBOARD_MAX_TRAVEL);
+    },
+    [room, roomShift, roomSwitch],
+  );
 
   const syncOverlap = useCallback(() => {
     if (heldRef.current) {
@@ -90,10 +118,7 @@ export const useTrayKeyboardSheetRoom = ({
       }
 
       // sheets with room to spare share one value so an ordinary step change does nothing here
-      const next = Math.min(
-        TRAY_KEYBOARD_MAX_TRAVEL,
-        resolveTrayKeyboardRoom(sheetHeight, safeAreaTop),
-      );
+      const next = limitTrayKeyboardRoom(sheetHeight, safeAreaTop);
 
       pendingRoomRef.current = null;
 
@@ -101,7 +126,10 @@ export const useTrayKeyboardSheetRoom = ({
         return;
       }
 
-      const keyboardVisible = KeyboardController.isVisible();
+      const keyboardVisible =
+        KeyboardController.isVisible() &&
+        // on ios native has the end of a leaving keyboard at once so the room holds nothing
+        (reportsFrames || !keyboardGoingRef.current);
       const roomStep = roomStepRef?.current ?? 0;
 
       if (
@@ -121,29 +149,37 @@ export const useTrayKeyboardSheetRoom = ({
         return;
       }
 
-      roomRef.current = next;
-      if (roomShift) {
-        roomShift.room.value = next;
-      }
+      if (keyboardVisible && liftedRef.current) {
+        roomRef.current = next;
 
-      const value = next - roomChangeRef.current;
+        if (roomShift) {
+          roomShift.room.value = next;
+        }
 
-      if (keyboardVisible) {
         // the sheet resizes on its own curve with the keyboard up so the held distance changes on the same one
         RNAnimated.timing(room, {
-          toValue: value,
+          toValue: next - roomChangeRef.current,
           duration: MORPH_LAYOUT_DURATION,
           easing: RNEasing.bezier(...SHEET_EASING_POINTS),
           useNativeDriver: true,
         }).start();
+        setTall(next < TRAY_KEYBOARD_MAX_TRAVEL);
       } else {
-        room.setValue(value);
+        // a sheet that is not lifted yet holds nothing back so this moves nothing
+        placeRoom(next);
       }
 
-      setTall(next < TRAY_KEYBOARD_MAX_TRAVEL);
       syncOverlap();
     },
-    [room, roomShift, roomStepRef, safeAreaTop, syncOverlap],
+    [
+      placeRoom,
+      reportsFrames,
+      room,
+      roomShift,
+      roomStepRef,
+      safeAreaTop,
+      syncOverlap,
+    ],
   );
 
   const roomHandlersRef = stepHold?.roomHandlersRef;
@@ -160,6 +196,7 @@ export const useTrayKeyboardSheetRoom = ({
         shifted: (next, change, back) => {
           roomRef.current = next;
           roomChangeRef.current = change;
+          roomBackRef.current = back;
           reportedHeightRef.current = null;
           // the two parts cancel out so the sheet travels on its own clock
           roomSwitch.set(change, back);
@@ -194,6 +231,18 @@ export const useTrayKeyboardSheetRoom = ({
     ],
   );
 
+  // moves nothing while no keyboard holds the sheet
+  const takePendingRoom = useCallback(() => {
+    const pending = pendingRoomRef.current;
+
+    if (pending === null || heldRef.current) {
+      return;
+    }
+
+    pendingRoomRef.current = null;
+    placeRoom(pending);
+  }, [placeRoom]);
+
   const remeasureRef = useRef<(() => void) | null>(null);
   const sheet = useMemo<TrayKeyboardSheet>(
     () => ({
@@ -211,12 +260,24 @@ export const useTrayKeyboardSheetRoom = ({
     "core/visual-view/keyboard-fit#1",
     () => {
       const show = KeyboardEvents.addListener("keyboardWillShow", (event) => {
+        // a field tapped before the last keyboard is reported gone rises with the room of its own step
+        if (keyboardGoingRef.current) {
+          takePendingRoom();
+        }
+
+        keyboardGoingRef.current = false;
         keyboardHeightRef.current = event.height;
         syncOverlap();
       });
       const hide = KeyboardEvents.addListener("keyboardWillHide", () => {
+        keyboardGoingRef.current = true;
         keyboardHeightRef.current = 0;
         keyboardShownRef.current = false;
+
+        if (!reportsFrames) {
+          takePendingRoom();
+        }
+
         syncOverlap();
       });
       const shown = KeyboardEvents.addListener("keyboardDidShow", () => {
@@ -228,19 +289,7 @@ export const useTrayKeyboardSheetRoom = ({
           return;
         }
 
-        const pending = pendingRoomRef.current;
-
-        if (pending !== null) {
-          // nothing is held with the keyboard down so this moves nothing
-          pendingRoomRef.current = null;
-          roomRef.current = pending;
-          if (roomShift) {
-            roomShift.room.value = pending;
-          }
-          room.setValue(pending - roomChangeRef.current);
-          setTall(pending < TRAY_KEYBOARD_MAX_TRAVEL);
-        }
-
+        takePendingRoom();
         remeasureRef.current?.();
       });
 
@@ -251,7 +300,7 @@ export const useTrayKeyboardSheetRoom = ({
         hidden.remove();
       };
     },
-    [room, roomShift, syncOverlap],
+    [reportsFrames, syncOverlap, takePendingRoom],
   );
 
   // the keyboard may already be up when a step enables this
@@ -269,6 +318,14 @@ export const useTrayKeyboardSheetRoom = ({
       }
     },
     [boundary.sheetHeight, reportSheetHeight],
+  );
+
+  useProfiledTrayLayoutEffect(
+    "core/visual-view/keyboard-fit#9",
+    () => {
+      liftedRef.current = enabled;
+    },
+    [enabled],
   );
 
   useProfiledTrayLayoutEffect(
@@ -318,6 +375,8 @@ export const useTrayKeyboardSheetRoom = ({
     room,
     roomRef,
     roomSwitch,
+    roomChangeRef,
+    roomBackRef,
     keyboardHeightRef,
     heldRef,
     tall,
