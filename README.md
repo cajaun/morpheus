@@ -4,6 +4,8 @@ Morpheus is a dynamic tray library for React Native and Expo. You write the step
 
 Read the documentation at [morpheus.cajaun.com](https://morpheus.cajaun.com), with a clip for each part of the library.
 
+<!-- VIDEO: Mixed Steps (mixed-steps.mp4) -->
+
 ## Installation
 
 ```sh
@@ -152,6 +154,8 @@ const index = useTrayNavigationState((state) => state.index);
 
 ## Footers
 
+<!-- VIDEO: Conditional Footer (conditional-footer.mp4) -->
+
 Put a `Tray.Footer` inside a step, after its content. Morpheus pins it to the bottom of the tray and leaves room for it.
 
 - **Two neighbouring steps with a footer** share one place on screen. The footer stays put while the label inside it crossfades.
@@ -177,6 +181,8 @@ You can fix a section's height with `maxHeight` or `maxHeightRatio`. Give your o
 
 ## Keyboard
 
+<!-- VIDEO: Footer Above Keyboard (footer-above-keyboard.mp4) -->
+
 Set `keyboardAware` in a step's `options`:
 
 | Value | Use it for |
@@ -197,6 +203,8 @@ Set `keyboardAware` in a step's `options`:
 Use `Tray.TextInput` for your fields. It takes the step's `keyboardType` unless you set one on the field.
 
 The tray rises with the keyboard and keeps its footer above it. A tray too tall for that space rises to 21pt below the safe area, and its scrollable section gets shorter.
+
+<!-- VIDEO: Searchable List (searchable-list.mp4) -->
 
 ## Fullscreen and pages
 
@@ -282,23 +290,6 @@ Import the public layout constants from `react-native-morpheus/constants`.
 - The Android back button neither steps back nor closes a tray.
 - VoiceOver and TalkBack can reach the content behind an open tray.
 - Morpheus has no support for rotation or iPad split view.
-
-## Upgrading
-
-**After 4.0.0:** a footer leaves with its step's content. Add `exit="inPlace"` to a footer to keep the old fade.
-
-**To 3.0:** `useTrayNavigation` returns commands only. Read `index`, `total`, `isActive`, `canGoNext`, `canGoBack` and `pageIndex` from `useTrayNavigationState`.
-
-```tsx
-// 2.x
-const { next, index, total } = useTrayNavigation();
-
-// 3.0
-const { next } = useTrayNavigation();
-const { index, total } = useTrayNavigationState();
-```
-
-`useTrayNavigationActions` still works as a deprecated alias of `useTrayNavigation`.
 
 ## Repository
 
