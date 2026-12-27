@@ -9,7 +9,7 @@ export const PHONE_RADIUS = 62;
 export const RING = 11;
 
 export const SHEET_MARGIN = 8;
-export const SHEET_RADIUS = 47;
+export const SHEET_RADIUS = PHONE_RADIUS - SHEET_MARGIN;
 export const SHEET_PADDING = 28;
 export const SCREEN_PADDING = 32;
 export const SHEET_TOP = 92;

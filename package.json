@@ -1,8 +1,8 @@
 {
   "name": "react-native-morpheus",
   "version": "4.0.0",
-  "description": "A production-grade morphing tray for React Native.",
-  "license": "UNLICENSED",
+  "description": "A dynamic tray library for React Native.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cajaun/morpheus.git"
@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/cajaun/morpheus/issues"
   },
-  "homepage": "https://github.com/cajaun/morpheus#readme",
+  "homepage": "https://morpheus.cajaun.com",
   "main": "./lib/module/index.js",
   "module": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -123,6 +123,7 @@
     "react-native",
     "expo",
     "tray",
+    "dynamic-tray",
     "bottom-sheet",
     "animation",
     "reanimated"

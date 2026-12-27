@@ -1,5 +1,15 @@
+import { SCREEN_RADIUS } from "./screen-radius";
+
 export const HORIZONTAL_MARGIN = 8;
-export const BORDER_RADIUS = 47;
+const FALLBACK_BORDER_RADIUS = 40;
+
+// the margin comes off so the tray and the screen curve around one center
+export const getTrayRadius = (screenRadius: number | undefined) =>
+  screenRadius === undefined
+    ? FALLBACK_BORDER_RADIUS
+    : screenRadius - HORIZONTAL_MARGIN;
+
+export const BORDER_RADIUS = getTrayRadius(SCREEN_RADIUS);
 export const BACKDROP_OPACITY = 1 / 3;
 
 export const TRAY_HEADER_HORIZONTAL_PADDING = 28;

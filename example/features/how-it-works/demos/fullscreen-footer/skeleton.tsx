@@ -6,7 +6,6 @@ import {
   ScreenTitle,
   ScrollArea,
   type SkeletonStep,
-  ValueRows,
 } from "@/shared/skeleton";
 
 const CONTENTS = [76, 61, 61, 47, 46, 110, 125, 149, 53, 115, 115, 113, 80, 65];
@@ -47,13 +46,7 @@ export const STEPS: readonly SkeletonStep[] = [
       <>
         <FlagBadgeShape />
         <Heading width={204} />
-        <Lines widths={[307, 200]} />
-        <ValueRows
-          rows={[
-            [70, 135],
-            [50, 64],
-          ]}
-        />
+        <Lines widths={[265, 298, 200]} />
       </>
     ),
   },

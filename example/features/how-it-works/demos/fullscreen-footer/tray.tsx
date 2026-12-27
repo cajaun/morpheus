@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { SFSymbol } from "expo-symbols";
 import { Tray } from "react-native-morpheus";
 import { Action, FinishAction } from "@/shared/tray/actions";
-import { Group, Row } from "@/shared/tray/group";
 import { Option } from "@/shared/tray/option";
 import { ScreenHeader } from "@/shared/tray/screen-header";
 import { ScreenList } from "@/shared/tray/screen-list";
@@ -101,21 +100,10 @@ export const FullScreenFooterTray = () => {
                 : "That's the paperwork"}
             </Heading>
             <Copy>
-              We print the form and stick it to the box when we collect it.
+              {contents.length === 0
+                ? "The form for Canada is still empty. You can fill it in until we collect your parcel."
+                : `Your form for Canada lists ${contents.length === 1 ? "one thing" : `${contents.length} things`}. We print it and stick it to the box when we collect it.`}
             </Copy>
-            <Group>
-              <Row label="Going to" value="Toronto, Canada" />
-              <Row
-                label="Inside"
-                value={
-                  contents.length === 0
-                    ? "Not filled in"
-                    : contents.length === 1
-                      ? contents[0]!
-                      : `${contents.length} things`
-                }
-              />
-            </Group>
           </Tray.Section>
         </Tray.Body>
         <Tray.Footer>

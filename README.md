@@ -1,6 +1,8 @@
 # Morpheus
 
-Morpheus is a tray library for React Native and Expo. You write the steps, and Morpheus moves one tray between them. You can grow a tray into a full page, bring up the keyboard with it or open a second tray on top.
+Morpheus is a dynamic tray library for React Native and Expo. You write the steps, and one tray changes shape to move between them. You can grow a tray into a full page, bring up the keyboard with it or open a second tray on top.
+
+Read the documentation at [morpheus.cajaun.com](https://morpheus.cajaun.com), with a clip for each part of the library.
 
 ## Installation
 
@@ -110,7 +112,7 @@ export function ParcelTray() {
         <Text>Send a parcel</Text>
       </Tray.Trigger>
 
-      <Tray.Step key="send">
+      <Tray.Step>
         <StepHeader title="Send a Parcel" />
         <Tray.Body>
           <Tray.Section>
@@ -122,7 +124,7 @@ export function ParcelTray() {
         </Tray.Footer>
       </Tray.Step>
 
-      <Tray.Step key="booked">
+      <Tray.Step>
         <StepHeader title="You're Booked" back />
         <Tray.Body>
           <Tray.Section>
@@ -140,7 +142,7 @@ export function ParcelTray() {
 
 ## Navigation
 
-`useTrayNavigation` returns `next`, `back`, `goTo`, `close`, `requestClose`, `open` and `closeAndNextParentPage`. `goTo("sizes")` jumps to the step with that key in one move. The hook holds no state, so a component that calls it skips the render on a step change.
+`useTrayNavigation` returns `next`, `back`, `goTo`, `close`, `requestClose`, `open` and `closeAndNextParentPage`. `goTo("sizes")` jumps to the step with that `key`, which other steps can leave out. The hook holds no state, so a component that calls it skips the render on a step change.
 
 Read the state with `useTrayNavigationState`. Pass a selector to render only on the part you use.
 
@@ -183,7 +185,7 @@ Set `keyboardAware` in a step's `options`:
 | `"onFocus"` | A step that waits for a tap on a field, like a search over a list |
 
 ```tsx
-<Tray.Step key="email" options={{ keyboardAware: true, keyboardType: "email-address" }}>
+<Tray.Step options={{ keyboardAware: true, keyboardType: "email-address" }}>
   <Tray.Body>
     <Tray.Section>
       <Tray.TextInput autoFocus placeholder="you@example.com" />
@@ -203,7 +205,7 @@ Set `fullScreen: true` in a step's `options` to grow the tray into a page. The p
 Use `Tray.Pages` for several pages in one fullscreen step. `next` and `back` walk the pages first, then the steps.
 
 ```tsx
-<Tray.Step key="details" options={{ fullScreen: true }}>
+<Tray.Step options={{ fullScreen: true }}>
   <Tray.Pages contentTransition="slide">
     <Tray.Page>{/* first page */}</Tray.Page>
     <Tray.Page>{/* second page */}</Tray.Page>
@@ -223,7 +225,7 @@ Steps and pages crossfade. Set `contentTransition: "slide"` in a step's `options
 
 ```tsx
 <Tray.Nested>
-  <Tray.Step key="info">{/* second tray */}</Tray.Step>
+  <Tray.Step>{/* second tray */}</Tray.Step>
   <Text>More info</Text>
 </Tray.Nested>
 ```
@@ -241,7 +243,7 @@ Morpheus renders the next and the last step ahead of time inside a hidden React 
 Opt a step out with `preload: false`:
 
 ```tsx
-<Tray.Step key="checkout" options={{ preload: false }}>
+<Tray.Step options={{ preload: false }}>
   <CheckoutStep />
 </Tray.Step>
 ```
@@ -321,3 +323,7 @@ npm run quality    # every check a release needs
 ```
 
 `npm run build` writes `lib/` with [React Native Builder Bob](https://oss.callstack.com/react-native-builder-bob/build).
+
+## License
+
+[MIT](LICENSE)
