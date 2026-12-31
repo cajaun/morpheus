@@ -35,19 +35,22 @@ Expo SDK 55 is the first SDK that meets these versions. Use Morpheus 2.x on an o
 
 ## App setup
 
-Put `TrayProvider` inside the gesture handler and keyboard providers. You need one provider for the whole app.
+Put `TrayProvider` inside the gesture handler, safe area and keyboard providers. You need one provider for the whole app. Expo Router adds the safe area provider for you.
 
 ```tsx
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { TrayProvider } from "react-native-morpheus";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
-        <TrayProvider>{/* app navigation */}</TrayProvider>
-      </KeyboardProvider>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <TrayProvider>{/* app navigation */}</TrayProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
@@ -55,7 +58,7 @@ export function App() {
 
 ## Your first tray
 
-`Tray.Root` holds a trigger and the steps. You move between steps with `useTrayNavigation`.
+`Tray.Root` holds a trigger and the steps. You move between steps with `useTrayNavigation`. The tray is white by default. Set `stepOptions={{ style: { backgroundColor } }}` on `Tray.Root` to change it.
 
 ```tsx
 import { Text } from "react-native";
